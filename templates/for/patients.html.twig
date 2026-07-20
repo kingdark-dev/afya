@@ -1,0 +1,179 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}afya pour les Patients - Prenez rendez-vous en ligne{% endblock %}
+
+{% block body %}
+<section class="page-header" style="background: linear-gradient(135deg, var(--teal-medical) 0%, var(--teal-forest) 100%); padding: 60px 0 80px; position: relative; overflow: hidden;">
+    <div style="position: absolute; top: -30%; right: -10%; width: 400px; height: 400px; background: rgba(255,255,255,0.05); border-radius: 50%;"></div>
+    <div style="position: absolute; bottom: -20%; left: -5%; width: 300px; height: 300px; background: rgba(255,255,255,0.04); border-radius: 50%;"></div>
+    <div class="container position-relative" style="z-index: 2;">
+        <div class="row align-items-center">
+            <div class="col-lg-8 text-white">
+                <span class="badge bg-white text-teal-medical mb-3" style="padding: 8px 20px; font-size: 0.8rem;">Patients</span>
+                <h1 class="display-4 fw-bold text-white mb-3">Votre santé, <br>simplifiée</h1>
+                <p class="lead text-white-50" style="max-width: 600px; font-size: 1.2rem;">
+                    Prenez rendez-vous, suivez votre dossier médical et consultez à distance. 
+                    Tout ce dont vous avez besoin pour prendre soin de votre santé.
+                </p>
+                <div class="d-flex flex-wrap gap-3 mt-4">
+                    <a href="#" class="btn btn-light btn-lg px-4" style="border-radius: var(--radius-sm); font-weight: 600; color: var(--teal-medical);">
+                        <i class="fas fa-user-plus me-2"></i> Créer mon compte
+                    </a>
+                    <a href="#" class="btn btn-outline-light btn-lg px-4" style="border-radius: var(--radius-sm); font-weight: 600;">
+                        <i class="fas fa-search me-2"></i> Trouver un médecin
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-4 d-none d-lg-block text-center">
+                <div style="background: rgba(255,255,255,0.1); border-radius: 50%; width: 200px; height: 200px; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                    <i class="fas fa-user" style="font-size: 5rem; color: white; opacity: 0.5;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="features-section" style="padding: 80px 0; background: var(--gray-mist);">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold">Tous vos <span class="text-teal-medical">besoins santé</span> en un seul endroit</h2>
+            <p class="text-muted" style="max-width: 600px; margin: 0 auto;">Découvrez comment afya simplifie votre parcours de soins.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="feature-card" style="background: white; border-radius: var(--radius); padding: 32px 24px; text-align: center; transition: var(--transition); box-shadow: 0 2px 12px rgba(0,0,0,0.04); height: 100%;">
+                    <div style="width: 72px; height: 72px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                        <i class="fas fa-calendar-check" style="font-size: 2rem; color: var(--teal-medical);"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">Prise de rendez-vous</h5>
+                    <p class="text-muted" style="font-size: 0.95rem;">Trouvez un médecin près de chez vous et prenez rendez-vous en quelques clics, 24h/24.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card" style="background: white; border-radius: var(--radius); padding: 32px 24px; text-align: center; transition: var(--transition); box-shadow: 0 2px 12px rgba(0,0,0,0.04); height: 100%;">
+                    <div style="width: 72px; height: 72px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                        <i class="fas fa-folder-open" style="font-size: 2rem; color: var(--teal-medical);"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">Dossier médical numérique</h5>
+                    <p class="text-muted" style="font-size: 0.95rem;">Accédez à votre historique, ordonnances et résultats d'analyses partout, à tout moment.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card" style="background: white; border-radius: var(--radius); padding: 32px 24px; text-align: center; transition: var(--transition); box-shadow: 0 2px 12px rgba(0,0,0,0.04); height: 100%;">
+                    <div style="width: 72px; height: 72px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                        <i class="fas fa-video" style="font-size: 2rem; color: var(--teal-medical);"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">Téléconsultation</h5>
+                    <p class="text-muted" style="font-size: 0.95rem;">Consultez un médecin à distance en vidéo, idéal pour les zones reculées.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card" style="background: white; border-radius: var(--radius); padding: 32px 24px; text-align: center; transition: var(--transition); box-shadow: 0 2px 12px rgba(0,0,0,0.04); height: 100%;">
+                    <div style="width: 72px; height: 72px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                        <i class="fas fa-bell" style="font-size: 2rem; color: var(--teal-medical);"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">Notifications</h5>
+                    <p class="text-muted" style="font-size: 0.95rem;">Rappels de rendez-vous, résultats disponibles, vaccins à faire... Ne manquez rien.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card" style="background: white; border-radius: var(--radius); padding: 32px 24px; text-align: center; transition: var(--transition); box-shadow: 0 2px 12px rgba(0,0,0,0.04); height: 100%;">
+                    <div style="width: 72px; height: 72px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                        <i class="fas fa-shield-alt" style="font-size: 2rem; color: var(--teal-medical);"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">Sécurité</h5>
+                    <p class="text-muted" style="font-size: 0.95rem;">Vos données médicales sont protégées et chiffrées. Accès strictement contrôlé.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card" style="background: white; border-radius: var(--radius); padding: 32px 24px; text-align: center; transition: var(--transition); box-shadow: 0 2px 12px rgba(0,0,0,0.04); height: 100%;">
+                    <div style="width: 72px; height: 72px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                        <i class="fas fa-mobile-alt" style="font-size: 2rem; color: var(--teal-medical);"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">Accessible partout</h5>
+                    <p class="text-muted" style="font-size: 0.95rem;">Utilisez afya depuis votre ordinateur ou votre smartphone, où que vous soyez.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="how-it-works-section" style="padding: 80px 0; background: white;">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold">Comment <span class="text-teal-medical">ça marche</span> ?</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="step-card text-center" style="padding: 20px;">
+                    <div class="step-number" style="width: 56px; height: 56px; background: var(--teal-medical); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 800; margin: 0 auto 16px; box-shadow: 0 4px 16px rgba(26,140,140,0.3);">1</div>
+                    <i class="fas fa-user-plus" style="font-size: 2rem; color: var(--teal-medical); display: block; margin: -8px auto 12px;"></i>
+                    <h6 class="fw-bold">Inscription</h6>
+                    <p class="text-muted small">Créez votre compte gratuitement</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="step-card text-center" style="padding: 20px;">
+                    <div class="step-number" style="width: 56px; height: 56px; background: var(--teal-medical); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 800; margin: 0 auto 16px; box-shadow: 0 4px 16px rgba(26,140,140,0.3);">2</div>
+                    <i class="fas fa-search" style="font-size: 2rem; color: var(--teal-medical); display: block; margin: -8px auto 12px;"></i>
+                    <h6 class="fw-bold">Recherche</h6>
+                    <p class="text-muted small">Trouvez un médecin ou une clinique</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="step-card text-center" style="padding: 20px;">
+                    <div class="step-number" style="width: 56px; height: 56px; background: var(--teal-medical); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 800; margin: 0 auto 16px; box-shadow: 0 4px 16px rgba(26,140,140,0.3);">3</div>
+                    <i class="fas fa-calendar-plus" style="font-size: 2rem; color: var(--teal-medical); display: block; margin: -8px auto 12px;"></i>
+                    <h6 class="fw-bold">Rendez-vous</h6>
+                    <p class="text-muted small">Choisissez un créneau disponible</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="step-card text-center" style="padding: 20px;">
+                    <div class="step-number" style="width: 56px; height: 56px; background: var(--teal-medical); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 800; margin: 0 auto 16px; box-shadow: 0 4px 16px rgba(26,140,140,0.3);">4</div>
+                    <i class="fas fa-heartbeat" style="font-size: 2rem; color: var(--teal-medical); display: block; margin: -8px auto 12px;"></i>
+                    <h6 class="fw-bold">Consultation</h6>
+                    <p class="text-muted small">Consultez et suivez votre santé</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section style="padding: 80px 0; background: var(--gray-mist);">
+    <div class="container">
+        <div class="text-center">
+            <h2 class="display-5 fw-bold mb-4">Prêt à <span class="text-teal-medical">commencer</span> ?</h2>
+            <p class="text-muted mb-4" style="max-width: 500px; margin: 0 auto;">Rejoignez des milliers de patients qui utilisent déjà afya.</p>
+            <a href="#" class="btn btn-afya-primary btn-lg px-5">
+                <i class="fas fa-user-plus me-2"></i> Créer mon compte
+            </a>
+        </div>
+    </div>
+</section>
+
+<style>
+    .feature-card:hover {
+        transform: translateY(-6px);
+        box-shadow: var(--shadow-soft) !important;
+    }
+    .step-card .step-number { transition: var(--transition); }
+    .step-card:hover .step-number {
+        transform: scale(1.1);
+        box-shadow: 0 6px 24px rgba(26, 140, 140, 0.4) !important;
+    }
+    @media (max-width: 768px) {
+        .page-header { padding: 40px 0 60px; }
+        .page-header .display-4 { font-size: 2.2rem; }
+    }
+    @media (max-width: 576px) {
+        .page-header .display-4 { font-size: 1.8rem; }
+        .page-header .btn { width: 100%; }
+        .page-header .d-flex.gap-3 { flex-direction: column; }
+        .page-header .d-flex.gap-3 .btn { width: 100%; }
+        .step-card { padding: 10px !important; }
+        .step-card .step-number { width: 44px !important; height: 44px !important; font-size: 1.2rem !important; }
+        .step-card i { font-size: 1.5rem !important; }
+    }
+</style>
+{% endblock %}

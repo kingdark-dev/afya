@@ -1,0 +1,153 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Contact - afya{% endblock %}
+
+{% block body %}
+<section style="background: linear-gradient(135deg, var(--teal-medical) 0%, var(--teal-forest) 100%); padding: 60px 0 50px; position: relative; overflow: hidden;">
+    <div style="position: absolute; top: -30%; right: -10%; width: 300px; height: 300px; background: rgba(255,255,255,0.05); border-radius: 50%;"></div>
+    <div style="position: absolute; bottom: -20%; left: -5%; width: 200px; height: 200px; background: rgba(255,255,255,0.04); border-radius: 50%;"></div>
+    <div class="container position-relative text-center" style="z-index: 2;">
+        <h1 class="display-4 fw-bold text-white">Contactez-nous</h1>
+        <p class="lead text-white-50" style="max-width: 600px; margin: 0 auto;">Une question, une suggestion ? Nous sommes là pour vous aider.</p>
+    </div>
+</section>
+
+<section style="padding: 60px 0; background: var(--gray-mist);">
+    <div class="container">
+        <div class="row g-4">
+            <!-- Informations de contact -->
+            <div class="col-lg-4">
+                <div style="background: white; border-radius: var(--radius); padding: 30px; box-shadow: 0 2px 12px rgba(0,0,0,0.04); height: 100%;">
+                    <h5 class="fw-bold mb-4"><i class="fas fa-info-circle text-teal-medical me-2"></i>Coordonnées</h5>
+                    
+                    <div class="d-flex align-items-start gap-3 mb-4">
+                        <div style="width: 44px; height: 44px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <i class="fas fa-envelope text-teal-medical"></i>
+                        </div>
+                        <div>
+                            <p class="fw-bold mb-0" style="font-size: 0.9rem;">Email</p>
+                            <a href="mailto:contact@afya-comores.com" class="text-decoration-none text-teal-medical">contact@afya-comores.com</a>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-start gap-3 mb-4">
+                        <div style="width: 44px; height: 44px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <i class="fas fa-phone text-teal-medical"></i>
+                        </div>
+                        <div>
+                            <p class="fw-bold mb-0" style="font-size: 0.9rem;">Téléphone</p>
+                            <a href="tel:+2691234567" class="text-decoration-none text-teal-medical">+269 123 45 67</a>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-start gap-3 mb-4">
+                        <div style="width: 44px; height: 44px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <i class="fas fa-map-marker-alt text-teal-medical"></i>
+                        </div>
+                        <div>
+                            <p class="fw-bold mb-0" style="font-size: 0.9rem;">Adresse</p>
+                            <p class="text-muted mb-0" style="font-size: 0.9rem;">Moroni, Grande Comore</p>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-start gap-3">
+                        <div style="width: 44px; height: 44px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <i class="fas fa-clock text-teal-medical"></i>
+                        </div>
+                        <div>
+                            <p class="fw-bold mb-0" style="font-size: 0.9rem;">Horaires</p>
+                            <p class="text-muted mb-0" style="font-size: 0.9rem;">Lun - Ven : 08:00 - 18:00</p>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div>
+                        <p class="fw-bold mb-2">Suivez-nous</p>
+                        <div class="d-flex gap-3">
+                            <a href="#" class="btn btn-outline-secondary" style="border-radius: 50%; width: 40px; height: 40px; padding: 0; display: flex; align-items: center; justify-content: center;">
+                                <i class="fab fa-facebook-f"></i>
+                            </a>
+                            <a href="#" class="btn btn-outline-secondary" style="border-radius: 50%; width: 40px; height: 40px; padding: 0; display: flex; align-items: center; justify-content: center;">
+                                <i class="fab fa-twitter"></i>
+                            </a>
+                            <a href="#" class="btn btn-outline-secondary" style="border-radius: 50%; width: 40px; height: 40px; padding: 0; display: flex; align-items: center; justify-content: center;">
+                                <i class="fab fa-instagram"></i>
+                            </a>
+                            <a href="#" class="btn btn-outline-secondary" style="border-radius: 50%; width: 40px; height: 40px; padding: 0; display: flex; align-items: center; justify-content: center;">
+                                <i class="fab fa-linkedin-in"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Formulaire -->
+            <div class="col-lg-8">
+                <div style="background: white; border-radius: var(--radius); padding: 40px; box-shadow: 0 2px 12px rgba(0,0,0,0.04);">
+                    <h5 class="fw-bold mb-4"><i class="fas fa-paper-plane text-teal-medical me-2"></i>Envoyez-nous un message</h5>
+                    
+                    <form>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Nom complet <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" placeholder="Votre nom" style="border-radius: var(--radius-sm); padding: 10px 14px;" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Email <span class="text-danger">*</span></label>
+                                <input type="email" class="form-control" placeholder="Votre email" style="border-radius: var(--radius-sm); padding: 10px 14px;" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Téléphone</label>
+                                <input type="tel" class="form-control" placeholder="+269 123 45 67" style="border-radius: var(--radius-sm); padding: 10px 14px;">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Sujet <span class="text-danger">*</span></label>
+                                <select class="form-select" style="border-radius: var(--radius-sm); padding: 10px 14px;" required>
+                                    <option value="">Sélectionnez</option>
+                                    <option>Demande d'information</option>
+                                    <option>Support technique</option>
+                                    <option>Inscription clinique</option>
+                                    <option>Problème de compte</option>
+                                    <option>Autre</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Message <span class="text-danger">*</span></label>
+                                <textarea class="form-control" rows="5" placeholder="Votre message..." style="border-radius: var(--radius-sm); padding: 10px 14px;" required></textarea>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="contactCgu" required>
+                                    <label class="form-check-label" for="contactCgu" style="font-size: 0.9rem;">
+                                        J'accepte que mes données soient utilisées pour me répondre.
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-afya-primary w-100" style="border-radius: var(--radius-sm); padding: 14px; font-weight: 700;">
+                                    <i class="fas fa-paper-plane me-2"></i> Envoyer le message
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .form-control:focus, .form-select:focus {
+        border-color: var(--teal-medical);
+        box-shadow: 0 0 0 3px rgba(26, 140, 140, 0.1);
+    }
+    
+    @media (max-width: 576px) {
+        .hero-section { padding: 40px 0 30px; }
+        .hero-section .display-4 { font-size: 2rem; }
+        .contact-section { padding: 30px 0; }
+        .contact-section .card-body { padding: 20px !important; }
+    }
+</style>
+{% endblock %}

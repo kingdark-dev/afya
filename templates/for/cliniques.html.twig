@@ -1,0 +1,157 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}afya pour les Cliniques - Gérez votre établissement{% endblock %}
+
+{% block body %}
+<section class="page-header" style="background: linear-gradient(135deg, #1A8C8C 0%, #0D4F4F 100%); padding: 60px 0 80px; position: relative; overflow: hidden;">
+    <div style="position: absolute; top: -30%; right: -10%; width: 400px; height: 400px; background: rgba(255,255,255,0.05); border-radius: 50%;"></div>
+    <div style="position: absolute; bottom: -20%; left: -5%; width: 300px; height: 300px; background: rgba(255,255,255,0.04); border-radius: 50%;"></div>
+    <div class="container position-relative" style="z-index: 2;">
+        <div class="row align-items-center">
+            <div class="col-lg-8 text-white">
+                <span class="badge bg-white text-teal-medical mb-3" style="padding: 8px 20px; font-size: 0.8rem;">Établissements</span>
+                <h1 class="display-4 fw-bold text-white mb-3">Gérez votre clinique <br>en toute simplicité</h1>
+                <p class="lead text-white-50" style="max-width: 600px; font-size: 1.2rem;">
+                    Personnel, rendez-vous, patients, statistiques - tout en un seul endroit. 
+                    Inscription gratuite au lancement.
+                </p>
+                <div class="d-flex flex-wrap gap-3 mt-4">
+                    <a href="{{ path('app_register_clinic') }}" class="btn btn-light btn-lg px-4" style="border-radius: var(--radius-sm); font-weight: 600; color: var(--teal-medical);">
+                        <i class="fas fa-plus-circle me-2"></i> Inscrire ma clinique
+                    </a>
+                    <a href="#" class="btn btn-outline-light btn-lg px-4" style="border-radius: var(--radius-sm); font-weight: 600;">
+                        <i class="fas fa-play-circle me-2"></i> Voir la démo
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-4 d-none d-lg-block text-center">
+                <div style="background: rgba(255,255,255,0.1); border-radius: 50%; width: 200px; height: 200px; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                    <i class="fas fa-hospital" style="font-size: 5rem; color: white; opacity: 0.5;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section style="padding: 80px 0; background: var(--gray-mist);">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="badge" style="background: var(--teal-light); color: var(--teal-medical); padding: 6px 16px; border-radius: 50px; font-size: 0.8rem;">Fonctionnalités</span>
+            <h2 class="display-5 fw-bold mt-3">Tout pour <span class="text-teal-medical">gérer</span> votre établissement</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="feature-card" style="background: white; border-radius: var(--radius); padding: 28px 24px; transition: var(--transition); box-shadow: 0 2px 12px rgba(0,0,0,0.04); height: 100%;">
+                    <div style="width: 64px; height: 64px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 16px;">
+                        <i class="fas fa-users" style="font-size: 1.6rem; color: var(--teal-medical);"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">Gestion du personnel</h5>
+                    <p class="text-muted" style="font-size: 0.95rem;">Créez des comptes pour vos médecins, infirmiers et secrétaires avec des rôles et permissions différenciés.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card" style="background: white; border-radius: var(--radius); padding: 28px 24px; transition: var(--transition); box-shadow: 0 2px 12px rgba(0,0,0,0.04); height: 100%;">
+                    <div style="width: 64px; height: 64px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 16px;">
+                        <i class="fas fa-calendar-alt" style="font-size: 1.6rem; color: var(--teal-medical);"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">Planning centralisé</h5>
+                    <p class="text-muted" style="font-size: 0.95rem;">Un calendrier unique pour tous vos praticiens. Gérez les rendez-vous, reports et annulations facilement.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card" style="background: white; border-radius: var(--radius); padding: 28px 24px; transition: var(--transition); box-shadow: 0 2px 12px rgba(0,0,0,0.04); height: 100%;">
+                    <div style="width: 64px; height: 64px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 16px;">
+                        <i class="fas fa-folder-medical" style="font-size: 1.6rem; color: var(--teal-medical);"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">Dossiers patients</h5>
+                    <p class="text-muted" style="font-size: 0.95rem;">Fiches complètes avec antécédents, allergies, traitements, comptes-rendus et ordonnances numériques.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card" style="background: white; border-radius: var(--radius); padding: 28px 24px; transition: var(--transition); box-shadow: 0 2px 12px rgba(0,0,0,0.04); height: 100%;">
+                    <div style="width: 64px; height: 64px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 16px;">
+                        <i class="fas fa-chart-bar" style="font-size: 1.6rem; color: var(--teal-medical);"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">Statistiques</h5>
+                    <p class="text-muted" style="font-size: 0.95rem;">Tableaux de bord avec consultations, taux d'occupation, revenus et patients récurrents. Export PDF/Excel.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card" style="background: white; border-radius: var(--radius); padding: 28px 24px; transition: var(--transition); box-shadow: 0 2px 12px rgba(0,0,0,0.04); height: 100%;">
+                    <div style="width: 64px; height: 64px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 16px;">
+                        <i class="fas fa-credit-card" style="font-size: 1.6rem; color: var(--teal-medical);"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">Facturation</h5>
+                    <p class="text-muted" style="font-size: 0.95rem;">Générez des factures et reçus, suivez les paiements (espèces, mobile money, carte).</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card" style="background: white; border-radius: var(--radius); padding: 28px 24px; transition: var(--transition); box-shadow: 0 2px 12px rgba(0,0,0,0.04); height: 100%;">
+                    <div style="width: 64px; height: 64px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 16px;">
+                        <i class="fas fa-video" style="font-size: 1.6rem; color: var(--teal-medical);"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">Téléconsultation</h5>
+                    <p class="text-muted" style="font-size: 0.95rem;">Offrez des consultations à distance à vos patients. Audio/vidéo intégré à la plateforme.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section style="padding: 80px 0; background: white;">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold">Pourquoi choisir <span class="text-teal-medical">afya</span> ?</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-3 text-center">
+                <i class="fas fa-gift" style="font-size: 2.5rem; color: var(--teal-medical);"></i>
+                <h6 class="fw-bold mt-3">Gratuit au lancement</h6>
+                <p class="text-muted small">Inscription et utilisation gratuites</p>
+            </div>
+            <div class="col-md-3 text-center">
+                <i class="fas fa-cloud" style="font-size: 2.5rem; color: var(--teal-medical);"></i>
+                <h6 class="fw-bold mt-3">Sécurisé</h6>
+                <p class="text-muted small">Données protégées et chiffrées</p>
+            </div>
+            <div class="col-md-3 text-center">
+                <i class="fas fa-mobile-alt" style="font-size: 2.5rem; color: var(--teal-medical);"></i>
+                <h6 class="fw-bold mt-3">Accessible</h6>
+                <p class="text-muted small">Depuis n'importe quel appareil</p>
+            </div>
+            <div class="col-md-3 text-center">
+                <i class="fas fa-headset" style="font-size: 2.5rem; color: var(--teal-medical);"></i>
+                <h6 class="fw-bold mt-3">Support</h6>
+                <p class="text-muted small">Assistance technique disponible</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section style="padding: 60px 0; background: linear-gradient(135deg, var(--teal-medical), var(--teal-forest));">
+    <div class="container text-center">
+        <h2 class="display-5 fw-bold text-white mb-3">Prêt à digitaliser votre clinique ?</h2>
+        <p class="text-white-50 mb-4">Rejoignez les cliniques qui font confiance à afya.</p>
+        <a href="{{ path('app_register_clinic') }}" class="btn btn-light btn-lg px-5" style="border-radius: var(--radius-sm); font-weight: 700; color: var(--teal-medical);">
+            <i class="fas fa-plus-circle me-2"></i> Inscrire ma clinique
+        </a>
+    </div>
+</section>
+
+<style>
+    .feature-card:hover {
+        transform: translateY(-6px);
+        box-shadow: var(--shadow-soft) !important;
+    }
+    @media (max-width: 768px) {
+        .page-header { padding: 40px 0 60px; }
+        .page-header .display-4 { font-size: 2.2rem; }
+    }
+    @media (max-width: 576px) {
+        .page-header .display-4 { font-size: 1.8rem; }
+        .page-header .btn { width: 100%; }
+        .page-header .d-flex.gap-3 { flex-direction: column; }
+        .page-header .d-flex.gap-3 .btn { width: 100%; }
+    }
+</style>
+{% endblock %}

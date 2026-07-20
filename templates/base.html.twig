@@ -1,24 +1,1030 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="UTF-8">
-        <title>{% block title %}Welcome!{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
-        {% block stylesheets %}
-        {% endblock %}
+<html lang="fr" class="h-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    
+    {# SEO - Métadonnées de base #}
+    <title>{% block title %}afya - Ma Santé Connectée | Plateforme e-Santé Comores{% endblock %}</title>
+    <meta name="description" content="{% block description %}afya, la plateforme e-santé qui connecte cliniques, médecins et patients aux Comores. Prenez rendez-vous, consultez votre dossier médical en ligne.{% endblock %}">
+    <meta name="keywords" content="{% block keywords %}santé, e-santé, consultation médicale, téléconsultation, dossier médical, Comores, Moroni, clinique, médecins{% endblock %}">
+    <meta name="robots" content="{% block robots %}index, follow{% endblock %}">
+    <meta name="author" content="afya - Ma Santé Connectée">
+    <meta name="language" content="fr">
+    <meta name="revisit-after" content="7 days">
+    
+    {# SEO - Open Graph #}
+    <meta property="og:title" content="{% block og_title %}afya - Ma Santé Connectée{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}Plateforme e-santé multi-cliniques aux Comores. Gérez votre santé, prenez rendez-vous et suivez vos consultations en ligne.{% endblock %}">
+    <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+    <meta property="og:url" content="{{ app.request.uri }}">
+    <meta property="og:image" content="{{ app.request.schemeAndHttpHost ~ asset('images/logo/logo-complet.png') }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:site_name" content="afya - Ma Santé Connectée">
+    <meta property="og:locale" content="fr_FR">
+    
+    {# SEO - Twitter Cards #}
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@afya_comores">
+    <meta name="twitter:creator" content="@afya_comores">
+    <meta name="twitter:title" content="{% block twitter_title %}afya - Ma Santé Connectée{% endblock %}">
+    <meta name="twitter:description" content="{% block twitter_description %}Plateforme e-santé pour les Comores. Gérez votre santé en ligne.{% endblock %}">
+    <meta name="twitter:image" content="{{ app.request.schemeAndHttpHost ~ asset('images/logo/logo-complet.png') }}">
+    
+    {# SEO - Données structurées Schema.org #}
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "MedicalWebPage",
+        "name": "afya - Ma Santé Connectée",
+        "description": "Plateforme e-santé multi-cliniques pour les Comores",
+        "url": "{{ app.request.schemeAndHttpHost }}",
+        "publisher": {
+            "@type": "Organization",
+            "name": "afya",
+            "logo": "{{ app.request.schemeAndHttpHost ~ asset('images/logo/logo-complet.png') }}"
+        }
+    }
+    </script>
+    
+    {# ====== FAVICONS ====== #}
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon/favicon.ico') }}">
+    <link rel="icon" type="image/png" sizes="96x96" href="{{ asset('favicon/favicon-96x96.png') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon/favicon.svg') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('favicon/apple-touch-icon.png') }}">
+    <link rel="manifest" href="{{ asset('favicon/site.webmanifest') }}">
+    <meta name="theme-color" content="#1A8C8C">
+    <meta name="msapplication-TileColor" content="#1A8C8C">
+    
+    {# Canonical URL #}
+    <link rel="canonical" href="{{ app.request.uri }}">
+    
+    {# Bootstrap 5 #}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    {# Font Awesome 6 #}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    {# Google Fonts - Plus Jakarta Sans #}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    
+    {# Styles personnalisés #}
+    <style>
+        /* ====== CHARTE GRAPHIQUE AFYA ====== */
+        :root {
+            --teal-medical: #1A8C8C;
+            --teal-forest: #105959;
+            --blue-night: #111E25;
+            --gray-mist: #F4F7F6;
+            --white-pure: #FFFFFF;
+            --teal-light: #E8F5F5;
+            --shadow-soft: 0 8px 30px rgba(26, 140, 140, 0.12);
+            --shadow-hover: 0 12px 40px rgba(26, 140, 140, 0.2);
+            --radius: 16px;
+            --radius-sm: 8px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
 
-        {% block javascripts %}
-            {% block importmap %}{{ importmap('app') }}{% endblock %}
-        {% endblock %}
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-        {% set frankenphpHotReload = app.request.server.get('FRANKENPHP_HOT_RELOAD') %}
-        {% if frankenphpHotReload %}
-        <meta name="frankenphp-hot-reload:url" content="{{ frankenphpHotReload }}">
-        <script src="https://cdn.jsdelivr.net/npm/idiomorph"></script>
-        <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
-        {% endif %}
-    </head>
-    <body>
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
+            background: var(--gray-mist);
+            color: var(--blue-night);
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* ====== TYPOGRAPHIE ====== */
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--blue-night);
+        }
+
+        .display-1, .display-2, .display-3 {
+            font-weight: 800;
+            letter-spacing: -0.03em;
+        }
+
+        /* ====== COULEURS AFYA ====== */
+        .text-teal-medical { color: var(--teal-medical); }
+        .text-teal-forest { color: var(--teal-forest); }
+        .text-blue-night { color: var(--blue-night); }
+        .bg-teal-medical { background: var(--teal-medical); }
+        .bg-teal-forest { background: var(--teal-forest); }
+        .bg-gray-mist { background: var(--gray-mist); }
+        .bg-teal-light { background: var(--teal-light); }
+
+        .btn-afya-primary {
+            background: var(--teal-medical);
+            color: var(--white-pure);
+            border: none;
+            padding: 12px 32px;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 1rem;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-afya-primary:hover {
+            background: var(--teal-forest);
+            color: var(--white-pure);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+            text-decoration: none;
+        }
+
+        .btn-afya-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-afya-outline {
+            background: transparent;
+            color: var(--teal-medical);
+            border: 2px solid var(--teal-medical);
+            padding: 10px 30px;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 1rem;
+            transition: var(--transition);
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-afya-outline:hover {
+            background: var(--teal-medical);
+            color: var(--white-pure);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+            text-decoration: none;
+        }
+
+        /* ====== NAVBAR ====== */
+        .navbar-afya {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px) saturate(180%);
+            -webkit-backdrop-filter: blur(12px) saturate(180%);
+            border-bottom: 1px solid rgba(26, 140, 140, 0.08);
+            padding: 12px 0;
+            transition: var(--transition);
+        }
+
+        .navbar-afya .navbar-brand {
+            padding: 0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .navbar-afya .navbar-brand img {
+            transition: var(--transition);
+            object-fit: contain;
+        }
+
+        .navbar-afya .nav-link {
+            font-weight: 500;
+            color: var(--blue-night);
+            padding: 6px 14px;
+            border-radius: var(--radius-sm);
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+
+        .navbar-afya .nav-link:hover {
+            color: var(--teal-medical);
+            background: rgba(26, 140, 140, 0.06);
+        }
+
+        .navbar-afya .nav-link.active {
+            color: var(--teal-medical);
+            background: rgba(26, 140, 140, 0.08);
+        }
+
+        .navbar-afya .nav-link i {
+            font-size: 0.85rem;
+            width: 18px;
+        }
+
+        .navbar-afya .nav-link .badge {
+            font-size: 0.55rem;
+            padding: 2px 8px;
+            vertical-align: middle;
+        }
+
+        .navbar-afya .dropdown-menu {
+            border: none;
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow-soft);
+            padding: 6px;
+            margin-top: 6px;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(12px);
+            min-width: 220px;
+        }
+
+        .navbar-afya .dropdown-item {
+            padding: 8px 14px;
+            border-radius: var(--radius-sm);
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            color: var(--blue-night);
+        }
+
+        .navbar-afya .dropdown-item:hover {
+            background: var(--teal-light);
+            color: var(--teal-medical);
+        }
+
+        .navbar-afya .dropdown-item i {
+            width: 20px;
+            color: var(--teal-medical);
+        }
+
+        .navbar-afya .dropdown-item small {
+            font-weight: 400;
+        }
+
+        .navbar-toggler {
+            border: none;
+            padding: 8px 10px;
+            border-radius: var(--radius-sm);
+            transition: var(--transition);
+        }
+
+        .navbar-toggler:hover {
+            background: rgba(26, 140, 140, 0.06);
+        }
+
+        .navbar-toggler:focus {
+            box-shadow: none;
+        }
+
+        .navbar-toggler-icon {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%231A8C8C' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+        }
+
+        /* ====== SCROLL ANIMATION ====== */
+        .navbar-scrolled {
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.06);
+            padding: 8px 0;
+        }
+
+        /* ====== SKIP LINK ====== */
+        .skip-link {
+            position: absolute;
+            top: -100%;
+            left: 16px;
+            padding: 12px 24px;
+            background: var(--teal-medical);
+            color: white;
+            border-radius: var(--radius-sm);
+            z-index: 9999;
+            font-weight: 600;
+            transition: top 0.2s;
+        }
+
+        .skip-link:focus {
+            top: 16px;
+        }
+
+        /* ====== RESPONSIVE NAVBAR ====== */
+        @media (max-width: 991.98px) {
+            .navbar-afya {
+                padding: 10px 0;
+            }
+
+            .navbar-afya .navbar-nav {
+                padding-top: 8px;
+            }
+
+            .navbar-afya .nav-link {
+                padding: 8px 12px;
+                font-size: 0.95rem;
+            }
+
+            .navbar-afya .nav-link i {
+                width: 22px;
+            }
+
+            .navbar-afya .dropdown-menu {
+                background: transparent;
+                box-shadow: none;
+                padding: 0 0 0 16px;
+                margin: 0;
+            }
+
+            .navbar-afya .dropdown-item {
+                padding: 8px 12px;
+                font-size: 0.9rem;
+            }
+
+            .navbar-afya .dropdown-item small {
+                font-size: 0.7rem !important;
+            }
+
+            .navbar-afya .btn {
+                font-size: 0.9rem;
+                padding: 8px 16px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .navbar-afya {
+                padding: 8px 0;
+            }
+
+            .navbar-afya .navbar-brand img {
+                height: 30px !important;
+            }
+
+            .navbar-afya .btn span {
+                display: none !important;
+            }
+
+            .navbar-afya .btn {
+                padding: 6px 10px;
+                font-size: 0.8rem;
+            }
+
+            .navbar-afya .btn i {
+                margin: 0;
+                font-size: 0.9rem;
+            }
+
+            .navbar-afya .nav-link {
+                font-size: 0.9rem;
+                padding: 10px 12px;
+            }
+        }
+
+        /* ====== ANIMATIONS ====== */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .navbar-collapse.show {
+            animation: fadeInDown 0.25s ease forwards;
+        }
+
+        /* ====== STYLES IA ====== */
+        .typing-dots {
+            display: inline-block;
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+        }
+
+        .typing-dots span {
+            display: inline-block;
+            animation: typingBounce 1.4s infinite both;
+        }
+
+        .typing-dots span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dots span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typingBounce {
+            0%, 80%, 100% { 
+                transform: scale(1);
+                opacity: 0.6;
+            }
+            40% { 
+                transform: scale(1.3);
+                opacity: 1;
+            }
+        }
+
+        /* ====== ASSISTANT IA FLOATTANT ====== */
+        .ai-floating-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid var(--teal-medical);
+            box-shadow: 0 4px 20px rgba(26, 140, 140, 0.3);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px;
+        }
+
+        .ai-floating-btn:hover {
+            transform: scale(1.1) translateY(-2px);
+            box-shadow: 0 8px 30px rgba(26, 140, 140, 0.5);
+            border-color: var(--teal-forest);
+        }
+
+        .ai-floating-btn .ai-avatar-btn {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .ai-floating-btn .notification-badge {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            font-size: 0.7rem;
+            color: #EF4444;
+            animation: pulse-dot 1.5s ease-in-out infinite;
+        }
+
+        .ai-chatbox {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            width: 380px;
+            max-height: 550px;
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            z-index: 9998;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(26, 140, 140, 0.1);
+        }
+
+        .ai-chatbox.open {
+            display: flex;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .ai-chat-header {
+            background: linear-gradient(135deg, var(--teal-medical), var(--teal-forest));
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .ai-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .ai-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .online-dot {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            background: #34D399;
+            border-radius: 50%;
+            margin-right: 4px;
+            animation: pulse-dot 1.5s ease-in-out infinite;
+        }
+
+        .ai-chat-body {
+            flex: 1;
+            padding: 16px 20px;
+            overflow-y: auto;
+            background: #F8FAFA;
+            max-height: 320px;
+            min-height: 200px;
+        }
+
+        .ai-chat-body::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .ai-chat-body::-webkit-scrollbar-track {
+            background: #F1F1F1;
+            border-radius: 10px;
+        }
+
+        .ai-chat-body::-webkit-scrollbar-thumb {
+            background: var(--teal-medical);
+            border-radius: 10px;
+        }
+
+        .ai-message {
+            margin-bottom: 12px;
+            display: flex;
+        }
+
+        .ai-message-bot .ai-message-content {
+            background: white;
+            color: var(--blue-night);
+            border-radius: 0 var(--radius-sm) var(--radius-sm) var(--radius-sm);
+            padding: 12px 16px;
+            max-width: 90%;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .ai-message-user {
+            justify-content: flex-end;
+        }
+
+        .ai-message-user .ai-message-content {
+            background: var(--teal-medical);
+            color: white;
+            border-radius: var(--radius-sm) 0 var(--radius-sm) var(--radius-sm);
+            padding: 10px 14px;
+            max-width: 90%;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .ai-message-content ul {
+            margin-top: 4px;
+            padding-left: 18px;
+        }
+
+        .ai-message-content ul li {
+            margin-bottom: 2px;
+        }
+
+        .ai-chat-footer {
+            padding: 12px 16px;
+            border-top: 1px solid #E5E7EB;
+            background: white;
+            flex-shrink: 0;
+        }
+
+        .ai-quick-actions {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .ai-quick-btn {
+            background: var(--teal-light);
+            border: none;
+            border-radius: 50px;
+            padding: 4px 12px;
+            font-size: 0.75rem;
+            color: var(--teal-medical);
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .ai-quick-btn:hover {
+            background: var(--teal-medical);
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        .ai-chat-form {
+            display: flex;
+            gap: 8px;
+        }
+
+        .ai-chat-input {
+            flex: 1;
+            border: 2px solid #E5E7EB;
+            border-radius: var(--radius-sm);
+            padding: 8px 14px;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            outline: none;
+            font-family: inherit;
+        }
+
+        .ai-chat-input:focus {
+            border-color: var(--teal-medical);
+            box-shadow: 0 0 0 3px rgba(26, 140, 140, 0.1);
+        }
+
+        .ai-chat-send {
+            background: var(--teal-medical);
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            padding: 8px 16px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .ai-chat-send:hover {
+            background: var(--teal-forest);
+            transform: scale(1.02);
+        }
+
+        /* Responsive IA */
+        @media (max-width: 576px) {
+            .ai-chatbox {
+                right: 10px;
+                left: 10px;
+                width: auto;
+                bottom: 85px;
+                max-height: 450px;
+            }
+
+            .ai-floating-btn {
+                width: 56px;
+                height: 56px;
+                bottom: 20px;
+                right: 20px;
+            }
+
+            .ai-floating-btn .ai-avatar-btn {
+                width: 100%;
+                height: 100%;
+            }
+
+            .ai-quick-actions {
+                gap: 4px;
+            }
+
+            .ai-quick-btn {
+                font-size: 0.7rem;
+                padding: 3px 10px;
+            }
+
+            .ai-chat-body {
+                max-height: 250px;
+                min-height: 150px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .ai-chatbox {
+                right: 5px;
+                left: 5px;
+                bottom: 75px;
+                max-height: 400px;
+            }
+
+            .ai-chat-body {
+                max-height: 200px;
+                min-height: 120px;
+            }
+        }
+    </style>
+
+    {% block stylesheets %}{% endblock %}
+</head>
+<body class="d-flex flex-column h-100">
+    {# Skip link for accessibility #}
+    <a href="#main-content" class="skip-link">Aller au contenu principal</a>
+
+    {# ====== NAVBAR ====== #}
+    {% include 'link/navbar.html.twig' %}
+
+    {# ====== MAIN CONTENT ====== #}
+    <main id="main-content" class="flex-shrink-0">
         {% block body %}{% endblock %}
-    </body>
+    </main>
+
+    {# ====== FOOTER ====== #}
+    <footer class="mt-auto" style="background: var(--blue-night); color: rgba(255,255,255,0.7); padding: 60px 0 30px;">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <img src="{{ asset('images/logo/logo-complet.png') }}" alt="afya - Ma Santé Connectée" height="45" class="mb-3" style="height: 45px; width: auto;">
+                    <p class="mb-3" style="font-size: 0.95rem; max-width: 300px;">
+                        Ma Santé Connectée — La plateforme e-santé qui connecte les cliniques, médecins et patients aux Comores.
+                    </p>
+                    <div class="d-flex gap-3">
+                        <a href="#" class="text-white-50 hover-teal" style="transition: var(--transition); font-size: 1.3rem;"><i class="fab fa-facebook"></i></a>
+                        <a href="#" class="text-white-50 hover-teal" style="transition: var(--transition); font-size: 1.3rem;"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-white-50 hover-teal" style="transition: var(--transition); font-size: 1.3rem;"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="text-white-50 hover-teal" style="transition: var(--transition); font-size: 1.3rem;"><i class="fab fa-linkedin"></i></a>
+                        <a href="#" class="text-white-50 hover-teal" style="transition: var(--transition); font-size: 1.3rem;"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <h6 class="text-white fw-bold mb-3">Plateforme</h6>
+                    <ul class="list-unstyled" style="font-size: 0.9rem;">
+                        <li class="mb-2"><a href="{{ path('app_for_clinics')}}" class="text-white-50 text-decoration-none hover-teal" style="transition: var(--transition);">Cliniques</a></li>
+                        <li class="mb-2"><a href="{{ path('app_for_doctors')}}" class="text-white-50 text-decoration-none hover-teal" style="transition: var(--transition);">Médecins</a></li>
+                        <li class="mb-2"><a href="{{ path('app_for_patients')}}" class="text-white-50 text-decoration-none hover-teal" style="transition: var(--transition);">Patients</a></li>
+                        <li class="mb-2"><a href="#" class="text-white-50 text-decoration-none hover-teal" style="transition: var(--transition);">Téléconsultation</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <h6 class="text-white fw-bold mb-3">Ressources</h6>
+                    <ul class="list-unstyled" style="font-size: 0.9rem;">
+                        <li class="mb-2"><a href="#" class="text-white-50 text-decoration-none hover-teal" style="transition: var(--transition);">Blog</a></li>
+                        <li class="mb-2"><a href="#" class="text-white-50 text-decoration-none hover-teal" style="transition: var(--transition);">FAQ</a></li>
+                        <li class="mb-2"><a href="#" class="text-white-50 text-decoration-none hover-teal" style="transition: var(--transition);">Support</a></li>
+                        <li class="mb-2"><a href="#" class="text-white-50 text-decoration-none hover-teal" style="transition: var(--transition);">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-4">
+                    <h6 class="text-white fw-bold mb-3">Newsletter</h6>
+                    <p style="font-size: 0.9rem;">Recevez nos actualités santé et les nouveautés de la plateforme.</p>
+                    <div class="input-group">
+                        <input type="email" class="form-control" placeholder="Votre email" style="border-radius: var(--radius-sm) 0 0 var(--radius-sm); border: none; background: rgba(255,255,255,0.08); color: white;">
+                        <button class="btn btn-afya-primary" style="border-radius: 0 var(--radius-sm) var(--radius-sm) 0;">S'abonner</button>
+                    </div>
+                </div>
+            </div>
+            <hr class="my-4" style="border-color: rgba(255,255,255,0.08);">
+            <div class="d-flex flex-wrap justify-content-between align-items-center" style="font-size: 0.85rem;">
+                <span>&copy; 2026 <span class="text-teal-medical">afya</span> — Ma Santé Connectée. Tous droits réservés.</span>
+                <div class="d-flex gap-3">
+                    <a href="#" class="text-white-50 text-decoration-none hover-teal" style="transition: var(--transition);">Confidentialité</a>
+                    <a href="#" class="text-white-50 text-decoration-none hover-teal" style="transition: var(--transition);">CGU</a>
+                    <a href="#" class="text-white-50 text-decoration-none hover-teal" style="transition: var(--transition);">Mentions légales</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <style>
+        .hover-teal:hover {
+            color: var(--teal-medical) !important;
+        }
+    </style>
+
+    {# ====== ASSISTANT IA FLOATTANT ====== #}
+    <!-- Bouton flottant -->
+    <button id="aiFloatingBtn" class="ai-floating-btn" aria-label="Assistant IA afya" title="Assistant afya - Posez votre question">
+        <img src="{{ asset('images/ai-avatar.png') }}" 
+             alt="Assistant afya" 
+             class="ai-avatar-btn"
+             loading="lazy">
+        <span class="notification-badge">●</span>
+    </button>
+
+    <!-- Chatbox -->
+    <div id="aiChatbox" class="ai-chatbox">
+        <div class="ai-chat-header">
+            <div class="d-flex align-items-center gap-2">
+                <div class="ai-avatar">
+                    <img src="{{ asset('images/ai-avatar.png') }}" alt="Assistant afya" loading="lazy">
+                </div>
+                <div>
+                    <h6 class="mb-0 fw-bold text-white">Assistant afya</h6>
+                    <small class="text-white-50" style="font-size: 0.7rem;">
+                        <span class="online-dot"></span> En ligne
+                    </small>
+                </div>
+            </div>
+            <button id="aiCloseChat" class="btn-close btn-close-white" aria-label="Fermer l'assistant"></button>
+        </div>
+        
+        <div class="ai-chat-body" id="aiChatMessages">
+            <div class="ai-message ai-message-bot">
+                <div class="ai-message-content">
+                    <div class="d-flex align-items-start gap-2">
+                        <img src="{{ asset('images/ai-avatar.png') }}" 
+                             alt="Assistant afya" 
+                             style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex-shrink: 0; margin-top: 2px;">
+                        <div>
+                            <p class="mb-0">Bonjour ! 👋</p>
+                            <p class="mb-0" style="font-size: 0.9rem;">Je suis l'assistant afya. Je peux vous aider à :</p>
+                            <ul class="mb-0" style="font-size: 0.9rem; padding-left: 18px; margin-top: 4px;">
+                                <li>Trouver un médecin ou une clinique</li>
+                                <li>Prendre un rendez-vous</li>
+                                <li>Comprendre la téléconsultation</li>
+                                <li>Inscrire votre clinique</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="ai-chat-footer">
+            <div class="ai-quick-actions">
+                <button class="ai-quick-btn" data-question="Chercher un médecin">🏥 Médecin</button>
+                <button class="ai-quick-btn" data-question="Prendre rendez-vous">📅 RDV</button>
+                <button class="ai-quick-btn" data-question="Téléconsultation">📹 Télé</button>
+                <button class="ai-quick-btn" data-question="Inscrire ma clinique">🏢 Clinique</button>
+            </div>
+            <form id="aiChatForm" class="ai-chat-form">
+                <input type="text" 
+                       id="aiChatInput" 
+                       class="ai-chat-input" 
+                       placeholder="Posez votre question..."
+                       autocomplete="off">
+                <button type="submit" class="ai-chat-send">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    {# ====== SCRIPTS ====== #}
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // ====== NAVBAR SCROLL EFFECT ======
+        document.addEventListener('DOMContentLoaded', function() {
+            const navbar = document.querySelector('.navbar-afya');
+            let isScrolled = false;
+
+            window.addEventListener('scroll', function() {
+                const scrollY = window.scrollY;
+                
+                if (scrollY > 50 && !isScrolled) {
+                    navbar.classList.add('navbar-scrolled');
+                    isScrolled = true;
+                } else if (scrollY <= 50 && isScrolled) {
+                    navbar.classList.remove('navbar-scrolled');
+                    isScrolled = false;
+                }
+            });
+        });
+
+        // ====== ASSISTANT IA FLOATTANT ======
+        (function() {
+            const floatingBtn = document.getElementById('aiFloatingBtn');
+            const chatbox = document.getElementById('aiChatbox');
+            const closeBtn = document.getElementById('aiCloseChat');
+            const chatForm = document.getElementById('aiChatForm');
+            const chatInput = document.getElementById('aiChatInput');
+            const chatMessages = document.getElementById('aiChatMessages');
+
+            // Ouvrir/Fermer le chat
+            floatingBtn.addEventListener('click', function() {
+                chatbox.classList.toggle('open');
+                if (chatbox.classList.contains('open')) {
+                    setTimeout(() => chatInput.focus(), 300);
+                }
+            });
+
+            closeBtn.addEventListener('click', function() {
+                chatbox.classList.remove('open');
+            });
+
+            // Fermer avec Echap
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && chatbox.classList.contains('open')) {
+                    chatbox.classList.remove('open');
+                }
+            });
+
+            // Réponses de l'IA
+            const aiResponses = {
+                'médecin': 'Pour trouver un médecin, utilisez la barre de recherche en haut de la page. Vous pouvez filtrer par spécialité, ville ou nom. Voici quelques spécialités disponibles : Cardiologie, Pédiatrie, Gynécologie, Dermatologie, et plus encore !',
+                'rendez-vous': 'Pour prendre un rendez-vous :\n1. Recherchez un médecin ou une clinique\n2. Consultez ses disponibilités\n3. Choisissez un créneau\n4. Confirmez le rendez-vous\n5. Vous recevrez une confirmation par SMS/email',
+                'téléconsultation': 'La téléconsultation vous permet de consulter un médecin à distance en vidéo. C\'est idéal si vous êtes dans une zone reculée. Vous pouvez partager des documents et recevoir votre ordonnance en ligne.',
+                'clinique': 'Pour inscrire votre clinique sur afya :\n1. Cliquez sur "Inscrire ma clinique" dans le menu\n2. Remplissez le formulaire\n3. Attendez la validation\n4. L\'inscription est gratuite au lancement !',
+                'inscription': 'Pour créer un compte :\n1. Cliquez sur "S\'inscrire" en haut à droite\n2. Remplissez vos informations\n3. Créez un mot de passe sécurisé\n4. Confirmez votre inscription\n5. C\'est gratuit et rapide !',
+                'santé': 'Avec afya, vous pouvez :\n• Gérer votre dossier médical numérique\n• Consulter votre historique\n• Recevoir des rappels de vaccination\n• Suivre vos ordonnances\n• Tout en toute sécurité.',
+                'default': 'Je vous propose de :\n• Trouver un médecin avec la recherche\n• Prendre rendez-vous en ligne\n• Découvrir la téléconsultation\n• Inscrire votre clinique\n\nQu\'est-ce qui vous intéresse ?'
+            };
+
+            function getAIResponse(message) {
+                const msg = message.toLowerCase();
+                
+                if (msg.includes('médecin') || msg.includes('docteur') || msg.includes('spécialité') || msg.includes('chercher')) {
+                    return aiResponses['médecin'];
+                }
+                if (msg.includes('rendez-vous') || msg.includes('rdv') || msg.includes('prendre') || msg.includes('planifier')) {
+                    return aiResponses['rendez-vous'];
+                }
+                if (msg.includes('téléconsultation') || msg.includes('vidéo') || msg.includes('distance') || msg.includes('appel')) {
+                    return aiResponses['téléconsultation'];
+                }
+                if (msg.includes('clinique') || msg.includes('établissement') || msg.includes('inscrire') || msg.includes('créer')) {
+                    return aiResponses['clinique'];
+                }
+                if (msg.includes('inscription') || msg.includes('compte') || msg.includes('s\'inscrire')) {
+                    return aiResponses['inscription'];
+                }
+                if (msg.includes('santé') || msg.includes('dossier') || msg.includes('médical') || msg.includes('suivi')) {
+                    return aiResponses['santé'];
+                }
+                return aiResponses['default'];
+            }
+
+            function addAIMessage(message, isUser = false) {
+                const div = document.createElement('div');
+                div.className = `ai-message ${isUser ? 'ai-message-user' : 'ai-message-bot'}`;
+                div.innerHTML = `
+                    <div class="ai-message-content">
+                        <p class="mb-0" style="white-space: pre-line;">${message}</p>
+                    </div>
+                `;
+                chatMessages.appendChild(div);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            function addTypingIndicator() {
+                const div = document.createElement('div');
+                div.className = 'ai-message ai-message-bot';
+                div.id = 'aiTypingIndicator';
+                div.innerHTML = `
+                    <div class="ai-message-content">
+                        <span class="typing-dots">
+                            <span>.</span><span>.</span><span>.</span>
+                        </span>
+                    </div>
+                `;
+                chatMessages.appendChild(div);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            function removeTypingIndicator() {
+                const indicator = document.getElementById('aiTypingIndicator');
+                if (indicator) indicator.remove();
+            }
+
+            // Gestion du chat
+            chatForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const message = chatInput.value.trim();
+                if (!message) return;
+
+                addAIMessage(message, true);
+                chatInput.value = '';
+                addTypingIndicator();
+
+                setTimeout(() => {
+                    removeTypingIndicator();
+                    const response = getAIResponse(message);
+                    addAIMessage(response, false);
+                }, 800 + Math.random() * 400);
+            });
+
+            // Suggestions rapides
+            document.querySelectorAll('.ai-quick-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const question = this.dataset.question;
+                    chatInput.value = question;
+                    chatForm.dispatchEvent(new Event('submit'));
+                });
+            });
+
+            // Envoyer avec Entrée
+            chatInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    chatForm.dispatchEvent(new Event('submit'));
+                }
+            });
+
+            // Ouvrir automatiquement au bout de 8 secondes (une seule fois)
+            setTimeout(() => {
+                if (!chatbox.classList.contains('open') && !localStorage.getItem('afya_chat_opened')) {
+                    chatbox.classList.add('open');
+                    localStorage.setItem('afya_chat_opened', 'true');
+                }
+            }, 8000);
+        })();
+    </script>
+
+    {% block javascripts %}{% endblock %}
+</body>
 </html>

@@ -1,0 +1,746 @@
+{% extends 'link/sidebar_clinical.html.twig' %}
+
+{% block title %}Paramètres - Clinique{% endblock %}
+
+{% block page_title %}Paramètres{% endblock %}
+{% block page_subtitle %}Configurez les informations de votre établissement{% endblock %}
+
+{% block body %}
+<div class="row g-4">
+    <!-- ====== MENU LATERAL ====== -->
+    <div class="col-lg-3">
+        <div style="background: white; border-radius: 20px; padding: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03); position: sticky; top: 90px;">
+            <div class="settings-menu">
+                <div class="settings-menu-item active" data-section="general" onclick="showSection('general')" style="display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px; cursor: pointer; transition: all 0.2s; background: var(--teal-light); color: var(--teal-medical);">
+                    <i class="fas fa-building" style="width: 20px; text-align: center;"></i>
+                    <span style="font-weight: 600; font-size: 0.9rem;">Établissement</span>
+                </div>
+                <div class="settings-menu-item" data-section="horaires" onclick="showSection('horaires')" style="display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px; cursor: pointer; transition: all 0.2s; color: #6B7280;">
+                    <i class="fas fa-clock" style="width: 20px; text-align: center;"></i>
+                    <span style="font-weight: 500; font-size: 0.9rem;">Horaires</span>
+                </div>
+                <div class="settings-menu-item" data-section="services" onclick="showSection('services')" style="display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px; cursor: pointer; transition: all 0.2s; color: #6B7280;">
+                    <i class="fas fa-stethoscope" style="width: 20px; text-align: center;"></i>
+                    <span style="font-weight: 500; font-size: 0.9rem;">Services & Spécialités</span>
+                </div>
+                <div class="settings-menu-item" data-section="tarifs" onclick="showSection('tarifs')" style="display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px; cursor: pointer; transition: all 0.2s; color: #6B7280;">
+                    <i class="fas fa-money-bill" style="width: 20px; text-align: center;"></i>
+                    <span style="font-weight: 500; font-size: 0.9rem;">Tarifs</span>
+                </div>
+                <div class="settings-menu-item" data-section="hospitalisation" onclick="showSection('hospitalisation')" style="display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px; cursor: pointer; transition: all 0.2s; color: #6B7280;">
+                    <i class="fas fa-procedures" style="width: 20px; text-align: center;"></i>
+                    <span style="font-weight: 500; font-size: 0.9rem;">Hospitalisation</span>
+                </div>
+                <div class="settings-menu-item" data-section="paiement" onclick="showSection('paiement')" style="display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px; cursor: pointer; transition: all 0.2s; color: #6B7280;">
+                    <i class="fas fa-credit-card" style="width: 20px; text-align: center;"></i>
+                    <span style="font-weight: 500; font-size: 0.9rem;">Paiement</span>
+                </div>
+                <div class="settings-menu-item" data-section="notifications" onclick="showSection('notifications')" style="display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px; cursor: pointer; transition: all 0.2s; color: #6B7280;">
+                    <i class="fas fa-bell" style="width: 20px; text-align: center;"></i>
+                    <span style="font-weight: 500; font-size: 0.9rem;">Notifications</span>
+                </div>
+                <hr style="margin: 8px 0; border-color: #F3F4F6;">
+                <div class="settings-menu-item" data-section="apparence" onclick="showSection('apparence')" style="display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px; cursor: pointer; transition: all 0.2s; color: #6B7280;">
+                    <i class="fas fa-palette" style="width: 20px; text-align: center;"></i>
+                    <span style="font-weight: 500; font-size: 0.9rem;">Apparence</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== CONTENU ====== -->
+    <div class="col-lg-9">
+        <div style="background: white; border-radius: 20px; padding: 30px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03); min-height: 500px;">
+
+            <!-- ====== SECTION ÉTABLISSEMENT ====== -->
+            <div id="section-general" class="settings-section">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div style="width: 44px; height: 44px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-building" style="color: var(--teal-medical); font-size: 1.2rem;"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold mb-0" style="color: #111827;">Informations de l'établissement</h5>
+                        <small class="text-muted" style="font-size: 0.85rem;">Configurez les informations générales de votre clinique</small>
+                    </div>
+                </div>
+
+                <form id="formGeneral" onsubmit="saveSettings(event)">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Nom de la clinique <span style="color: #EF4444;">*</span></label>
+                            <input type="text" id="clinicName" class="form-control" value="Clinique de Moroni" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Île <span style="color: #EF4444;">*</span></label>
+                            <select id="clinicIsland" class="form-select" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;" required>
+                                <option value="Grande Comore" selected>Grande Comore</option>
+                                <option value="Anjouan">Anjouan</option>
+                                <option value="Mohéli">Mohéli</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Ville <span style="color: #EF4444;">*</span></label>
+                            <input type="text" id="clinicCity" class="form-control" value="Moroni" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Code postal</label>
+                            <input type="text" id="clinicPostal" class="form-control" placeholder="Ex: 97000" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;">
+                        </div>
+                        <div class="col-12">
+                            <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Adresse complète</label>
+                            <input type="text" id="clinicAddress" class="form-control" value="Rue de la Liberté, Moroni" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;">
+                        </div>
+                        <div class="col-md-6">
+                            <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Téléphone <span style="color: #EF4444;">*</span></label>
+                            <input type="tel" id="clinicPhone" class="form-control" value="+269 123 45 67" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Email <span style="color: #EF4444;">*</span></label>
+                            <input type="email" id="clinicEmail" class="form-control" value="contact@clinique-moroni.com" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;" required>
+                        </div>
+                        <div class="col-12">
+                            <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Description</label>
+                            <textarea id="clinicDescription" class="form-control" rows="2" placeholder="Présentez votre établissement..." style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;">Clinique de Moroni - Votre santé notre priorité</textarea>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-afya-primary" style="border-radius: 12px; padding: 10px 30px; font-weight: 600; border: none;">
+                                <i class="fas fa-save me-2"></i> Enregistrer
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- ====== SECTION HORAIRES ====== -->
+            <div id="section-horaires" class="settings-section" style="display: none;">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div style="width: 44px; height: 44px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-clock" style="color: var(--teal-medical); font-size: 1.2rem;"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold mb-0" style="color: #111827;">Horaires d'ouverture</h5>
+                        <small class="text-muted" style="font-size: 0.85rem;">Configurez les horaires de votre établissement</small>
+                    </div>
+                </div>
+
+                <form id="formHoraires" onsubmit="saveSettings(event)">
+                    <div class="row g-3">
+                        <div class="col-12" id="horairesContainer">
+                            <!-- Lundi -->
+                            <div class="row g-2 mb-2">
+                                <div class="col-md-3">
+                                    <label style="font-weight: 600; font-size: 0.8rem; color: #374151;">Jour</label>
+                                    <input type="text" class="form-control" value="Lundi" disabled style="border-radius: 12px; padding: 8px 14px; border: 2px solid #E5E7EB; font-size: 0.85rem; background: #F9FAFB;">
+                                </div>
+                                <div class="col-md-3">
+                                    <label style="font-weight: 600; font-size: 0.8rem; color: #374151;">Ouverture</label>
+                                    <input type="time" class="form-control time-start" value="08:00" style="border-radius: 12px; padding: 8px 14px; border: 2px solid #E5E7EB; font-size: 0.85rem; transition: all 0.3s;">
+                                </div>
+                                <div class="col-md-3">
+                                    <label style="font-weight: 600; font-size: 0.8rem; color: #374151;">Fermeture</label>
+                                    <input type="time" class="form-control time-end" value="18:00" style="border-radius: 12px; padding: 8px 14px; border: 2px solid #E5E7EB; font-size: 0.85rem; transition: all 0.3s;">
+                                </div>
+                                <div class="col-md-3 d-flex align-items-end">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input day-switch" type="checkbox" checked style="border-color: #D1D5DB;">
+                                        <label class="form-check-label" style="font-weight: 500; font-size: 0.8rem; color: #374151;">Ouvert</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Mardi -->
+                            <div class="row g-2 mb-2">
+                                <div class="col-md-3">
+                                    <input type="text" class="form-control" value="Mardi" disabled style="border-radius: 12px; padding: 8px 14px; border: 2px solid #E5E7EB; font-size: 0.85rem; background: #F9FAFB;">
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="time" class="form-control time-start" value="08:00" style="border-radius: 12px; padding: 8px 14px; border: 2px solid #E5E7EB; font-size: 0.85rem; transition: all 0.3s;">
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="time" class="form-control time-end" value="18:00" style="border-radius: 12px; padding: 8px 14px; border: 2px solid #E5E7EB; font-size: 0.85rem; transition: all 0.3s;">
+                                </div>
+                                <div class="col-md-3 d-flex align-items-end">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input day-switch" type="checkbox" checked style="border-color: #D1D5DB;">
+                                        <label class="form-check-label" style="font-weight: 500; font-size: 0.8rem; color: #374151;">Ouvert</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Mercredi -->
+                            <div class="row g-2 mb-2">
+                                <div class="col-md-3">
+                                    <input type="text" class="form-control" value="Mercredi" disabled style="border-radius: 12px; padding: 8px 14px; border: 2px solid #E5E7EB; font-size: 0.85rem; background: #F9FAFB;">
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="time" class="form-control time-start" value="08:00" style="border-radius: 12px; padding: 8px 14px; border: 2px solid #E5E7EB; font-size: 0.85rem; transition: all 0.3s;">
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="time" class="form-control time-end" value="18:00" style="border-radius: 12px; padding: 8px 14px; border: 2px solid #E5E7EB; font-size: 0.85rem; transition: all 0.3s;">
+                                </div>
+                                <div class="col-md-3 d-flex align-items-end">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input day-switch" type="checkbox" checked style="border-color: #D1D5DB;">
+                                        <label class="form-check-label" style="font-weight: 500; font-size: 0.8rem; color: #374151;">Ouvert</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="addDayRow()" style="border-radius: 10px; padding: 6px 16px;">
+                                <i class="fas fa-plus me-1"></i> Ajouter un jour
+                            </button>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-afya-primary" style="border-radius: 12px; padding: 10px 30px; font-weight: 600; border: none;">
+                                <i class="fas fa-save me-2"></i> Enregistrer
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- ====== SECTION SERVICES & SPÉCIALITÉS ====== -->
+            <div id="section-services" class="settings-section" style="display: none;">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div style="width: 44px; height: 44px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-stethoscope" style="color: var(--teal-medical); font-size: 1.2rem;"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold mb-0" style="color: #111827;">Services & Spécialités</h5>
+                        <small class="text-muted" style="font-size: 0.85rem;">Gérez les services et spécialités proposés</small>
+                    </div>
+                </div>
+
+                <form id="formServices" onsubmit="saveSettings(event)">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Spécialités proposées</label>
+                            <div class="d-flex flex-wrap gap-2 mb-2" id="specialtiesContainer">
+                                <span class="badge specialty-badge" style="background: var(--teal-light); color: var(--teal-medical); padding: 6px 14px; border-radius: 50px; font-size: 0.8rem; font-weight: 500;">
+                                    Cardiologie <i class="fas fa-times ms-1" onclick="removeItem(this)" style="cursor: pointer; opacity: 0.5;"></i>
+                                </span>
+                                <span class="badge specialty-badge" style="background: var(--teal-light); color: var(--teal-medical); padding: 6px 14px; border-radius: 50px; font-size: 0.8rem; font-weight: 500;">
+                                    Pédiatrie <i class="fas fa-times ms-1" onclick="removeItem(this)" style="cursor: pointer; opacity: 0.5;"></i>
+                                </span>
+                                <span class="badge specialty-badge" style="background: var(--teal-light); color: var(--teal-medical); padding: 6px 14px; border-radius: 50px; font-size: 0.8rem; font-weight: 500;">
+                                    Gynécologie <i class="fas fa-times ms-1" onclick="removeItem(this)" style="cursor: pointer; opacity: 0.5;"></i>
+                                </span>
+                            </div>
+                            <div class="input-group">
+                                <input type="text" id="specialtyInput" class="form-control" placeholder="Ajouter une spécialité..." style="border-radius: 12px 0 0 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s; border-right: none;">
+                                <button type="button" class="btn btn-afya-primary" onclick="addSpecialty()" style="border-radius: 0 12px 12px 0; padding: 10px 20px; border: none;">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Services disponibles</label>
+                            <div class="d-flex flex-wrap gap-2 mb-2" id="servicesContainer">
+                                <span class="badge service-badge" style="background: #F3F4F6; color: #374151; padding: 6px 14px; border-radius: 50px; font-size: 0.8rem; font-weight: 500;">
+                                    Consultation <i class="fas fa-times ms-1" onclick="removeItem(this)" style="cursor: pointer; opacity: 0.5;"></i>
+                                </span>
+                                <span class="badge service-badge" style="background: #F3F4F6; color: #374151; padding: 6px 14px; border-radius: 50px; font-size: 0.8rem; font-weight: 500;">
+                                    Urgences <i class="fas fa-times ms-1" onclick="removeItem(this)" style="cursor: pointer; opacity: 0.5;"></i>
+                                </span>
+                            </div>
+                            <div class="input-group">
+                                <input type="text" id="serviceInput" class="form-control" placeholder="Ajouter un service..." style="border-radius: 12px 0 0 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s; border-right: none;">
+                                <button type="button" class="btn btn-afya-primary" onclick="addService()" style="border-radius: 0 12px 12px 0; padding: 10px 20px; border: none;">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-afya-primary" style="border-radius: 12px; padding: 10px 30px; font-weight: 600; border: none;">
+                                <i class="fas fa-save me-2"></i> Enregistrer
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- ====== SECTION TARIFS ====== -->
+            <div id="section-tarifs" class="settings-section" style="display: none;">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div style="width: 44px; height: 44px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-money-bill" style="color: var(--teal-medical); font-size: 1.2rem;"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold mb-0" style="color: #111827;">Tarifs</h5>
+                        <small class="text-muted" style="font-size: 0.85rem;">Configurez les tarifs de votre établissement</small>
+                    </div>
+                </div>
+
+                <form id="formTarifs" onsubmit="saveSettings(event)">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Consultation générale</label>
+                            <input type="number" class="form-control price-input" value="15000" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;">
+                            <small style="color: #9CA3AF; font-size: 0.7rem;">Prix en KMF</small>
+                        </div>
+                        <div class="col-md-4">
+                            <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Consultation spécialiste</label>
+                            <input type="number" class="form-control price-input" value="25000" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;">
+                            <small style="color: #9CA3AF; font-size: 0.7rem;">Prix en KMF</small>
+                        </div>
+                        <div class="col-md-4">
+                            <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Téléconsultation</label>
+                            <input type="number" class="form-control price-input" value="20000" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;">
+                            <small style="color: #9CA3AF; font-size: 0.7rem;">Prix en KMF</small>
+                        </div>
+                        <div class="col-md-4">
+                            <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Hospitalisation / jour</label>
+                            <input type="number" class="form-control price-input" value="35000" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;">
+                            <small style="color: #9CA3AF; font-size: 0.7rem;">Prix en KMF</small>
+                        </div>
+                        <div class="col-md-4">
+                            <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Urgences</label>
+                            <input type="number" class="form-control price-input" value="30000" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;">
+                            <small style="color: #9CA3AF; font-size: 0.7rem;">Prix en KMF</small>
+                        </div>
+                        <div class="col-md-4">
+                            <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Examen médical</label>
+                            <input type="number" class="form-control price-input" value="10000" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;">
+                            <small style="color: #9CA3AF; font-size: 0.7rem;">Prix en KMF</small>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-afya-primary" style="border-radius: 12px; padding: 10px 30px; font-weight: 600; border: none;">
+                                <i class="fas fa-save me-2"></i> Enregistrer
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- ====== SECTION HOSPITALISATION ====== -->
+            <div id="section-hospitalisation" class="settings-section" style="display: none;">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div style="width: 44px; height: 44px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-procedures" style="color: var(--teal-medical); font-size: 1.2rem;"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold mb-0" style="color: #111827;">Configuration hospitalisation</h5>
+                        <small class="text-muted" style="font-size: 0.85rem;">Configurez les paramètres d'hospitalisation</small>
+                    </div>
+                </div>
+
+                <form id="formHospitalisation" onsubmit="saveSettings(event)">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Nombre de chambres</label>
+                            <input type="number" id="hospRooms" class="form-control" value="10" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;">
+                        </div>
+                        <div class="col-md-4">
+                            <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Nombre de lits</label>
+                            <input type="number" id="hospBeds" class="form-control" value="20" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;">
+                        </div>
+                        <div class="col-md-4">
+                            <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Services disponibles</label>
+                            <select id="hospService" class="form-select" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;">
+                                <option value="Cardiologie">Cardiologie</option>
+                                <option value="Pédiatrie">Pédiatrie</option>
+                                <option value="Gynécologie">Gynécologie</option>
+                                <option value="Généraliste">Généraliste</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="autoDischarge" checked style="border-color: #D1D5DB;">
+                                <label class="form-check-label" for="autoDischarge" style="font-weight: 500; font-size: 0.85rem; color: #374151;">Libération automatique des lits à la sortie du patient</label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-afya-primary" style="border-radius: 12px; padding: 10px 30px; font-weight: 600; border: none;">
+                                <i class="fas fa-save me-2"></i> Enregistrer
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- ====== SECTION PAIEMENT ====== -->
+            <div id="section-paiement" class="settings-section" style="display: none;">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div style="width: 44px; height: 44px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-credit-card" style="color: var(--teal-medical); font-size: 1.2rem;"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold mb-0" style="color: #111827;">Options de paiement</h5>
+                        <small class="text-muted" style="font-size: 0.85rem;">Configurez les modes de paiement acceptés</small>
+                    </div>
+                </div>
+
+                <form id="formPaiement" onsubmit="saveSettings(event)">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input payment-switch" type="checkbox" id="paymentOnline" checked style="border-color: #D1D5DB;">
+                                <label class="form-check-label" for="paymentOnline" style="font-weight: 500; font-size: 0.85rem; color: #374151;">Paiement en ligne (Mobile Money)</label>
+                            </div>
+                            <small style="color: #9CA3AF; font-size: 0.75rem; padding-left: 44px; display: block;">Permettre aux patients de payer en ligne via Mobile Money</small>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input payment-switch" type="checkbox" id="paymentCash" checked style="border-color: #D1D5DB;">
+                                <label class="form-check-label" for="paymentCash" style="font-weight: 500; font-size: 0.85rem; color: #374151;">Paiement en espèces</label>
+                            </div>
+                            <small style="color: #9CA3AF; font-size: 0.75rem; padding-left: 44px; display: block;">Permettre le paiement en espèces à la clinique</small>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input payment-switch" type="checkbox" id="paymentCard" style="border-color: #D1D5DB;">
+                                <label class="form-check-label" for="paymentCard" style="font-weight: 500; font-size: 0.85rem; color: #374151;">Carte bancaire</label>
+                            </div>
+                            <small style="color: #9CA3AF; font-size: 0.75rem; padding-left: 44px; display: block;">Permettre le paiement par carte bancaire</small>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-afya-primary" style="border-radius: 12px; padding: 10px 30px; font-weight: 600; border: none;">
+                                <i class="fas fa-save me-2"></i> Enregistrer
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- ====== SECTION NOTIFICATIONS ====== -->
+            <div id="section-notifications" class="settings-section" style="display: none;">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div style="width: 44px; height: 44px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-bell" style="color: var(--teal-medical); font-size: 1.2rem;"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold mb-0" style="color: #111827;">Notifications</h5>
+                        <small class="text-muted" style="font-size: 0.85rem;">Configurez les notifications de votre clinique</small>
+                    </div>
+                </div>
+
+                <form id="formNotifications" onsubmit="saveSettings(event)">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input notif-switch" type="checkbox" id="notifEmail" checked style="border-color: #D1D5DB;">
+                                <label class="form-check-label" for="notifEmail" style="font-weight: 500; font-size: 0.85rem; color: #374151;">Notifications par email</label>
+                            </div>
+                            <small style="color: #9CA3AF; font-size: 0.75rem; padding-left: 44px; display: block;">Envoi de notifications par email aux patients</small>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input notif-switch" type="checkbox" id="notifSMS" checked style="border-color: #D1D5DB;">
+                                <label class="form-check-label" for="notifSMS" style="font-weight: 500; font-size: 0.85rem; color: #374151;">Notifications par SMS</label>
+                            </div>
+                            <small style="color: #9CA3AF; font-size: 0.75rem; padding-left: 44px; display: block;">Envoi de rappels par SMS aux patients</small>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input notif-switch" type="checkbox" id="notifRappel" checked style="border-color: #D1D5DB;">
+                                <label class="form-check-label" for="notifRappel" style="font-weight: 500; font-size: 0.85rem; color: #374151;">Rappels de rendez-vous</label>
+                            </div>
+                            <small style="color: #9CA3AF; font-size: 0.75rem; padding-left: 44px; display: block;">Envoyer des rappels automatiques avant les rendez-vous</small>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-afya-primary" style="border-radius: 12px; padding: 10px 30px; font-weight: 600; border: none;">
+                                <i class="fas fa-save me-2"></i> Enregistrer
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- ====== SECTION APPAREANCE ====== -->
+            <div id="section-apparence" class="settings-section" style="display: none;">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div style="width: 44px; height: 44px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-palette" style="color: var(--teal-medical); font-size: 1.2rem;"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold mb-0" style="color: #111827;">Apparence</h5>
+                        <small class="text-muted" style="font-size: 0.85rem;">Personnalisez l'apparence de votre espace clinique</small>
+                    </div>
+                </div>
+
+                <form id="formApparence" onsubmit="saveSettings(event)">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Logo de la clinique</label>
+                            <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+                                <div style="width: 80px; height: 80px; background: var(--teal-light); border-radius: 12px; display: flex; align-items: center; justify-content: center; border: 2px dashed #D1D5DB;" id="logoPreview">
+                                    <i class="fas fa-image" style="font-size: 2rem; color: #9CA3AF;"></i>
+                                </div>
+                                <div>
+                                    <input type="file" id="logoUpload" class="form-control" accept="image/*" onchange="previewImage(this, 'logoPreview')" style="border-radius: 12px; padding: 8px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;">
+                                    <small style="color: #9CA3AF; font-size: 0.7rem;">Formats acceptés : JPG, PNG, SVG (max 2MB)</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Image de couverture</label>
+                            <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+                                <div style="width: 120px; height: 60px; background: var(--gray-mist); border-radius: 8px; display: flex; align-items: center; justify-content: center; border: 2px dashed #D1D5DB;" id="coverPreview">
+                                    <i class="fas fa-image" style="font-size: 1.5rem; color: #9CA3AF;"></i>
+                                </div>
+                                <div>
+                                    <input type="file" id="coverUpload" class="form-control" accept="image/*" onchange="previewImage(this, 'coverPreview')" style="border-radius: 12px; padding: 8px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;">
+                                    <small style="color: #9CA3AF; font-size: 0.7rem;">Formats acceptés : JPG, PNG (max 5MB)</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-afya-primary" style="border-radius: 12px; padding: 10px 30px; font-weight: 600; border: none;">
+                                <i class="fas fa-save me-2"></i> Enregistrer
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+// ====== NAVIGATION ======
+function showSection(sectionId) {
+    // Masquer toutes les sections
+    document.querySelectorAll('.settings-section').forEach(s => {
+        s.style.display = 'none';
+    });
+    
+    // Afficher la section sélectionnée
+    document.getElementById(`section-${sectionId}`).style.display = 'block';
+    
+    // Mettre à jour le menu
+    document.querySelectorAll('.settings-menu-item').forEach(item => {
+        item.classList.remove('active');
+        item.style.background = 'transparent';
+        item.style.color = '#6B7280';
+    });
+    
+    const activeItem = document.querySelector(`.settings-menu-item[data-section="${sectionId}"]`);
+    if (activeItem) {
+        activeItem.classList.add('active');
+        activeItem.style.background = 'var(--teal-light)';
+        activeItem.style.color = 'var(--teal-medical)';
+    }
+}
+
+// ====== SAUVEGARDE ======
+function saveSettings(e) {
+    e.preventDefault();
+    // Animation de succès
+    const btn = e.target.querySelector('button[type="submit"]');
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-check me-2"></i> Enregistré !';
+    btn.style.background = '#10B981';
+    
+    setTimeout(() => {
+        btn.innerHTML = originalText;
+        btn.style.background = '';
+    }, 2000);
+    
+    // Message de confirmation
+    const section = e.target.closest('.settings-section');
+    const title = section.querySelector('h5')?.textContent || 'Paramètres';
+    alert(`✅ ${title} enregistrés avec succès !`);
+}
+
+// ====== GESTION DES JOURS (HORAIRES) ======
+let dayCount = 7;
+
+function addDayRow() {
+    const container = document.getElementById('horairesContainer');
+    const days = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+    const newRow = document.createElement('div');
+    newRow.className = 'row g-2 mb-2';
+    newRow.innerHTML = `
+        <div class="col-md-3">
+            <input type="text" class="form-control" value="${days[dayCount % 7]}" disabled style="border-radius: 12px; padding: 8px 14px; border: 2px solid #E5E7EB; font-size: 0.85rem; background: #F9FAFB;">
+        </div>
+        <div class="col-md-3">
+            <input type="time" class="form-control time-start" value="08:00" style="border-radius: 12px; padding: 8px 14px; border: 2px solid #E5E7EB; font-size: 0.85rem; transition: all 0.3s;">
+        </div>
+        <div class="col-md-3">
+            <input type="time" class="form-control time-end" value="18:00" style="border-radius: 12px; padding: 8px 14px; border: 2px solid #E5E7EB; font-size: 0.85rem; transition: all 0.3s;">
+        </div>
+        <div class="col-md-3 d-flex align-items-end">
+            <div class="form-check form-switch">
+                <input class="form-check-input day-switch" type="checkbox" checked style="border-color: #D1D5DB;">
+                <label class="form-check-label" style="font-weight: 500; font-size: 0.8rem; color: #374151;">Ouvert</label>
+            </div>
+            <button type="button" class="btn btn-sm btn-danger ms-2" onclick="this.closest('.row').remove()" style="border-radius: 8px; padding: 2px 8px; border: none;">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    `;
+    container.appendChild(newRow);
+    dayCount++;
+}
+
+// ====== GESTION DES SPÉCIALITÉS ======
+function addSpecialty() {
+    const input = document.getElementById('specialtyInput');
+    const value = input.value.trim();
+    if (!value) return;
+    
+    const container = document.getElementById('specialtiesContainer');
+    const badge = document.createElement('span');
+    badge.className = 'badge specialty-badge';
+    badge.style.cssText = 'background: var(--teal-light); color: var(--teal-medical); padding: 6px 14px; border-radius: 50px; font-size: 0.8rem; font-weight: 500;';
+    badge.innerHTML = `${value} <i class="fas fa-times ms-1" onclick="removeItem(this)" style="cursor: pointer; opacity: 0.5;"></i>`;
+    container.appendChild(badge);
+    input.value = '';
+}
+
+// ====== GESTION DES SERVICES ======
+function addService() {
+    const input = document.getElementById('serviceInput');
+    const value = input.value.trim();
+    if (!value) return;
+    
+    const container = document.getElementById('servicesContainer');
+    const badge = document.createElement('span');
+    badge.className = 'badge service-badge';
+    badge.style.cssText = 'background: #F3F4F6; color: #374151; padding: 6px 14px; border-radius: 50px; font-size: 0.8rem; font-weight: 500;';
+    badge.innerHTML = `${value} <i class="fas fa-times ms-1" onclick="removeItem(this)" style="cursor: pointer; opacity: 0.5;"></i>`;
+    container.appendChild(badge);
+    input.value = '';
+}
+
+// ====== SUPPRIMER UN ÉLÉMENT ======
+function removeItem(element) {
+    element.closest('.badge').remove();
+}
+
+// ====== APERÇU IMAGE ======
+function previewImage(input, previewId) {
+    const preview = document.getElementById(previewId);
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            preview.innerHTML = `<img src="${e.target.result}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 12px;">`;
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+// ====== GESTION DES SWITCHES HORAIRES ======
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.day-switch').forEach(sw => {
+        sw.addEventListener('change', function() {
+            const label = this.closest('.col-md-3').querySelector('.form-check-label');
+            if (this.checked) {
+                label.textContent = 'Ouvert';
+            } else {
+                label.textContent = 'Fermé';
+            }
+        });
+    });
+});
+</script>
+
+<style>
+    .settings-menu-item {
+        transition: all 0.2s ease;
+        cursor: pointer;
+    }
+    .settings-menu-item:hover {
+        background: #F9FAFB !important;
+        color: #111827 !important;
+    }
+    .settings-menu-item.active {
+        background: var(--teal-light) !important;
+        color: var(--teal-medical) !important;
+    }
+    
+    .form-check-input:checked {
+        background-color: var(--teal-medical);
+        border-color: var(--teal-medical);
+    }
+    .form-check-input:focus {
+        border-color: var(--teal-medical);
+        box-shadow: 0 0 0 3px rgba(26,140,140,0.1);
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #1A8C8C;
+        box-shadow: 0 0 0 4px rgba(26,140,140,0.08);
+    }
+    
+    .btn-afya-primary {
+        background: linear-gradient(135deg, #1A8C8C, #105959);
+        color: white;
+        border: none;
+        transition: all 0.3s;
+    }
+    .btn-afya-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(26,140,140,0.3);
+        color: white;
+    }
+    
+    .settings-section form {
+        animation: fadeIn 0.3s ease;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .badge {
+        transition: all 0.2s;
+    }
+    .badge:hover {
+        transform: scale(1.02);
+    }
+    
+    @media (max-width: 991px) {
+        .col-lg-3 {
+            position: relative !important;
+        }
+        .col-lg-3 > div {
+            position: relative !important;
+            top: 0 !important;
+            margin-bottom: 20px;
+        }
+        .settings-menu {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+        .settings-menu-item {
+            flex: 1;
+            min-width: 100px;
+            justify-content: center;
+            padding: 8px 12px !important;
+        }
+        .settings-menu-item span {
+            font-size: 0.8rem !important;
+        }
+    }
+    
+    @media (max-width: 576px) {
+        .settings-menu-item {
+            flex: 1 1 100%;
+            justify-content: center;
+            padding: 8px 12px !important;
+        }
+        .settings-menu-item span {
+            font-size: 0.8rem !important;
+        }
+        .settings-section .row.g-3 {
+            gap: 12px;
+        }
+        .settings-section .btn {
+            width: 100%;
+        }
+        .settings-section .d-flex.align-items-center.gap-16 {
+            flex-direction: column;
+            align-items: flex-start !important;
+        }
+        .settings-section .d-flex.gap-3 {
+            flex-wrap: wrap;
+        }
+    }
+</style>
+{% endblock %}

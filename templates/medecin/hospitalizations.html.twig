@@ -1,0 +1,957 @@
+{% extends 'link/sidebar_medecin.html.twig' %}
+
+{% block title %}Hospitalisations - Médecin{% endblock %}
+
+{% block page_title %}Mes Hospitalisations{% endblock %}
+{% block page_subtitle %}Suivez vos patients hospitalisés en temps réel{% endblock %}
+
+{% block body %}
+<!-- ====== STATS RAPIDES ====== -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: 16px; padding: 16px 20px; border-left: 4px solid var(--teal-medical); box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">Total hospitalisés</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem;" id="statsTotal">0</h4>
+            <small class="text-muted" style="font-size: 0.7rem;">Patients en cours</small>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: 16px; padding: 16px 20px; border-left: 4px solid #10B981; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">Stables</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem; color: #10B981;" id="statsStables">0</h4>
+            <small class="text-muted" style="font-size: 0.7rem;">État stable</small>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: 16px; padding: 16px 20px; border-left: 4px solid #F59E0B; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">En observation</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem; color: #F59E0B;" id="statsObservation">0</h4>
+            <small class="text-muted" style="font-size: 0.7rem;">Surveillance</small>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: 16px; padding: 16px 20px; border-left: 4px solid #EF4444; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">Critiques</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem; color: #EF4444;" id="statsCritiques">0</h4>
+            <small class="text-muted" style="font-size: 0.7rem;">Urgence</small>
+        </div>
+    </div>
+</div>
+
+<!-- ====== FILTRES ET RECHERCHE ====== -->
+<div style="background: white; border-radius: 20px; padding: 16px 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03); margin-bottom: 24px;">
+    <div class="d-flex flex-wrap align-items-center gap-3">
+        <div class="btn-group" role="group" id="filterGroup" style="border-radius: 12px; overflow: hidden; border: 1px solid #E5E7EB;">
+            <button type="button" class="btn btn-sm btn-afya-primary active" data-filter="all" style="padding: 6px 16px; font-size: 0.8rem; border: none; font-weight: 500;">Tous</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-filter="stable" style="padding: 6px 16px; font-size: 0.8rem; border: none; background: transparent; color: #6B7280;">Stables</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-filter="observation" style="padding: 6px 16px; font-size: 0.8rem; border: none; background: transparent; color: #6B7280;">Observation</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-filter="critique" style="padding: 6px 16px; font-size: 0.8rem; border: none; background: transparent; color: #6B7280;">Critiques</button>
+        </div>
+        
+        <div style="position: relative; flex: 1; min-width: 200px;">
+            <i class="fas fa-search" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #9CA3AF; font-size: 0.85rem;"></i>
+            <input type="text" id="searchInput" placeholder="Rechercher un patient..." style="width: 100%; padding: 8px 16px 8px 40px; border: 1px solid #E5E7EB; border-radius: 12px; font-size: 0.85rem; transition: all 0.3s; background: #F9FAFB; outline: none;">
+        </div>
+        
+        <button class="btn btn-afya-primary" onclick="openAddHospitalisationModal()" style="border-radius: 12px; padding: 8px 20px; white-space: nowrap;">
+            <i class="fas fa-plus me-2"></i>Nouvelle admission
+        </button>
+    </div>
+</div>
+
+<!-- ====== GRILLE DES HOSPITALISATIONS ====== -->
+<div class="row g-4" id="hospitalisationsGrid">
+    <!-- Les hospitalisations seront générées dynamiquement par JavaScript -->
+</div>
+
+<!-- ====== PAGINATION ====== -->
+<div class="d-flex flex-wrap justify-content-between align-items-center mt-4 pt-3" style="border-top: 1px solid #F3F4F6;">
+    <span style="font-size: 0.85rem; color: #6B7280;">
+        <span class="fw-semibold" id="displayCount" style="color: #111827;">0</span> patients affichés sur <span class="fw-semibold" style="color: #111827;" id="totalDisplayCount">0</span>
+    </span>
+    <div style="display: flex; gap: 6px;" id="paginationControls"></div>
+</div>
+
+<!-- ====== MODAL : AJOUTER HOSPITALISATION ====== -->
+<div class="modal fade" id="addHospitalisationModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 24px; border: none; box-shadow: 0 25px 60px rgba(0,0,0,0.15); overflow: hidden;">
+            <div style="background: linear-gradient(135deg, #0F766E, #1A8C8C); padding: 20px 30px; position: relative;">
+                <div style="position: absolute; top: -30px; right: -30px; width: 150px; height: 150px; background: rgba(255,255,255,0.05); border-radius: 50%;"></div>
+                <div class="d-flex align-items-center gap-3 position-relative" style="z-index: 1;">
+                    <div style="width: 48px; height: 48px; background: rgba(255,255,255,0.15); border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid rgba(255,255,255,0.2);">
+                        <i class="fas fa-procedures" style="color: white; font-size: 1.2rem;"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold text-white mb-0">Nouvelle hospitalisation</h5>
+                        <small class="text-white-50">Admettez un patient à l'hôpital</small>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal"></button>
+                </div>
+            </div>
+            <div style="padding: 24px 30px;">
+                <form id="addHospitalisationForm">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Patient *</label>
+                            <select class="form-select" id="hospitalisationPatient" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB;">
+                                <option value="">Sélectionner un patient</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Chambre *</label>
+                            <select class="form-select" id="hospitalisationChambre" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB;">
+                                <option value="">Sélectionner une chambre</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Lit *</label>
+                            <select class="form-select" id="hospitalisationLit" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB;">
+                                <option value="">Sélectionner un lit</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Motif d'hospitalisation *</label>
+                            <textarea class="form-control" id="hospitalisationMotif" rows="2" placeholder="Motif de l'hospitalisation..." style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB;" required></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Date d'entrée *</label>
+                            <input type="date" class="form-control" id="hospitalisationDateEntree" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB;" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Date de sortie prévisionnelle</label>
+                            <input type="date" class="form-control" id="hospitalisationDateSortie" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB;">
+                        </div>
+                        <div class="col-md-6">
+                            <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Statut</label>
+                            <select class="form-select" id="hospitalisationStatut" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB;">
+                                <option value="stable">Stable</option>
+                                <option value="observation">En observation</option>
+                                <option value="critique">Critique</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Médecin référent *</label>
+                            <select class="form-select" id="hospitalisationMedecin" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB;">
+                                <option value="">Sélectionner un médecin</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div style="padding: 16px 30px 24px; border-top: 1px solid #F3F4F6; display: flex; gap: 12px; justify-content: flex-end;">
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 12px; padding: 8px 24px; font-weight: 600;">Annuler</button>
+                <button class="btn btn-afya-primary" onclick="addHospitalisation()" style="border-radius: 12px; padding: 8px 24px; font-weight: 600; border: none;">
+                    <i class="fas fa-save me-2"></i> Admettre
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ====== MODAL : VOIR HOSPITALISATION (Détails seulement) ====== -->
+<div class="modal fade" id="viewHospitalisationModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 24px; border: none; box-shadow: 0 25px 60px rgba(0,0,0,0.15); overflow: hidden;">
+            <div style="background: linear-gradient(135deg, #0F766E, #1A8C8C); padding: 20px 30px; position: relative;">
+                <div style="position: absolute; top: -30px; right: -30px; width: 150px; height: 150px; background: rgba(255,255,255,0.05); border-radius: 50%;"></div>
+                <div class="d-flex align-items-center gap-3 position-relative" style="z-index: 1;">
+                    <div style="width: 56px; height: 56px; background: rgba(255,255,255,0.15); border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid rgba(255,255,255,0.2);">
+                        <span class="fw-bold" style="color: white; font-size: 1.2rem;" id="viewPatientInitials">AM</span>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold text-white mb-0" id="viewPatientName">-</h5>
+                        <small class="text-white-50" id="viewPatientId">ID: -</small>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal"></button>
+                </div>
+            </div>
+            <div style="padding: 24px 30px;">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Chambre</p>
+                        <p class="fw-bold" id="viewChambre" style="color: #111827; font-size: 1.1rem;">-</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Lit</p>
+                        <p class="fw-bold" id="viewLit" style="color: #111827; font-size: 1.1rem;">-</p>
+                    </div>
+                    <div class="col-12">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Statut</p>
+                        <span class="badge-status" id="viewStatut" style="padding: 6px 16px; border-radius: 50px; font-size: 0.8rem; font-weight: 600;">-</span>
+                    </div>
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Médecin référent</p>
+                        <p class="fw-semibold" id="viewMedecin" style="color: #111827;">-</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Durée</p>
+                        <p class="fw-semibold" id="viewDuree" style="color: #111827; font-size: 1.1rem;">-</p>
+                    </div>
+                    <div class="col-12">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Motif</p>
+                        <p class="fw-semibold" id="viewMotif" style="color: #111827; font-size: 0.95rem;">-</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Date d'entrée</p>
+                        <p class="fw-semibold" id="viewDateEntree" style="color: #111827;">-</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Sortie prévisionnelle</p>
+                        <p class="fw-semibold" id="viewDateSortie" style="color: #111827;">-</p>
+                    </div>
+                </div>
+            </div>
+            <div style="padding: 16px 30px 24px; border-top: 1px solid #F3F4F6; display: flex; gap: 12px; justify-content: flex-end;">
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 12px; padding: 8px 24px; font-weight: 600;">Fermer</button>
+                <button class="btn btn-warning" onclick="updateStatut()" style="border-radius: 12px; padding: 8px 24px; font-weight: 600; border: none; background: #F59E0B; color: white;">
+                    <i class="fas fa-edit me-2"></i> Changer statut
+                </button>
+                <button class="btn btn-success" onclick="libererPatient()" style="border-radius: 12px; padding: 8px 24px; font-weight: 600; border: none; background: #10B981; color: white;">
+                    <i class="fas fa-check-circle me-2"></i> Sortie
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ====== MODAL : CHANGER STATUT ====== -->
+<div class="modal fade" id="updateStatutModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content" style="border-radius: 24px; border: none; box-shadow: 0 25px 60px rgba(0,0,0,0.15); padding: 24px;">
+            <h5 class="fw-bold text-center" style="color: #111827;">Changer le statut</h5>
+            <p class="text-muted text-center" style="font-size: 0.9rem;">Sélectionnez le nouveau statut du patient</p>
+            <div class="mt-3">
+                <select class="form-select" id="newStatutSelect" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB;">
+                    <option value="stable">Stable</option>
+                    <option value="observation">En observation</option>
+                    <option value="critique">Critique</option>
+                </select>
+            </div>
+            <div style="display: flex; gap: 12px; justify-content: center; margin-top: 20px;">
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 12px; padding: 8px 24px; font-weight: 600;">Annuler</button>
+                <button class="btn btn-afya-primary" onclick="confirmUpdateStatut()" style="border-radius: 12px; padding: 8px 24px; font-weight: 600; border: none;">
+                    <i class="fas fa-check me-2"></i> Valider
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ====== MODAL : CONFIRMATION ====== -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content" style="border-radius: 24px; border: none; box-shadow: 0 25px 60px rgba(0,0,0,0.15); padding: 24px; text-align: center;">
+            <div style="width: 56px; height: 56px; background: #FEF3C7; border-radius: 16px; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
+                <i class="fas fa-exclamation-triangle" style="font-size: 1.5rem; color: #D97706;"></i>
+            </div>
+            <h5 class="fw-bold" id="confirmTitle" style="color: #111827;">Confirmer l'action</h5>
+            <p class="text-muted" id="confirmMessage" style="font-size: 0.9rem;">Êtes-vous sûr de vouloir effectuer cette action ?</p>
+            <div style="display: flex; gap: 12px; justify-content: center; margin-top: 16px;">
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 12px; padding: 8px 24px; font-weight: 600;">Annuler</button>
+                <button class="btn btn-danger" id="confirmActionBtn" style="border-radius: 12px; padding: 8px 24px; font-weight: 600; border: none;">
+                    <i class="fas fa-check me-2"></i> Confirmer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// ====== DONNÉES ======
+
+// Liste des patients
+const patientsList = [
+    { id: 1, name: 'Ali Mohamed', phone: '+269 123 45 67' },
+    { id: 2, name: 'Sofia Ahmed', phone: '+269 98 76 54' },
+    { id: 3, name: 'Hassan Combo', phone: '+269 45 67 89' },
+    { id: 4, name: 'Mariam Abdallah', phone: '+269 12 34 56' },
+    { id: 5, name: 'Ahmed Soilihi', phone: '+269 78 90 12' },
+    { id: 6, name: 'Nadia Youssouf', phone: '+269 34 56 78' },
+    { id: 7, name: 'Karim Abdou', phone: '+269 56 78 90' },
+    { id: 8, name: 'Fatima Mze', phone: '+269 67 89 01' }
+];
+
+// Liste des chambres
+const chambresList = [
+    { id: 1, numero: '101', service: 'Cardiologie' },
+    { id: 2, numero: '102', service: 'Pédiatrie' },
+    { id: 3, numero: '103', service: 'Chirurgie' },
+    { id: 4, numero: '104', service: 'Dermatologie' },
+    { id: 5, numero: '105', service: 'Neurologie' },
+    { id: 6, numero: '106', service: 'ORL' },
+    { id: 7, numero: '201', service: 'Médecine générale' },
+    { id: 8, numero: '202', service: 'Urgences' },
+    { id: 9, numero: '203', service: 'Maternité' },
+    { id: 10, numero: '204', service: 'Réanimation' }
+];
+
+// Liste des lits par chambre
+const litsParChambre = {
+    '101': ['A', 'B', 'C'],
+    '102': ['A', 'B'],
+    '103': ['A', 'B', 'C', 'D'],
+    '104': ['A', 'B'],
+    '105': ['A', 'B', 'C'],
+    '106': ['A', 'B'],
+    '201': ['A', 'B', 'C'],
+    '202': ['A', 'B', 'C', 'D'],
+    '203': ['A', 'B'],
+    '204': ['A', 'B', 'C']
+};
+
+// Liste des médecins
+const medecinsList = [
+    { id: 1, name: 'Dr. Ahmed Mohamed', specialite: 'Cardiologie' },
+    { id: 2, name: 'Dr. Fatima Ali', specialite: 'Pédiatrie' },
+    { id: 3, name: 'Dr. Karim Hassan', specialite: 'Chirurgie' },
+    { id: 4, name: 'Dr. Salima Abdou', specialite: 'Dermatologie' },
+    { id: 5, name: 'Dr. Rachid Mze', specialite: 'Neurologie' },
+    { id: 6, name: 'Dr. Nadia Youssouf', specialite: 'ORL' },
+    { id: 7, name: 'Dr. Omar Soilihi', specialite: 'Médecine générale' }
+];
+
+// Données des hospitalisations
+let hospitalisationsData = [
+    {
+        id: 1,
+        patientId: 1,
+        patientName: 'Ali Mohamed',
+        patientInitials: 'AM',
+        chambre: '101',
+        lit: 'A',
+        motif: 'Hypertension artérielle sévère avec complications',
+        statut: 'stable',
+        medecin: 'Dr. Ahmed Mohamed',
+        dateEntree: '15/07/2026',
+        dateSortie: '25/07/2026',
+        dateEntreeFull: '2026-07-15',
+        dateSortieFull: '2026-07-25'
+    },
+    {
+        id: 2,
+        patientId: 2,
+        patientName: 'Sofia Ahmed',
+        patientInitials: 'SA',
+        chambre: '102',
+        lit: 'A',
+        motif: 'Pneumonie aiguë',
+        statut: 'observation',
+        medecin: 'Dr. Fatima Ali',
+        dateEntree: '14/07/2026',
+        dateSortie: '20/07/2026',
+        dateEntreeFull: '2026-07-14',
+        dateSortieFull: '2026-07-20'
+    },
+    {
+        id: 3,
+        patientId: 3,
+        patientName: 'Hassan Combo',
+        patientInitials: 'HC',
+        chambre: '103',
+        lit: 'A',
+        motif: 'Suivi post-opératoire - Chirurgie abdominale',
+        statut: 'stable',
+        medecin: 'Dr. Karim Hassan',
+        dateEntree: '13/07/2026',
+        dateSortie: '22/07/2026',
+        dateEntreeFull: '2026-07-13',
+        dateSortieFull: '2026-07-22'
+    },
+    {
+        id: 4,
+        patientId: 4,
+        patientName: 'Mariam Abdallah',
+        patientInitials: 'MA',
+        chambre: '104',
+        lit: 'B',
+        motif: 'Crise d\'eczéma sévère',
+        statut: 'critique',
+        medecin: 'Dr. Salima Abdou',
+        dateEntree: '12/07/2026',
+        dateSortie: '19/07/2026',
+        dateEntreeFull: '2026-07-12',
+        dateSortieFull: '2026-07-19'
+    },
+    {
+        id: 5,
+        patientId: 7,
+        patientName: 'Karim Abdou',
+        patientInitials: 'KA',
+        chambre: '105',
+        lit: 'B',
+        motif: 'Suivi post-AVC',
+        statut: 'observation',
+        medecin: 'Dr. Rachid Mze',
+        dateEntree: '10/07/2026',
+        dateSortie: '18/07/2026',
+        dateEntreeFull: '2026-07-10',
+        dateSortieFull: '2026-07-18'
+    },
+    {
+        id: 6,
+        patientId: 8,
+        patientName: 'Fatima Mze',
+        patientInitials: 'FM',
+        chambre: '106',
+        lit: 'A',
+        motif: 'Otite chronique avec complications',
+        statut: 'stable',
+        medecin: 'Dr. Nadia Youssouf',
+        dateEntree: '09/07/2026',
+        dateSortie: '16/07/2026',
+        dateEntreeFull: '2026-07-09',
+        dateSortieFull: '2026-07-16'
+    }
+];
+
+// Lits occupés
+const litsOccupes = hospitalisationsData.map(h => `${h.chambre}-${h.lit}`);
+
+let nextHospitalisationId = 7;
+let currentFilter = 'all';
+let currentSearch = '';
+let currentViewId = null;
+
+// ====== FONCTIONS DE RENDU ======
+
+// Rendu des statistiques
+function renderStats() {
+    const total = hospitalisationsData.length;
+    const stables = hospitalisationsData.filter(h => h.statut === 'stable').length;
+    const observations = hospitalisationsData.filter(h => h.statut === 'observation').length;
+    const critiques = hospitalisationsData.filter(h => h.statut === 'critique').length;
+    
+    document.getElementById('statsTotal').textContent = total;
+    document.getElementById('statsStables').textContent = stables;
+    document.getElementById('statsObservation').textContent = observations;
+    document.getElementById('statsCritiques').textContent = critiques;
+}
+
+// Rendu de la grille des hospitalisations
+function renderHospitalisations() {
+    const grid = document.getElementById('hospitalisationsGrid');
+    const filtered = getFilteredData();
+    
+    if (filtered.length === 0) {
+        grid.innerHTML = `
+            <div class="col-12 text-center py-5">
+                <i class="fas fa-bed" style="font-size: 3rem; color: #D1D5DB; display: block; margin-bottom: 16px;"></i>
+                <h6 style="color: #6B7280;">Aucun patient hospitalisé</h6>
+                <p class="text-muted" style="font-size: 0.9rem;">Aucun patient n'est actuellement hospitalisé</p>
+                <button class="btn btn-afya-primary mt-2" onclick="openAddHospitalisationModal()" style="border-radius: 12px; padding: 8px 24px;">
+                    <i class="fas fa-plus me-2"></i>Nouvelle admission
+                </button>
+            </div>
+        `;
+        document.getElementById('displayCount').textContent = 0;
+        document.getElementById('totalDisplayCount').textContent = hospitalisationsData.length;
+        return;
+    }
+    
+    let html = '';
+    filtered.forEach((hosp, index) => {
+        const statusColors = {
+            'stable': { bg: '#D1FAE5', color: '#065F46', icon: 'fa-check-circle', label: 'Stable' },
+            'observation': { bg: '#FEF3C7', color: '#92400E', icon: 'fa-eye', label: 'En observation' },
+            'critique': { bg: '#FEE2E2', color: '#991B1B', icon: 'fa-exclamation-circle', label: 'Critique' }
+        };
+        const status = statusColors[hosp.statut] || statusColors['stable'];
+        
+        const bgColors = [
+            'linear-gradient(135deg, #E8F5F5, #D4EDED)',
+            'linear-gradient(135deg, #FCE7F3, #F9A8D4)',
+            'linear-gradient(135deg, #E0F2FE, #7DD3FC)',
+            'linear-gradient(135deg, #D1FAE5, #A7F3D0)',
+            'linear-gradient(135deg, #FEF3C7, #FDE68A)',
+            'linear-gradient(135deg, #FCE4EC, #F8BBD0)'
+        ];
+        const textColors = ['#0F766E', '#BE185D', '#0369A1', '#059669', '#92400E', '#BE185D'];
+        const bgColor = bgColors[index % bgColors.length];
+        const textColor = textColors[index % textColors.length];
+        
+        // Calculer la durée
+        const date1 = new Date(hosp.dateEntreeFull);
+        const date2 = new Date(hosp.dateSortieFull);
+        const diffTime = Math.abs(date2 - date1);
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        
+        // Trouver le service de la chambre
+        const chambreInfo = chambresList.find(c => c.numero === hosp.chambre);
+        const service = chambreInfo ? chambreInfo.service : 'Non spécifié';
+        
+        html += `
+            <div class="col-xl-4 col-lg-6 col-md-6">
+                <div class="hospitalisation-card" style="background: white; border-radius: 20px; padding: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03); border-left: 4px solid ${status.bg === '#D1FAE5' ? '#10B981' : status.bg === '#FEF3C7' ? '#F59E0B' : '#EF4444'}; transition: all 0.3s ease; cursor: pointer;">
+                    <div class="d-flex align-items-start justify-content-between mb-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div style="width: 48px; height: 48px; background: ${bgColor}; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <span class="fw-bold" style="color: ${textColor}; font-size: 0.9rem;">${hosp.patientInitials}</span>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold mb-0" style="color: #111827; font-size: 0.95rem;">${hosp.patientName}</h6>
+                                <small style="color: #9CA3AF; font-size: 0.7rem;">HOSP-${String(hosp.id).padStart(3, '0')}</small>
+                            </div>
+                        </div>
+                        <span class="badge-status" style="background: ${status.bg}; color: ${status.color}; padding: 4px 12px; border-radius: 50px; font-size: 0.65rem; font-weight: 600;">
+                            <i class="fas ${status.icon} me-1"></i> ${status.label}
+                        </span>
+                    </div>
+                    
+                    <div style="border-top: 1px solid #F3F4F6; padding-top: 12px;">
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <p style="color: #9CA3AF; font-size: 0.6rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 2px;">Chambre</p>
+                                <p class="fw-bold mb-0" style="color: #111827; font-size: 0.95rem;">${hosp.chambre}</p>
+                            </div>
+                            <div class="col-6">
+                                <p style="color: #9CA3AF; font-size: 0.6rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 2px;">Lit</p>
+                                <p class="fw-bold mb-0" style="color: #111827; font-size: 0.95rem;">${hosp.lit}</p>
+                            </div>
+                            <div class="col-12">
+                                <p style="color: #9CA3AF; font-size: 0.6rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 2px;">Service</p>
+                                <p class="fw-semibold mb-0" style="color: #111827; font-size: 0.8rem;">${service}</p>
+                            </div>
+                            <div class="col-6">
+                                <p style="color: #9CA3AF; font-size: 0.6rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 2px;">Entrée</p>
+                                <p class="fw-semibold mb-0" style="color: #111827; font-size: 0.8rem;">${hosp.dateEntree}</p>
+                            </div>
+                            <div class="col-6">
+                                <p style="color: #9CA3AF; font-size: 0.6rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 2px;">Durée</p>
+                                <p class="fw-semibold mb-0" style="color: #111827; font-size: 0.8rem;">${diffDays} jours</p>
+                            </div>
+                        </div>
+                        <div class="mt-2">
+                            <p style="color: #6B7280; font-size: 0.75rem; margin-bottom: 0;">
+                                <i class="fas fa-user-md me-1"></i> ${hosp.medecin}
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <button class="btn btn-sm btn-afya-primary w-100" onclick="viewHospitalisation(${hosp.id})" style="border-radius: 10px; font-size: 0.8rem;">
+                            <i class="fas fa-eye me-1"></i> Voir les détails
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+    
+    grid.innerHTML = html;
+    document.getElementById('displayCount').textContent = filtered.length;
+    document.getElementById('totalDisplayCount').textContent = hospitalisationsData.length;
+    renderPagination(filtered.length);
+    
+    // Ajouter les événements de survol
+    document.querySelectorAll('.hospitalisation-card').forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-4px)';
+            this.style.boxShadow = '0 12px 40px rgba(0,0,0,0.08)';
+        });
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+            this.style.boxShadow = '0 4px 20px rgba(0,0,0,0.03)';
+        });
+    });
+}
+
+// Rendu de la pagination
+function renderPagination(count) {
+    const controls = document.getElementById('paginationControls');
+    if (count <= 6) {
+        controls.innerHTML = `
+            <button class="btn-page" style="background: var(--teal-medical); color: white; border: none; padding: 6px 14px; border-radius: 10px; font-size: 0.8rem; font-weight: 600;">1</button>
+        `;
+        return;
+    }
+    
+    const pages = Math.ceil(count / 6);
+    let html = '';
+    for (let i = 1; i <= Math.min(pages, 5); i++) {
+        html += `<button class="btn-page" style="background: ${i === 1 ? 'var(--teal-medical)' : 'transparent'}; color: ${i === 1 ? 'white' : '#6B7280'}; border: none; padding: 6px 14px; border-radius: 10px; font-size: 0.8rem; cursor: pointer;" onclick="changePage(${i})">${i}</button>`;
+    }
+    if (pages > 5) {
+        html += `<button class="btn-page" style="background: transparent; color: #6B7280; border: none; padding: 6px 14px; border-radius: 10px; font-size: 0.8rem; cursor: pointer;" onclick="changePage(${pages})"><i class="fas fa-chevron-right" style="font-size: 0.7rem;"></i></button>`;
+    }
+    controls.innerHTML = html;
+}
+
+// ====== FILTRAGE ======
+function getFilteredData() {
+    let filtered = hospitalisationsData;
+    
+    if (currentFilter !== 'all') {
+        filtered = filtered.filter(h => h.statut === currentFilter);
+    }
+    
+    if (currentSearch.trim() !== '') {
+        const search = currentSearch.toLowerCase().trim();
+        filtered = filtered.filter(h => 
+            h.patientName.toLowerCase().includes(search) || 
+            h.chambre.includes(search) ||
+            h.motif.toLowerCase().includes(search) ||
+            h.medecin.toLowerCase().includes(search)
+        );
+    }
+    
+    return filtered;
+}
+
+// ====== AJOUTER HOSPITALISATION ======
+function openAddHospitalisationModal() {
+    // Remplir le select des patients
+    const patientSelect = document.getElementById('hospitalisationPatient');
+    patientSelect.innerHTML = '<option value="">Sélectionner un patient</option>';
+    patientsList.forEach(p => {
+        patientSelect.innerHTML += `<option value="${p.id}">${p.name} (${p.phone})</option>`;
+    });
+    
+    // Remplir le select des chambres
+    const chambreSelect = document.getElementById('hospitalisationChambre');
+    chambreSelect.innerHTML = '<option value="">Sélectionner une chambre</option>';
+    chambresList.forEach(c => {
+        chambreSelect.innerHTML += `<option value="${c.numero}">${c.numero} - ${c.service}</option>`;
+    });
+    
+    // Remplir le select des médecins
+    const medecinSelect = document.getElementById('hospitalisationMedecin');
+    medecinSelect.innerHTML = '<option value="">Sélectionner un médecin</option>';
+    medecinsList.forEach(m => {
+        medecinSelect.innerHTML += `<option value="${m.name}">${m.name} - ${m.specialite}</option>`;
+    });
+    
+    // Date par défaut = aujourd'hui
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('hospitalisationDateEntree').value = today;
+    
+    document.getElementById('addHospitalisationForm').reset();
+    new bootstrap.Modal(document.getElementById('addHospitalisationModal')).show();
+}
+
+// Mettre à jour les lits disponibles quand une chambre est sélectionnée
+document.getElementById('hospitalisationChambre').addEventListener('change', function() {
+    const chambre = this.value;
+    const litSelect = document.getElementById('hospitalisationLit');
+    litSelect.innerHTML = '<option value="">Sélectionner un lit</option>';
+    
+    if (chambre && litsParChambre[chambre]) {
+        const lits = litsParChambre[chambre];
+        lits.forEach(lit => {
+            const occupe = litsOccupes.includes(`${chambre}-${lit}`);
+            litSelect.innerHTML += `<option value="${lit}" ${occupe ? 'disabled style="color:#9CA3AF;"' : ''}>${lit} ${occupe ? '(Occupé)' : '(Libre)'}</option>`;
+        });
+    }
+});
+
+function addHospitalisation() {
+    const patientId = document.getElementById('hospitalisationPatient').value;
+    const chambre = document.getElementById('hospitalisationChambre').value;
+    const lit = document.getElementById('hospitalisationLit').value;
+    const motif = document.getElementById('hospitalisationMotif').value.trim();
+    const dateEntree = document.getElementById('hospitalisationDateEntree').value;
+    const dateSortie = document.getElementById('hospitalisationDateSortie').value;
+    const statut = document.getElementById('hospitalisationStatut').value;
+    const medecin = document.getElementById('hospitalisationMedecin').value;
+    
+    if (!patientId || !chambre || !lit || !motif || !dateEntree || !medecin) {
+        alert('⚠️ Veuillez remplir tous les champs obligatoires.');
+        return;
+    }
+    
+    const patient = patientsList.find(p => p.id == patientId);
+    if (!patient) {
+        alert('❌ Patient non trouvé.');
+        return;
+    }
+    
+    // Vérifier si le lit est déjà occupé
+    const litOccupe = litsOccupes.includes(`${chambre}-${lit}`);
+    if (litOccupe) {
+        alert('⚠️ Ce lit est déjà occupé. Veuillez sélectionner un autre lit.');
+        return;
+    }
+    
+    // Vérifier si le patient est déjà hospitalisé
+    const dejaHospitalise = hospitalisationsData.some(h => h.patientId == patientId);
+    if (dejaHospitalise) {
+        alert('⚠️ Ce patient est déjà hospitalisé. Veuillez le libérer avant de l\'admettre à nouveau.');
+        return;
+    }
+    
+    const initials = patient.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+    
+    const newHospitalisation = {
+        id: nextHospitalisationId++,
+        patientId: parseInt(patientId),
+        patientName: patient.name,
+        patientInitials: initials,
+        chambre: chambre,
+        lit: lit,
+        motif: motif,
+        statut: statut || 'stable',
+        medecin: medecin,
+        dateEntree: new Date(dateEntree).toLocaleDateString('fr-FR'),
+        dateSortie: dateSortie ? new Date(dateSortie).toLocaleDateString('fr-FR') : 'En cours',
+        dateEntreeFull: dateEntree,
+        dateSortieFull: dateSortie || new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
+    };
+    
+    hospitalisationsData.push(newHospitalisation);
+    litsOccupes.push(`${chambre}-${lit}`);
+    
+    const modal = bootstrap.Modal.getInstance(document.getElementById('addHospitalisationModal'));
+    modal.hide();
+    
+    alert(`✅ Patient "${patient.name}" admis avec succès !\n\n🏥 Chambre: ${chambre} - Lit: ${lit}\n👨‍⚕️ Médecin: ${medecin}\n📅 Date d'entrée: ${newHospitalisation.dateEntree}`);
+    
+    renderStats();
+    renderHospitalisations();
+}
+
+// ====== VOIR HOSPITALISATION (Détails seulement) ======
+function viewHospitalisation(id) {
+    const hosp = hospitalisationsData.find(h => h.id === id);
+    if (!hosp) return;
+    
+    currentViewId = id;
+    
+    document.getElementById('viewPatientInitials').textContent = hosp.patientInitials;
+    document.getElementById('viewPatientName').textContent = hosp.patientName;
+    document.getElementById('viewPatientId').textContent = `HOSP-${String(hosp.id).padStart(3, '0')}`;
+    document.getElementById('viewChambre').textContent = hosp.chambre;
+    document.getElementById('viewLit').textContent = hosp.lit;
+    document.getElementById('viewMotif').textContent = hosp.motif;
+    document.getElementById('viewMedecin').textContent = hosp.medecin;
+    document.getElementById('viewDateEntree').textContent = hosp.dateEntree;
+    document.getElementById('viewDateSortie').textContent = hosp.dateSortie;
+    
+    const statusColors = {
+        'stable': { bg: '#D1FAE5', color: '#065F46', label: '🟢 Stable' },
+        'observation': { bg: '#FEF3C7', color: '#92400E', label: '🟡 En observation' },
+        'critique': { bg: '#FEE2E2', color: '#991B1B', label: '🔴 Critique' }
+    };
+    const status = statusColors[hosp.statut] || statusColors['stable'];
+    const statusBadge = document.getElementById('viewStatut');
+    statusBadge.textContent = status.label;
+    statusBadge.style.background = status.bg;
+    statusBadge.style.color = status.color;
+    
+    // Calculer la durée
+    const date1 = new Date(hosp.dateEntreeFull);
+    const date2 = new Date(hosp.dateSortieFull);
+    const diffTime = Math.abs(date2 - date1);
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    document.getElementById('viewDuree').textContent = `${diffDays} jours`;
+    
+    new bootstrap.Modal(document.getElementById('viewHospitalisationModal')).show();
+}
+
+// ====== CHANGER STATUT ======
+function updateStatut() {
+    const hosp = hospitalisationsData.find(h => h.id === currentViewId);
+    if (!hosp) return;
+    
+    document.getElementById('newStatutSelect').value = hosp.statut;
+    new bootstrap.Modal(document.getElementById('updateStatutModal')).show();
+}
+
+function confirmUpdateStatut() {
+    const hosp = hospitalisationsData.find(h => h.id === currentViewId);
+    if (!hosp) return;
+    
+    const newStatut = document.getElementById('newStatutSelect').value;
+    hosp.statut = newStatut;
+    
+    const modal = bootstrap.Modal.getInstance(document.getElementById('updateStatutModal'));
+    modal.hide();
+    
+    alert(`✅ Statut mis à jour avec succès !\n\n👤 Patient: ${hosp.patientName}\n📊 Nouveau statut: ${newStatut}`);
+    
+    viewHospitalisation(currentViewId);
+    renderStats();
+    renderHospitalisations();
+}
+
+// ====== LIBÉRER PATIENT ======
+function libererPatient() {
+    const hosp = hospitalisationsData.find(h => h.id === currentViewId);
+    if (!hosp) return;
+    
+    document.getElementById('confirmTitle').textContent = 'Libérer le patient';
+    document.getElementById('confirmMessage').textContent = `Voulez-vous confirmer la sortie de "${hosp.patientName}" ? Le lit sera libéré.`;
+    document.getElementById('confirmActionBtn').className = 'btn btn-success';
+    document.getElementById('confirmActionBtn').innerHTML = '<i class="fas fa-check-circle me-2"></i> Sortie';
+    document.getElementById('confirmActionBtn').onclick = function() {
+        // Retirer le lit des lits occupés
+        const litIndex = litsOccupes.indexOf(`${hosp.chambre}-${hosp.lit}`);
+        if (litIndex !== -1) {
+            litsOccupes.splice(litIndex, 1);
+        }
+        
+        const index = hospitalisationsData.findIndex(h => h.id === currentViewId);
+        if (index !== -1) {
+            hospitalisationsData.splice(index, 1);
+        }
+        document.getElementById('confirmModal').querySelector('.btn-close').click();
+        const modal = bootstrap.Modal.getInstance(document.getElementById('viewHospitalisationModal'));
+        modal.hide();
+        alert(`✅ Sortie confirmée pour "${hosp.patientName}".\n🏥 Le lit ${hosp.chambre}-${hosp.lit} est maintenant libre.`);
+        renderStats();
+        renderHospitalisations();
+    };
+    new bootstrap.Modal(document.getElementById('confirmModal')).show();
+}
+
+// ====== SUPPRIMER HOSPITALISATION ======
+function deleteHospitalisation(id) {
+    const hosp = hospitalisationsData.find(h => h.id === id);
+    if (!hosp) return;
+    
+    document.getElementById('confirmTitle').textContent = 'Supprimer l\'hospitalisation';
+    document.getElementById('confirmMessage').textContent = `Voulez-vous supprimer l'hospitalisation de "${hosp.patientName}" ? Cette action est irréversible.`;
+    document.getElementById('confirmActionBtn').className = 'btn btn-danger';
+    document.getElementById('confirmActionBtn').innerHTML = '<i class="fas fa-trash me-2"></i> Supprimer';
+    document.getElementById('confirmActionBtn').onclick = function() {
+        const litIndex = litsOccupes.indexOf(`${hosp.chambre}-${hosp.lit}`);
+        if (litIndex !== -1) {
+            litsOccupes.splice(litIndex, 1);
+        }
+        
+        const index = hospitalisationsData.findIndex(h => h.id === id);
+        if (index !== -1) {
+            hospitalisationsData.splice(index, 1);
+        }
+        document.getElementById('confirmModal').querySelector('.btn-close').click();
+        alert(`🗑️ Hospitalisation de "${hosp.patientName}" supprimée.`);
+        renderStats();
+        renderHospitalisations();
+    };
+    new bootstrap.Modal(document.getElementById('confirmModal')).show();
+}
+
+// ====== CHANGER DE PAGE ======
+function changePage(page) {
+    const buttons = document.querySelectorAll('#paginationControls .btn-page');
+    buttons.forEach((btn, index) => {
+        if (index === page - 1 || (page > 5 && index === buttons.length - 1)) {
+            btn.style.background = 'var(--teal-medical)';
+            btn.style.color = 'white';
+        } else {
+            btn.style.background = 'transparent';
+            btn.style.color = '#6B7280';
+        }
+    });
+}
+
+// ====== ÉVÉNEMENTS ======
+
+// Filtres
+document.querySelectorAll('#filterGroup .btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('#filterGroup .btn').forEach(b => {
+            b.classList.remove('btn-afya-primary', 'active');
+            b.style.background = 'transparent';
+            b.style.color = '#6B7280';
+        });
+        this.classList.add('btn-afya-primary', 'active');
+        this.style.background = 'var(--teal-medical)';
+        this.style.color = 'white';
+        currentFilter = this.dataset.filter;
+        renderHospitalisations();
+    });
+});
+
+// Recherche
+document.getElementById('searchInput').addEventListener('input', function() {
+    currentSearch = this.value;
+    renderHospitalisations();
+});
+
+// Chargement initial
+document.addEventListener('DOMContentLoaded', function() {
+    renderStats();
+    renderHospitalisations();
+});
+</script>
+
+<style>
+    .stat-mini {
+        transition: all 0.3s ease;
+    }
+    .stat-mini:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.06) !important;
+    }
+    
+    .btn-afya-primary {
+        background: linear-gradient(135deg, #0F766E, #1A8C8C);
+        color: white;
+        border: none;
+        transition: all 0.3s;
+    }
+    .btn-afya-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(26,140,140,0.3);
+        color: white;
+    }
+    .btn-afya-primary:active {
+        transform: scale(0.98);
+    }
+    
+    .btn-outline-secondary {
+        border-color: #E5E7EB;
+        color: #6B7280;
+        transition: all 0.2s;
+    }
+    .btn-outline-secondary:hover {
+        background: #F9FAFB;
+        border-color: #D1D5DB;
+    }
+    
+    .btn-page {
+        transition: all 0.2s;
+        cursor: pointer;
+        border: none;
+        padding: 6px 14px;
+        border-radius: 10px;
+        font-size: 0.8rem;
+        background: transparent;
+        color: #6B7280;
+    }
+    .btn-page:hover {
+        background: var(--teal-light) !important;
+        color: var(--teal-medical) !important;
+    }
+    
+    .badge-status {
+        padding: 4px 12px;
+        border-radius: 50px;
+        font-size: 0.65rem;
+        font-weight: 600;
+    }
+    
+    .hospitalisation-card {
+        transition: all 0.3s ease;
+        cursor: default;
+        border: 1px solid rgba(0,0,0,0.03);
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #1A8C8C;
+        box-shadow: 0 0 0 4px rgba(26,140,140,0.08);
+    }
+    
+    @media (max-width: 768px) {
+        .stat-mini { padding: 12px 16px !important; }
+        .stat-mini h4 { font-size: 1.2rem !important; }
+        .hospitalisation-card { margin-bottom: 12px; }
+        #searchInput { min-width: 150px; }
+    }
+    @media (max-width: 576px) {
+        .stat-mini h4 { font-size: 1rem !important; }
+        .modal-content { border-radius: 16px !important; }
+        .btn { font-size: 0.8rem !important; }
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,151 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Inscrire ma clinique - afya{% endblock %}
+
+{% block body %}
+<section style="padding: 60px 0; background: var(--gray-mist);">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm" style="border-radius: var(--radius); overflow: hidden;">
+                    <div class="card-header" style="background: linear-gradient(135deg, var(--teal-medical), var(--teal-forest)); padding: 30px 40px; border: none;">
+                        <h2 class="text-white fw-bold mb-2"><i class="fas fa-plus-circle me-2"></i>Inscrire ma clinique</h2>
+                        <p class="text-white-50 mb-0">Rejoignez gratuitement la première plateforme e-santé des Comores</p>
+                    </div>
+                    <div class="card-body p-4 p-lg-5">
+                        <div class="alert alert-success" style="border-radius: var(--radius-sm); background: var(--teal-light); border-color: var(--teal-medical);">
+                            <i class="fas fa-gift text-teal-medical me-2"></i>
+                            <span class="fw-semibold">Inscription gratuite au lancement</span>
+                            <span class="d-block text-muted small">Aucun abonnement ni commission n'est facturé pour le moment.</span>
+                        </div>
+
+                        <form class="mt-4">
+                            <div class="row g-4">
+                                <!-- Nom de la clinique -->
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold">Nom de la clinique <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" placeholder="Ex: Clinique de Moroni" style="border-radius: var(--radius-sm); padding: 12px 16px;">
+                                </div>
+
+                                <!-- Île et Ville -->
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Île <span class="text-danger">*</span></label>
+                                    <select class="form-select" style="border-radius: var(--radius-sm); padding: 12px 16px;">
+                                        <option value="">Sélectionnez</option>
+                                        <option>Grande Comore</option>
+                                        <option>Anjouan</option>
+                                        <option>Mohéli</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Ville <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" placeholder="Ex: Moroni" style="border-radius: var(--radius-sm); padding: 12px 16px;">
+                                </div>
+
+                                <!-- Adresse -->
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold">Adresse complète</label>
+                                    <input type="text" class="form-control" placeholder="Ex: Rue de la Liberté, Moroni" style="border-radius: var(--radius-sm); padding: 12px 16px;">
+                                </div>
+
+                                <!-- Type d'établissement -->
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Type d'établissement <span class="text-danger">*</span></label>
+                                    <select class="form-select" style="border-radius: var(--radius-sm); padding: 12px 16px;">
+                                        <option value="">Sélectionnez</option>
+                                        <option>Clinique privée</option>
+                                        <option>Cabinet médical</option>
+                                        <option>Centre de santé</option>
+                                        <option>Laboratoire</option>
+                                        <option>Autre</option>
+                                    </select>
+                                </div>
+
+                                <!-- Spécialités -->
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Spécialités principales</label>
+                                    <select class="form-select" style="border-radius: var(--radius-sm); padding: 12px 16px;">
+                                        <option value="">Sélectionnez</option>
+                                        <option>Médecine générale</option>
+                                        <option>Cardiologie</option>
+                                        <option>Pédiatrie</option>
+                                        <option>Gynécologie</option>
+                                        <option>Dermatologie</option>
+                                        <option>Orthopédie</option>
+                                        <option>Ophtalmologie</option>
+                                        <option>Autre</option>
+                                    </select>
+                                </div>
+
+                                <!-- Contact -->
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Téléphone <span class="text-danger">*</span></label>
+                                    <input type="tel" class="form-control" placeholder="Ex: +269 123 45 67" style="border-radius: var(--radius-sm); padding: 12px 16px;">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Email <span class="text-danger">*</span></label>
+                                    <input type="email" class="form-control" placeholder="Ex: contact@clinique.com" style="border-radius: var(--radius-sm); padding: 12px 16px;">
+                                </div>
+
+                                <!-- Nombre de médecins -->
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Nombre de médecins</label>
+                                    <input type="number" class="form-control" placeholder="Ex: 5" style="border-radius: var(--radius-sm); padding: 12px 16px;">
+                                </div>
+
+                                <!-- Horaires -->
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Horaires d'ouverture</label>
+                                    <input type="text" class="form-control" placeholder="Ex: 08:00 - 17:00" style="border-radius: var(--radius-sm); padding: 12px 16px;">
+                                </div>
+
+                                <!-- Mot de passe -->
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Mot de passe <span class="text-danger">*</span></label>
+                                    <input type="password" class="form-control" placeholder="Minimum 8 caractères" style="border-radius: var(--radius-sm); padding: 12px 16px;">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Confirmer le mot de passe <span class="text-danger">*</span></label>
+                                    <input type="password" class="form-control" placeholder="Confirmez votre mot de passe" style="border-radius: var(--radius-sm); padding: 12px 16px;">
+                                </div>
+
+                                <!-- CGU -->
+                                <div class="col-12">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="cgu">
+                                        <label class="form-check-label" for="cgu" style="font-size: 0.9rem;">
+                                            J'accepte les <a href="#" class="text-teal-medical">Conditions Générales d'Utilisation</a> et la <a href="#" class="text-teal-medical">Politique de Confidentialité</a>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <!-- Bouton -->
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-afya-primary w-100 btn-lg" style="border-radius: var(--radius-sm); padding: 14px;">
+                                        <i class="fas fa-paper-plane me-2"></i> Soumettre ma demande
+                                    </button>
+                                    <p class="text-center text-muted small mt-3">
+                                        <i class="fas fa-lock me-1"></i> Vos données sont sécurisées et confidentielles
+                                    </p>
+                                </div>
+                            </div>
+                        </form>
+
+                        <hr class="my-4">
+                        <div class="text-center">
+                            <p class="text-muted">Déjà inscrit ? <a href="#" class="text-teal-medical fw-semibold">Se connecter</a></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .form-control:focus, .form-select:focus {
+        border-color: var(--teal-medical);
+        box-shadow: 0 0 0 3px rgba(26, 140, 140, 0.1);
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,155 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}FAQ - afya{% endblock %}
+
+{% block body %}
+<section style="background: linear-gradient(135deg, var(--teal-medical) 0%, var(--teal-forest) 100%); padding: 60px 0 50px; position: relative; overflow: hidden;">
+    <div style="position: absolute; top: -30%; right: -10%; width: 300px; height: 300px; background: rgba(255,255,255,0.05); border-radius: 50%;"></div>
+    <div style="position: absolute; bottom: -20%; left: -5%; width: 200px; height: 200px; background: rgba(255,255,255,0.04); border-radius: 50%;"></div>
+    <div class="container position-relative text-center" style="z-index: 2;">
+        <span class="badge bg-white text-teal-medical mb-3" style="padding: 6px 16px; font-size: 0.8rem;">FAQ</span>
+        <h1 class="display-4 fw-bold text-white">Questions fréquentes</h1>
+        <p class="lead text-white-50" style="max-width: 600px; margin: 0 auto;">Trouvez rapidement des réponses à vos questions les plus courantes.</p>
+    </div>
+</section>
+
+<section style="padding: 60px 0; background: var(--gray-mist);">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <!-- Barre de recherche -->
+                <div class="mb-4">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0" style="border-radius: var(--radius-sm) 0 0 var(--radius-sm);">
+                            <i class="fas fa-search text-teal-medical"></i>
+                        </span>
+                        <input type="text" id="faqSearch" class="form-control border-start-0" placeholder="Rechercher une question..." style="border-radius: 0 var(--radius-sm) var(--radius-sm) 0;">
+                    </div>
+                </div>
+
+                <!-- Catégories -->
+                <div class="d-flex flex-wrap gap-2 mb-4">
+                    <button class="faq-filter btn btn-sm btn-afya-primary active" data-filter="all">Toutes</button>
+                    <button class="faq-filter btn btn-sm btn-outline-secondary" data-filter="compte">Compte</button>
+                    <button class="faq-filter btn btn-sm btn-outline-secondary" data-filter="rendez-vous">Rendez-vous</button>
+                    <button class="faq-filter btn btn-sm btn-outline-secondary" data-filter="clinique">Clinique</button>
+                    <button class="faq-filter btn btn-sm btn-outline-secondary" data-filter="securite">Sécurité</button>
+                    <button class="faq-filter btn btn-sm btn-outline-secondary" data-filter="paiement">Paiement</button>
+                </div>
+
+                <!-- Questions -->
+                <div class="accordion" id="faqAccordion">
+                    {% for faq in faqs %}
+                    <div class="accordion-item faq-item" style="border: none; margin-bottom: 12px; border-radius: var(--radius-sm); overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+                        <h2 class="accordion-header" id="heading{{ loop.index }}">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ loop.index }}" aria-expanded="false" aria-controls="collapse{{ loop.index }}" style="background: white; font-weight: 600; padding: 16px 20px; border-radius: var(--radius-sm);">
+                                <i class="fas fa-question-circle text-teal-medical me-2"></i>
+                                {{ faq.question }}
+                            </button>
+                        </h2>
+                        <div id="collapse{{ loop.index }}" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body" style="background: white; padding: 0 20px 20px; color: #4B5563; line-height: 1.8;">
+                                {{ faq.answer }}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Pas de résultats -->
+                <div id="noResults" class="text-center py-5" style="display: none;">
+                    <i class="fas fa-search fa-2x text-muted mb-3"></i>
+                    <h5>Aucune question trouvée</h5>
+                    <p class="text-muted">Essayez avec d'autres mots-clés.</p>
+                </div>
+
+                <!-- Contact -->
+                <div style="background: white; border-radius: var(--radius); padding: 30px; text-align: center; margin-top: 30px; box-shadow: 0 2px 12px rgba(0,0,0,0.04);">
+                    <h5 class="fw-bold">Vous n'avez pas trouvé votre réponse ?</h5>
+                    <p class="text-muted">Contactez notre équipe pour une assistance personnalisée.</p>
+                    <a href="{{ path('app_contact') }}" class="btn btn-afya-primary">
+                        <i class="fas fa-envelope me-2"></i> Nous contacter
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Recherche
+    const searchInput = document.getElementById('faqSearch');
+    const faqItems = document.querySelectorAll('.faq-item');
+    const noResults = document.getElementById('noResults');
+
+    searchInput.addEventListener('input', function() {
+        const query = this.value.toLowerCase().trim();
+        let found = false;
+
+        faqItems.forEach(item => {
+            const question = item.querySelector('.accordion-button').textContent.toLowerCase();
+            const answer = item.querySelector('.accordion-body').textContent.toLowerCase();
+
+            if (question.includes(query) || answer.includes(query)) {
+                item.style.display = 'block';
+                found = true;
+            } else {
+                item.style.display = 'none';
+            }
+        });
+
+        noResults.style.display = found ? 'none' : 'block';
+    });
+
+    // Filtres
+    const filters = document.querySelectorAll('.faq-filter');
+    filters.forEach(filter => {
+        filter.addEventListener('click', function() {
+            filters.forEach(f => f.classList.remove('active'));
+            this.classList.add('active');
+            
+            const filterValue = this.dataset.filter;
+            // Ici, vous pouvez ajouter une logique de filtrage par catégorie
+            // Pour l'instant, on réinitialise
+            faqItems.forEach(item => {
+                item.style.display = 'block';
+            });
+            noResults.style.display = 'none';
+            searchInput.value = '';
+        });
+    });
+});
+</script>
+
+<style>
+    .accordion-button:not(.collapsed) {
+        background: var(--teal-light);
+        color: var(--teal-medical);
+        box-shadow: none;
+    }
+    
+    .accordion-button:focus {
+        box-shadow: none;
+        border-color: var(--teal-medical);
+    }
+    
+    .accordion-button::after {
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%231A8C8C'%3e%3cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3e%3c/svg%3e");
+    }
+    
+    .faq-filter.active {
+        background: var(--teal-medical);
+        color: white;
+        border-color: var(--teal-medical);
+    }
+    
+    @media (max-width: 576px) {
+        .hero-section { padding: 40px 0 30px; }
+        .hero-section .display-4 { font-size: 2rem; }
+        .faq-section { padding: 30px 0; }
+        .accordion-button { font-size: 0.9rem !important; padding: 12px 16px !important; }
+        .accordion-body { padding: 0 16px 16px !important; font-size: 0.9rem; }
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,867 @@
+{% extends 'link/sidebar_admin.html.twig' %}
+
+{% block title %}Gestion des Demandes - Super Admin{% endblock %}
+
+{% block page_title %}Gestion des Demandes{% endblock %}
+{% block page_subtitle %}Validez ou refusez les demandes d'inscription sur la plateforme{% endblock %}
+
+{% block body %}
+<!-- ====== STATS RAPIDES ====== -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: var(--radius-sm); padding: 16px 20px; border-left: 4px solid var(--teal-medical); box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">Total</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem;">18</h4>
+            <small class="text-muted" style="font-size: 0.7rem;">Demandes totales</small>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: var(--radius-sm); padding: 16px 20px; border-left: 4px solid #F59E0B; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">En attente</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem; color: #F59E0B;">8</h4>
+            <small class="text-muted" style="font-size: 0.7rem;">À valider</small>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: var(--radius-sm); padding: 16px 20px; border-left: 4px solid #10B981; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">Validées</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem; color: #10B981;">7</h4>
+            <small class="text-muted" style="font-size: 0.7rem;">Approuvées</small>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: var(--radius-sm); padding: 16px 20px; border-left: 4px solid #EF4444; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">Refusées</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem; color: #EF4444;">3</h4>
+            <small class="text-muted" style="font-size: 0.7rem;">Rejetées</small>
+        </div>
+    </div>
+</div>
+
+<!-- ====== TABLEAU PRINCIPAL ====== -->
+<div style="background: white; border-radius: var(--radius); padding: 24px; box-shadow: 0 2px 12px rgba(0,0,0,0.04);">
+    <!-- En-tête avec actions -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <h6 class="fw-bold mb-0" style="font-size: 1rem;">
+                <i class="fas fa-clipboard-list text-teal-medical me-2"></i>
+                Liste des demandes
+                <span class="badge" style="background: var(--teal-light); color: var(--teal-medical); font-weight: 600; padding: 4px 12px; margin-left: 8px;">18</span>
+            </h6>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <!-- Filtres -->
+            <div class="btn-group" role="group" id="filterGroup">
+                <button type="button" class="btn btn-sm btn-afya-primary active" data-filter="all">Toutes</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-filter="pending">En attente</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-filter="approved">Validées</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-filter="rejected">Refusées</button>
+            </div>
+            
+            <!-- Filtre par type -->
+            <div class="btn-group" role="group" id="typeFilter">
+                <button type="button" class="btn btn-sm btn-afya-primary active" data-type="all">Tous</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-type="clinic">Cliniques</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-type="doctor">Médecins</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-type="patient">Patients</button>
+            </div>
+            
+            <!-- Recherche -->
+            <div class="input-group" style="width: 200px;">
+                <span class="input-group-text bg-white border-end-0" style="border-radius: var(--radius-sm) 0 0 var(--radius-sm); padding: 6px 12px;">
+                    <i class="fas fa-search text-muted" style="font-size: 0.8rem;"></i>
+                </span>
+                <input type="text" id="searchInput" class="form-control border-start-0" placeholder="Rechercher..." style="border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: 6px 12px; font-size: 0.85rem;">
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== TABLEAU ====== -->
+    <div class="table-responsive">
+        <table class="table table-hover align-middle" style="font-size: 0.9rem; margin-bottom: 0;">
+            <thead style="background: var(--gray-mist);">
+                <tr>
+                    <th style="padding: 12px 16px; font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; width: 40px;">
+                        <input type="checkbox" id="selectAll" class="form-check-input" style="border-color: #D1D5DB; cursor: pointer;">
+                    </th>
+                    <th style="padding: 12px 16px; font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px;">Demandeur</th>
+                    <th style="padding: 12px 16px; font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px;">Type</th>
+                    <th style="padding: 12px 16px; font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px;">Contact</th>
+                    <th style="padding: 12px 16px; font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px;">Demande</th>
+                    <th style="padding: 12px 16px; font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px;">Statut</th>
+                    <th style="padding: 12px 16px; font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px;">Date</th>
+                    <th style="padding: 12px 16px; font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; text-align: center; width: 200px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="requestsTableBody">
+                <!-- Demande 1 - Clinique en attente -->
+                <tr data-status="pending" data-type="clinic">
+                    <td style="padding: 12px 16px;">
+                        <input type="checkbox" class="form-check-input request-checkbox" style="border-color: #D1D5DB; cursor: pointer;">
+                    </td>
+                    <td style="padding: 12px 16px;">
+                        <div class="d-flex align-items-center gap-3">
+                            <div style="width: 40px; height: 40px; background: #FEF3C7; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <i class="fas fa-hospital" style="color: #D97706; font-size: 1rem;"></i>
+                            </div>
+                            <div>
+                                <p class="fw-semibold mb-0" style="font-size: 0.9rem;">Clinique de Mutsamudu</p>
+                                <small class="text-muted" style="font-size: 0.75rem;">ID: REQ-001</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td style="padding: 12px 16px;">
+                        <span class="badge" style="background: #FEF3C7; color: #D97706; padding: 4px 10px; font-size: 0.7rem;">
+                            <i class="fas fa-building me-1"></i> Clinique
+                        </span>
+                    </td>
+                    <td style="padding: 12px 16px;">
+                        <div style="font-size: 0.85rem;">+269 98 76 54</div>
+                        <small class="text-muted" style="font-size: 0.7rem;">contact@cm-mutsamudu.com</small>
+                    </td>
+                    <td style="padding: 12px 16px;">
+                        <span style="font-size: 0.85rem;">Inscription clinique</span>
+                        <br>
+                        <small class="text-muted" style="font-size: 0.7rem;">5 médecins · 10 lits</small>
+                    </td>
+                    <td style="padding: 12px 16px;">
+                        <span class="badge status-badge" style="background: #FEF3C7; color: #D97706; padding: 4px 12px; font-size: 0.7rem; font-weight: 500;">
+                            <i class="fas fa-clock me-1" style="font-size: 0.4rem;"></i> En attente
+                        </span>
+                    </td>
+                    <td style="padding: 12px 16px;">
+                        <small class="text-muted" style="font-size: 0.75rem;">Aujourd'hui</small>
+                    </td>
+                    <td style="padding: 12px 16px; text-align: center;">
+                        <div class="btn-group" role="group">
+                            <button class="btn btn-sm btn-outline-secondary action-btn" onclick="viewRequest(1)" title="Voir les détails" style="border: none; color: #6B7280; padding: 4px 6px;">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-sm btn-success" onclick="approveRequest(1)" title="Valider" style="padding: 2px 8px; font-size: 0.7rem; border: none;">
+                                <i class="fas fa-check me-1"></i> Valider
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="rejectRequest(1)" title="Refuser" style="padding: 2px 8px; font-size: 0.7rem; border: none;">
+                                <i class="fas fa-times me-1"></i> Refuser
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+
+                <!-- Demande 2 - Médecin en attente -->
+                <tr data-status="pending" data-type="doctor">
+                    <td style="padding: 12px 16px;">
+                        <input type="checkbox" class="form-check-input request-checkbox" style="border-color: #D1D5DB; cursor: pointer;">
+                    </td>
+                    <td style="padding: 12px 16px;">
+                        <div class="d-flex align-items-center gap-3">
+                            <div style="width: 40px; height: 40px; background: #E0F2FE; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <span class="fw-bold" style="color: #0369A1; font-size: 0.9rem;">RC</span>
+                            </div>
+                            <div>
+                                <p class="fw-semibold mb-0" style="font-size: 0.9rem;">Dr. Rachid Combo</p>
+                                <small class="text-muted" style="font-size: 0.75rem;">ID: REQ-002</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td style="padding: 12px 16px;">
+                        <span class="badge" style="background: #E0F2FE; color: #0369A1; padding: 4px 10px; font-size: 0.7rem;">
+                            <i class="fas fa-user-md me-1"></i> Médecin
+                        </span>
+                    </td>
+                    <td style="padding: 12px 16px;">
+                        <div style="font-size: 0.85rem;">+269 45 67 89</div>
+                        <small class="text-muted" style="font-size: 0.7rem;">dr.rachid@email.com</small>
+                    </td>
+                    <td style="padding: 12px 16px;">
+                        <span style="font-size: 0.85rem;">Inscription médecin</span>
+                        <br>
+                        <small class="text-muted" style="font-size: 0.7rem;">Cardiologie · 8 ans exp.</small>
+                    </td>
+                    <td style="padding: 12px 16px;">
+                        <span class="badge status-badge" style="background: #FEF3C7; color: #D97706; padding: 4px 12px; font-size: 0.7rem; font-weight: 500;">
+                            <i class="fas fa-clock me-1" style="font-size: 0.4rem;"></i> En attente
+                        </span>
+                    </td>
+                    <td style="padding: 12px 16px;">
+                        <small class="text-muted" style="font-size: 0.75rem;">Hier</small>
+                    </td>
+                    <td style="padding: 12px 16px; text-align: center;">
+                        <div class="btn-group" role="group">
+                            <button class="btn btn-sm btn-outline-secondary action-btn" onclick="viewRequest(2)" title="Voir les détails" style="border: none; color: #6B7280; padding: 4px 6px;">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-sm btn-success" onclick="approveRequest(2)" title="Valider" style="padding: 2px 8px; font-size: 0.7rem; border: none;">
+                                <i class="fas fa-check me-1"></i> Valider
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="rejectRequest(2)" title="Refuser" style="padding: 2px 8px; font-size: 0.7rem; border: none;">
+                                <i class="fas fa-times me-1"></i> Refuser
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+
+                <!-- Demande 3 - Patient en attente -->
+                <tr data-status="pending" data-type="patient">
+                    <td style="padding: 12px 16px;">
+                        <input type="checkbox" class="form-check-input request-checkbox" style="border-color: #D1D5DB; cursor: pointer;">
+                    </td>
+                    <td style="padding: 12px 16px;">
+                        <div class="d-flex align-items-center gap-3">
+                            <div style="width: 40px; height: 40px; background: #FCE7F3; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <span class="fw-bold" style="color: #BE185D; font-size: 0.9rem;">NA</span>
+                            </div>
+                            <div>
+                                <p class="fw-semibold mb-0" style="font-size: 0.9rem;">Nadia Ali</p>
+                                <small class="text-muted" style="font-size: 0.75rem;">ID: REQ-003</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td style="padding: 12px 16px;">
+                        <span class="badge" style="background: #FCE7F3; color: #BE185D; padding: 4px 10px; font-size: 0.7rem;">
+                            <i class="fas fa-user me-1"></i> Patient
+                        </span>
+                    </td>
+                    <td style="padding: 12px 16px;">
+                        <div style="font-size: 0.85rem;">+269 12 34 56</div>
+                        <small class="text-muted" style="font-size: 0.7rem;">nadia@email.com</small>
+                    </td>
+                    <td style="padding: 12px 16px;">
+                        <span style="font-size: 0.85rem;">Inscription patient</span>
+                        <br>
+                        <small class="text-muted" style="font-size: 0.7rem;">Moroni · Anjouan</small>
+                    </td>
+                    <td style="padding: 12px 16px;">
+                        <span class="badge status-badge" style="background: #FEF3C7; color: #D97706; padding: 4px 12px; font-size: 0.7rem; font-weight: 500;">
+                            <i class="fas fa-clock me-1" style="font-size: 0.4rem;"></i> En attente
+                        </span>
+                    </td>
+                    <td style="padding: 12px 16px;">
+                        <small class="text-muted" style="font-size: 0.75rem;">Il y a 2 jours</small>
+                    </td>
+                    <td style="padding: 12px 16px; text-align: center;">
+                        <div class="btn-group" role="group">
+                            <button class="btn btn-sm btn-outline-secondary action-btn" onclick="viewRequest(3)" title="Voir les détails" style="border: none; color: #6B7280; padding: 4px 6px;">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-sm btn-success" onclick="approveRequest(3)" title="Valider" style="padding: 2px 8px; font-size: 0.7rem; border: none;">
+                                <i class="fas fa-check me-1"></i> Valider
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="rejectRequest(3)" title="Refuser" style="padding: 2px 8px; font-size: 0.7rem; border: none;">
+                                <i class="fas fa-times me-1"></i> Refuser
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+
+                <!-- Demande 4 - Clinique validée -->
+                <tr data-status="approved" data-type="clinic">
+                    <td style="padding: 12px 16px;">
+                        <input type="checkbox" class="form-check-input request-checkbox" style="border-color: #D1D5DB; cursor: pointer;">
+                    </td>
+                    <td style="padding: 12px 16px;">
+                        <div class="d-flex align-items-center gap-3">
+                            <div style="width: 40px; height: 40px; background: #D1FAE5; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <i class="fas fa-hospital" style="color: #059669; font-size: 1rem;"></i>
+                            </div>
+                            <div>
+                                <p class="fw-semibold mb-0" style="font-size: 0.9rem;">Clinique de Moroni</p>
+                                <small class="text-muted" style="font-size: 0.75rem;">ID: REQ-004</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td style="padding: 12px 16px;">
+                        <span class="badge" style="background: #D1FAE5; color: #059669; padding: 4px 10px; font-size: 0.7rem;">
+                            <i class="fas fa-building me-1"></i> Clinique
+                        </span>
+                    </td>
+                    <td style="padding: 12px 16px;">
+                        <div style="font-size: 0.85rem;">+269 123 45 67</div>
+                        <small class="text-muted" style="font-size: 0.7rem;">contact@clinique-moroni.com</small>
+                    </td>
+                    <td style="padding: 12px 16px;">
+                        <span style="font-size: 0.85rem;">Inscription clinique</span>
+                        <br>
+                        <small class="text-muted" style="font-size: 0.7rem;">8 médecins · 20 lits</small>
+                    </td>
+                    <td style="padding: 12px 16px;">
+                        <span class="badge status-badge" style="background: #D1FAE5; color: #059669; padding: 4px 12px; font-size: 0.7rem; font-weight: 500;">
+                            <i class="fas fa-check-circle me-1" style="font-size: 0.4rem;"></i> Validée
+                        </span>
+                    </td>
+                    <td style="padding: 12px 16px;">
+                        <small class="text-muted" style="font-size: 0.75rem;">15/07/2026</small>
+                    </td>
+                    <td style="padding: 12px 16px; text-align: center;">
+                        <div class="btn-group" role="group">
+                            <button class="btn btn-sm btn-outline-secondary action-btn" onclick="viewRequest(4)" title="Voir les détails" style="border: none; color: #6B7280; padding: 4px 6px;">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <span class="badge" style="background: #D1FAE5; color: #059669; padding: 4px 10px; font-size: 0.65rem;">Validé</span>
+                        </div>
+                    </td>
+                </tr>
+
+                <!-- Demande 5 - Médecin refusé -->
+                <tr data-status="rejected" data-type="doctor">
+                    <td style="padding: 12px 16px;">
+                        <input type="checkbox" class="form-check-input request-checkbox" style="border-color: #D1D5DB; cursor: pointer;">
+                    </td>
+                    <td style="padding: 12px 16px;">
+                        <div class="d-flex align-items-center gap-3">
+                            <div style="width: 40px; height: 40px; background: #FEE2E2; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <span class="fw-bold" style="color: #DC2626; font-size: 0.9rem;">AS</span>
+                            </div>
+                            <div>
+                                <p class="fw-semibold mb-0" style="font-size: 0.9rem;">Dr. Ali Saïd</p>
+                                <small class="text-muted" style="font-size: 0.75rem;">ID: REQ-005</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td style="padding: 12px 16px;">
+                        <span class="badge" style="background: #FEE2E2; color: #DC2626; padding: 4px 10px; font-size: 0.7rem;">
+                            <i class="fas fa-user-md me-1"></i> Médecin
+                        </span>
+                    </td>
+                    <td style="padding: 12px 16px;">
+                        <div style="font-size: 0.85rem;">+269 76 54 32</div>
+                        <small class="text-muted" style="font-size: 0.7rem;">dr.ali@email.com</small>
+                    </td>
+                    <td style="padding: 12px 16px;">
+                        <span style="font-size: 0.85rem;">Inscription médecin</span>
+                        <br>
+                        <small class="text-muted" style="font-size: 0.7rem;">Dermatologie · 3 ans exp.</small>
+                    </td>
+                    <td style="padding: 12px 16px;">
+                        <span class="badge status-badge" style="background: #FEE2E2; color: #DC2626; padding: 4px 12px; font-size: 0.7rem; font-weight: 500;">
+                            <i class="fas fa-times-circle me-1" style="font-size: 0.4rem;"></i> Refusée
+                        </span>
+                    </td>
+                    <td style="padding: 12px 16px;">
+                        <small class="text-muted" style="font-size: 0.75rem;">10/07/2026</small>
+                    </td>
+                    <td style="padding: 12px 16px; text-align: center;">
+                        <div class="btn-group" role="group">
+                            <button class="btn btn-sm btn-outline-secondary action-btn" onclick="viewRequest(5)" title="Voir les détails" style="border: none; color: #6B7280; padding: 4px 6px;">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <span class="badge" style="background: #FEE2E2; color: #DC2626; padding: 4px 10px; font-size: 0.65rem;">Refusé</span>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ====== FOOTER TABLEAU ====== -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 pt-3" style="border-top: 1px solid #F3F4F6;">
+        <div class="d-flex align-items-center gap-3">
+            <span style="font-size: 0.85rem; color: #6B7280;">
+                <span class="fw-semibold" id="displayCount">5</span> demandes affichées sur <span class="fw-semibold">18</span>
+            </span>
+            <div class="d-flex align-items-center gap-2">
+                <select class="form-select form-select-sm" style="width: 70px; font-size: 0.8rem; border-radius: var(--radius-sm);">
+                    <option>10</option>
+                    <option selected>25</option>
+                    <option>50</option>
+                    <option>100</option>
+                </select>
+                <span style="font-size: 0.8rem; color: #6B7280;">par page</span>
+            </div>
+        </div>
+        
+        <nav>
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item disabled">
+                    <span class="page-link" style="border-radius: var(--radius-sm); color: #6B7280; font-size: 0.8rem;">Précédent</span>
+                </li>
+                <li class="page-item active">
+                    <span class="page-link" style="background: var(--teal-medical); border-color: var(--teal-medical); border-radius: var(--radius-sm); font-size: 0.8rem;">1</span>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="#" style="border-radius: var(--radius-sm); color: var(--blue-night); font-size: 0.8rem;">2</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="#" style="border-radius: var(--radius-sm); color: var(--blue-night); font-size: 0.8rem;">3</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="#" style="border-radius: var(--radius-sm); color: var(--blue-night); font-size: 0.8rem;">Suivant</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</div>
+
+<!-- ====== ACTIONS RAPIDES ====== -->
+<div class="row g-3 mt-2">
+    <div class="col-md-4">
+        <div style="background: white; border-radius: var(--radius-sm); padding: 16px 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <h6 class="fw-bold mb-2" style="font-size: 0.85rem;">
+                <i class="fas fa-file-export text-teal-medical me-2"></i>Exporter
+            </h6>
+            <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-outline-secondary" onclick="exportData('pdf')" style="font-size: 0.75rem; border-color: #E5E7EB;">
+                    <i class="fas fa-file-pdf me-1"></i> PDF
+                </button>
+                <button class="btn btn-sm btn-outline-secondary" onclick="exportData('excel')" style="font-size: 0.75rem; border-color: #E5E7EB;">
+                    <i class="fas fa-file-excel me-1"></i> Excel
+                </button>
+                <button class="btn btn-sm btn-outline-secondary" onclick="exportData('csv')" style="font-size: 0.75rem; border-color: #E5E7EB;">
+                    <i class="fas fa-file-csv me-1"></i> CSV
+                </button>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div style="background: white; border-radius: var(--radius-sm); padding: 16px 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <h6 class="fw-bold mb-2" style="font-size: 0.85rem;">
+                <i class="fas fa-bell text-teal-medical me-2"></i>Notifications
+            </h6>
+            <p class="text-muted mb-0" style="font-size: 0.8rem;">
+                <span class="fw-semibold" style="color: #F59E0B;">8</span> demandes en attente de validation
+            </p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div style="background: white; border-radius: var(--radius-sm); padding: 16px 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <h6 class="fw-bold mb-2" style="font-size: 0.85rem;">
+                <i class="fas fa-chart-simple text-teal-medical me-2"></i>Statistiques
+            </h6>
+            <p class="text-muted mb-0" style="font-size: 0.8rem;">
+                <span class="fw-semibold text-success">+44%</span> de demandes ce mois
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- ====== MODAL : VOIR DEMANDE ====== -->
+<div class="modal fade" id="viewRequestModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content" style="border-radius: var(--radius); border: none; box-shadow: var(--shadow-soft);">
+            <div class="modal-header border-0" style="padding: 24px 30px;">
+                <div class="d-flex align-items-center gap-3">
+                    <div style="width: 50px; height: 50px; background: var(--teal-light); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-clipboard-list" style="font-size: 1.5rem; color: var(--teal-medical);"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold mb-0" id="viewRequestTitle">Demande d'inscription</h5>
+                        <small class="text-muted" id="viewRequestId">ID: REQ-001</small>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" style="padding: 0 30px 30px;">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <p class="text-muted mb-1" style="font-size: 0.75rem;">Nom / Raison sociale</p>
+                        <p class="fw-semibold mb-0" id="viewRequestName">Clinique de Mutsamudu</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="text-muted mb-1" style="font-size: 0.75rem;">Type</p>
+                        <p class="fw-semibold mb-0" id="viewRequestType">Clinique</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="text-muted mb-1" style="font-size: 0.75rem;">Téléphone</p>
+                        <p class="fw-semibold mb-0" id="viewRequestPhone">+269 98 76 54</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="text-muted mb-1" style="font-size: 0.75rem;">Email</p>
+                        <p class="fw-semibold mb-0" id="viewRequestEmail">contact@cm-mutsamudu.com</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="text-muted mb-1" style="font-size: 0.75rem;">Localisation</p>
+                        <p class="fw-semibold mb-0" id="viewRequestLocation">Mutsamudu, Anjouan</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="text-muted mb-1" style="font-size: 0.75rem;">Statut</p>
+                        <span class="badge status-badge" id="viewRequestStatus" style="background: #FEF3C7; color: #D97706; padding: 4px 12px;">En attente</span>
+                    </div>
+                    <div class="col-md-12">
+                        <p class="text-muted mb-1" style="font-size: 0.75rem;">Informations complémentaires</p>
+                        <p class="fw-semibold mb-0" id="viewRequestDetails" style="font-size: 0.9rem; line-height: 1.8;">
+                            • 5 médecins inscrits<br>
+                            • 10 lits disponibles<br>
+                            • Spécialités : Généraliste, Pédiatrie
+                        </p>
+                    </div>
+                    <div class="col-md-12">
+                        <p class="text-muted mb-1" style="font-size: 0.75rem;">Date de la demande</p>
+                        <p class="fw-semibold mb-0" id="viewRequestDate">Aujourd'hui</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-0" style="padding: 0 30px 24px;">
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: var(--radius-sm);">Fermer</button>
+                <button class="btn btn-success" id="viewApproveBtn" onclick="approveFromView()" style="border-radius: var(--radius-sm);">
+                    <i class="fas fa-check me-1"></i> Valider
+                </button>
+                <button class="btn btn-danger" id="viewRejectBtn" onclick="rejectFromView()" style="border-radius: var(--radius-sm);">
+                    <i class="fas fa-times me-1"></i> Refuser
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ====== MODAL : CONFIRMATION ====== -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content" style="border-radius: var(--radius); border: none; box-shadow: var(--shadow-soft);">
+            <div class="modal-body text-center" style="padding: 30px;">
+                <div style="width: 64px; height: 64px; border-radius: 50%; background: #FEF3C7; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
+                    <i class="fas fa-exclamation-triangle" style="font-size: 1.8rem; color: #D97706;"></i>
+                </div>
+                <h5 class="fw-bold" id="confirmTitle">Confirmer l'action</h5>
+                <p class="text-muted" id="confirmMessage">Êtes-vous sûr de vouloir effectuer cette action ?</p>
+                <div class="d-flex gap-2 justify-content-center mt-3">
+                    <button class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: var(--radius-sm);">Annuler</button>
+                    <button class="btn btn-danger" id="confirmActionBtn" style="border-radius: var(--radius-sm);">
+                        <i class="fas fa-check me-1"></i> Confirmer
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// ====== DONNÉES DES DEMANDES ======
+const requestData = {
+    1: {
+        name: 'Clinique de Mutsamudu',
+        id: 'REQ-001',
+        type: 'Clinique',
+        typeIcon: 'building',
+        phone: '+269 98 76 54',
+        email: 'contact@cm-mutsamudu.com',
+        location: 'Mutsamudu, Anjouan',
+        status: 'pending',
+        statusText: 'En attente',
+        date: 'Aujourd\'hui',
+        details: '• 5 médecins inscrits\n• 10 lits disponibles\n• Spécialités : Généraliste, Pédiatrie'
+    },
+    2: {
+        name: 'Dr. Rachid Combo',
+        id: 'REQ-002',
+        type: 'Médecin',
+        typeIcon: 'user-md',
+        phone: '+269 45 67 89',
+        email: 'dr.rachid@email.com',
+        location: 'Moroni, Grande Comore',
+        status: 'pending',
+        statusText: 'En attente',
+        date: 'Hier',
+        details: '• Spécialité : Cardiologie\n• 8 ans d\'expérience\n• Diplômé de l\'Université de Montpellier'
+    },
+    3: {
+        name: 'Nadia Ali',
+        id: 'REQ-003',
+        type: 'Patient',
+        typeIcon: 'user',
+        phone: '+269 12 34 56',
+        email: 'nadia@email.com',
+        location: 'Moroni, Grande Comore',
+        status: 'pending',
+        statusText: 'En attente',
+        date: 'Il y a 2 jours',
+        details: '• Groupe sanguin : O+\n• Aucune allergie connue\n• Médecin traitant : Dr. Mohamed'
+    },
+    4: {
+        name: 'Clinique de Moroni',
+        id: 'REQ-004',
+        type: 'Clinique',
+        typeIcon: 'building',
+        phone: '+269 123 45 67',
+        email: 'contact@clinique-moroni.com',
+        location: 'Moroni, Grande Comore',
+        status: 'approved',
+        statusText: 'Validée',
+        date: '15/07/2026',
+        details: '• 8 médecins inscrits\n• 20 lits disponibles\n• Spécialités : Cardiologie, Pédiatrie, Gynécologie'
+    },
+    5: {
+        name: 'Dr. Ali Saïd',
+        id: 'REQ-005',
+        type: 'Médecin',
+        typeIcon: 'user-md',
+        phone: '+269 76 54 32',
+        email: 'dr.ali@email.com',
+        location: 'Moroni, Grande Comore',
+        status: 'rejected',
+        statusText: 'Refusée',
+        date: '10/07/2026',
+        details: '• Spécialité : Dermatologie\n• 3 ans d\'expérience\n• Diplôme non vérifié'
+    }
+};
+
+// ====== SELECTION MULTIPLE ======
+function updateBulkActions() {
+    const checkboxes = document.querySelectorAll('.request-checkbox:checked');
+    const count = checkboxes.length;
+    
+    const bulkActions = document.getElementById('bulkActions');
+    const selectedCount = document.getElementById('selectedCount');
+    
+    if (count > 0) {
+        bulkActions.classList.remove('d-none');
+        selectedCount.textContent = count;
+    } else {
+        bulkActions.classList.add('d-none');
+    }
+}
+
+document.querySelectorAll('.request-checkbox').forEach(cb => {
+    cb.addEventListener('change', updateBulkActions);
+});
+
+document.getElementById('selectAll').addEventListener('change', function() {
+    document.querySelectorAll('.request-checkbox').forEach(cb => {
+        cb.checked = this.checked;
+    });
+    updateBulkActions();
+});
+
+function clearSelection() {
+    document.querySelectorAll('.request-checkbox').forEach(cb => {
+        cb.checked = false;
+    });
+    updateBulkActions();
+}
+
+// ====== VOIR DEMANDE ======
+let currentViewId = null;
+
+function viewRequest(id) {
+    currentViewId = id;
+    const data = requestData[id];
+    if (!data) return;
+    
+    document.getElementById('viewRequestTitle').textContent = `Demande d'inscription - ${data.type}`;
+    document.getElementById('viewRequestId').textContent = `ID: ${data.id}`;
+    document.getElementById('viewRequestName').textContent = data.name;
+    document.getElementById('viewRequestType').textContent = data.type;
+    document.getElementById('viewRequestPhone').textContent = data.phone;
+    document.getElementById('viewRequestEmail').textContent = data.email;
+    document.getElementById('viewRequestLocation').textContent = data.location;
+    document.getElementById('viewRequestDate').textContent = data.date;
+    document.getElementById('viewRequestDetails').innerHTML = data.details.replace(/\n/g, '<br>');
+    
+    const statusColors = {
+        'pending': { bg: '#FEF3C7', color: '#D97706', text: 'En attente' },
+        'approved': { bg: '#D1FAE5', color: '#059669', text: 'Validée' },
+        'rejected': { bg: '#FEE2E2', color: '#DC2626', text: 'Refusée' }
+    };
+    const status = statusColors[data.status];
+    const statusBadge = document.getElementById('viewRequestStatus');
+    statusBadge.textContent = status.text;
+    statusBadge.style.background = status.bg;
+    statusBadge.style.color = status.color;
+    
+    // Afficher/masquer les boutons selon le statut
+    document.getElementById('viewApproveBtn').style.display = data.status === 'pending' ? 'inline-block' : 'none';
+    document.getElementById('viewRejectBtn').style.display = data.status === 'pending' ? 'inline-block' : 'none';
+    
+    new bootstrap.Modal(document.getElementById('viewRequestModal')).show();
+}
+
+// ====== APPROUVER / REFUSER ======
+function approveRequest(id) {
+    const data = requestData[id];
+    document.getElementById('confirmTitle').textContent = 'Valider la demande';
+    document.getElementById('confirmMessage').textContent = `Voulez-vous valider l'inscription de "${data.name}" ?`;
+    document.getElementById('confirmActionBtn').className = 'btn btn-success';
+    document.getElementById('confirmActionBtn').innerHTML = '<i class="fas fa-check me-1"></i> Valider';
+    document.getElementById('confirmActionBtn').onclick = function() {
+        alert(`Demande validée avec succès !\n"${data.name}" est maintenant inscrit(e).`);
+        document.getElementById('confirmModal').querySelector('.btn-close').click();
+        location.reload();
+    };
+    new bootstrap.Modal(document.getElementById('confirmModal')).show();
+}
+
+function rejectRequest(id) {
+    const data = requestData[id];
+    document.getElementById('confirmTitle').textContent = 'Refuser la demande';
+    document.getElementById('confirmMessage').textContent = `Voulez-vous refuser l'inscription de "${data.name}" ?`;
+    document.getElementById('confirmActionBtn').className = 'btn btn-danger';
+    document.getElementById('confirmActionBtn').innerHTML = '<i class="fas fa-times me-1"></i> Refuser';
+    document.getElementById('confirmActionBtn').onclick = function() {
+        alert(`Demande refusée.\n"${data.name}" a été informé(e).`);
+        document.getElementById('confirmModal').querySelector('.btn-close').click();
+        location.reload();
+    };
+    new bootstrap.Modal(document.getElementById('confirmModal')).show();
+}
+
+function approveFromView() {
+    document.getElementById('viewRequestModal').querySelector('.btn-close').click();
+    setTimeout(() => approveRequest(currentViewId), 300);
+}
+
+function rejectFromView() {
+    document.getElementById('viewRequestModal').querySelector('.btn-close').click();
+    setTimeout(() => rejectRequest(currentViewId), 300);
+}
+
+// ====== FILTRES ======
+document.querySelectorAll('#filterGroup .btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('#filterGroup .btn').forEach(b => {
+            b.classList.remove('btn-afya-primary', 'active');
+            b.classList.add('btn-outline-secondary');
+        });
+        this.classList.remove('btn-outline-secondary');
+        this.classList.add('btn-afya-primary', 'active');
+        applyFilters();
+    });
+});
+
+document.querySelectorAll('#typeFilter .btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('#typeFilter .btn').forEach(b => {
+            b.classList.remove('btn-afya-primary', 'active');
+            b.classList.add('btn-outline-secondary');
+        });
+        this.classList.remove('btn-outline-secondary');
+        this.classList.add('btn-afya-primary', 'active');
+        applyFilters();
+    });
+});
+
+function applyFilters() {
+    const statusFilter = document.querySelector('#filterGroup .active')?.dataset.filter || 'all';
+    const typeFilter = document.querySelector('#typeFilter .active')?.dataset.type || 'all';
+    const searchQuery = document.getElementById('searchInput').value.toLowerCase();
+    
+    const rows = document.querySelectorAll('#requestsTableBody tr');
+    let visible = 0;
+    
+    rows.forEach(row => {
+        const status = row.dataset.status;
+        const type = row.dataset.type;
+        const text = row.textContent.toLowerCase();
+        
+        const statusMatch = statusFilter === 'all' || status === statusFilter;
+        const typeMatch = typeFilter === 'all' || type === typeFilter;
+        const searchMatch = !searchQuery || text.includes(searchQuery);
+        
+        if (statusMatch && typeMatch && searchMatch) {
+            row.style.display = '';
+            visible++;
+        } else {
+            row.style.display = 'none';
+        }
+    });
+    
+    document.getElementById('displayCount').textContent = visible;
+}
+
+// ====== RECHERCHE ======
+document.getElementById('searchInput').addEventListener('input', applyFilters);
+
+// ====== EXPORT ======
+function exportData(format) {
+    const formats = {
+        'pdf': 'PDF',
+        'excel': 'Excel',
+        'csv': 'CSV'
+    };
+    alert(`Export des données au format ${formats[format]} démarré...`);
+}
+</script>
+
+<style>
+    .stat-mini {
+        transition: var(--transition);
+    }
+    .stat-mini:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-soft) !important;
+    }
+    
+    .table > :not(caption) > * > * {
+        border-bottom-color: transparent;
+    }
+    
+    .table tbody tr {
+        transition: var(--transition);
+    }
+    
+    .table tbody tr:hover {
+        background: var(--gray-mist);
+    }
+    
+    .btn-afya-primary {
+        background: var(--teal-medical);
+        color: white;
+        border: none;
+        transition: var(--transition);
+    }
+    
+    .btn-afya-primary:hover {
+        background: var(--teal-forest);
+        color: white;
+    }
+    
+    .btn-outline-secondary {
+        border-color: #E5E7EB;
+        color: #6B7280;
+        transition: var(--transition);
+    }
+    
+    .btn-outline-secondary:hover {
+        background: var(--gray-mist);
+        border-color: #D1D5DB;
+    }
+    
+    .action-btn {
+        transition: var(--transition);
+    }
+    
+    .action-btn:hover {
+        transform: scale(1.15);
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: var(--teal-medical);
+        box-shadow: 0 0 0 3px rgba(26, 140, 140, 0.1);
+    }
+    
+    .page-link {
+        color: var(--blue-night);
+        transition: var(--transition);
+    }
+    
+    .page-link:hover {
+        color: var(--teal-medical);
+        background: var(--teal-light);
+    }
+    
+    #bulkActions {
+        animation: fadeIn 0.3s ease;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @media (max-width: 768px) {
+        .stat-mini { padding: 12px 16px !important; }
+        .stat-mini h4 { font-size: 1.2rem !important; }
+        .btn-group { flex-wrap: wrap; }
+        .table-responsive { font-size: 0.8rem; }
+        .btn-group .btn { font-size: 0.7rem !important; padding: 4px 8px !important; }
+    }
+    
+    @media (max-width: 576px) {
+        .stat-mini h4 { font-size: 1rem !important; }
+        .stat-mini p { font-size: 0.6rem !important; }
+        .stat-mini small { font-size: 0.6rem !important; }
+        .d-flex.gap-3 { gap: 8px !important; }
+        .btn-group .btn { font-size: 0.6rem !important; padding: 3px 6px !important; }
+        .input-group { width: 100% !important; }
+        .modal-body { padding: 16px !important; }
+        .table td, .table th { padding: 8px !important; }
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,1185 @@
+{% extends 'link/sidebar_medecin.html.twig' %}
+
+{% block title %}Dossiers Médicaux - Médecin{% endblock %}
+
+{% block page_title %}Dossiers Médicaux{% endblock %}
+{% block page_subtitle %}Consultez et gérez les dossiers médicaux de vos patients{% endblock %}
+
+{% block body %}
+<!-- ====== STATS RAPIDES ====== -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: 16px; padding: 16px 20px; border-left: 4px solid var(--teal-medical); box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">Total dossiers</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem;" id="statsTotal">0</h4>
+            <small class="text-muted" style="font-size: 0.7rem;">Patients suivis</small>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: 16px; padding: 16px 20px; border-left: 4px solid #10B981; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">Consultations</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem; color: #10B981;" id="statsConsultations">0</h4>
+            <small class="text-muted" style="font-size: 0.7rem;">Ce mois</small>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: 16px; padding: 16px 20px; border-left: 4px solid #8B5CF6; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">Ordonnances</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem; color: #8B5CF6;" id="statsOrdonnances">0</h4>
+            <small class="text-muted" style="font-size: 0.7rem;">Générées</small>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: 16px; padding: 16px 20px; border-left: 4px solid #F59E0B; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">Documents</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem; color: #F59E0B;" id="statsDocuments">0</h4>
+            <small class="text-muted" style="font-size: 0.7rem;">Dans les dossiers</small>
+        </div>
+    </div>
+</div>
+
+<!-- ====== FILTRES ET RECHERCHE ====== -->
+<div style="background: white; border-radius: 20px; padding: 16px 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03); margin-bottom: 24px;">
+    <div class="d-flex flex-wrap align-items-center gap-3">
+        <div class="btn-group" role="group" id="filterGroup" style="border-radius: 12px; overflow: hidden; border: 1px solid #E5E7EB;">
+            <button type="button" class="btn btn-sm btn-afya-primary active" data-filter="all" style="padding: 6px 16px; font-size: 0.8rem; border: none; font-weight: 500;">Tous</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-filter="complet" style="padding: 6px 16px; font-size: 0.8rem; border: none; background: transparent; color: #6B7280;">Complets</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-filter="partiel" style="padding: 6px 16px; font-size: 0.8rem; border: none; background: transparent; color: #6B7280;">Partiels</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-filter="vide" style="padding: 6px 16px; font-size: 0.8rem; border: none; background: transparent; color: #6B7280;">Vides</button>
+        </div>
+        
+        <div style="position: relative; flex: 1; min-width: 200px;">
+            <i class="fas fa-search" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #9CA3AF; font-size: 0.85rem;"></i>
+            <input type="text" id="searchInput" placeholder="Rechercher un patient..." style="width: 100%; padding: 8px 16px 8px 40px; border: 1px solid #E5E7EB; border-radius: 12px; font-size: 0.85rem; transition: all 0.3s; background: #F9FAFB; outline: none;">
+        </div>
+        
+        <button class="btn btn-afya-primary" onclick="openAddRecordModal()" style="border-radius: 12px; padding: 8px 20px; white-space: nowrap;">
+            <i class="fas fa-plus me-2"></i>Nouveau dossier
+        </button>
+    </div>
+</div>
+
+<!-- ====== GRILLE DES DOSSIERS ====== -->
+<div class="row g-4" id="recordsGrid"></div>
+
+<!-- ====== PAGINATION ====== -->
+<div class="d-flex flex-wrap justify-content-between align-items-center mt-4 pt-3" style="border-top: 1px solid #F3F4F6;">
+    <span style="font-size: 0.85rem; color: #6B7280;">
+        <span class="fw-semibold" id="displayCount" style="color: #111827;">0</span> dossiers affichés sur <span class="fw-semibold" style="color: #111827;" id="totalDisplayCount">0</span>
+    </span>
+    <div style="display: flex; gap: 6px;" id="paginationControls"></div>
+</div>
+
+<!-- ====== MODAL : AJOUTER DOSSIER ====== -->
+<div class="modal fade" id="addRecordModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 24px; border: none; box-shadow: 0 25px 60px rgba(0,0,0,0.15); overflow: hidden;">
+            <div style="background: linear-gradient(135deg, #0F766E, #1A8C8C); padding: 20px 30px; position: relative;">
+                <div style="position: absolute; top: -30px; right: -30px; width: 150px; height: 150px; background: rgba(255,255,255,0.05); border-radius: 50%;"></div>
+                <div class="d-flex align-items-center gap-3 position-relative" style="z-index: 1;">
+                    <div style="width: 48px; height: 48px; background: rgba(255,255,255,0.15); border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid rgba(255,255,255,0.2);">
+                        <i class="fas fa-folder-plus" style="color: white; font-size: 1.2rem;"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold text-white mb-0">Nouveau dossier médical</h5>
+                        <small class="text-white-50">Créez un dossier pour un patient</small>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal"></button>
+                </div>
+            </div>
+            <div style="padding: 24px 30px;">
+                <form id="addRecordForm">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Patient *</label>
+                            <select class="form-select" id="recordPatient" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB;"></select>
+                        </div>
+                        <div class="col-12">
+                            <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Groupe sanguin</label>
+                            <select class="form-select" id="recordBloodGroup" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB;">
+                                <option value="">Sélectionner</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Allergies</label>
+                            <input type="text" class="form-control" id="recordAllergies" placeholder="Ex: Pénicilline, Pollen..." style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB;">
+                        </div>
+                        <div class="col-12">
+                            <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Antécédents médicaux</label>
+                            <textarea class="form-control" id="recordAntecedents" rows="2" placeholder="Antécédents médicaux..." style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB;"></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Traitements en cours</label>
+                            <textarea class="form-control" id="recordTraitements" rows="2" placeholder="Traitements en cours..." style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB;"></textarea>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div style="padding: 16px 30px 24px; border-top: 1px solid #F3F4F6; display: flex; gap: 12px; justify-content: flex-end;">
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 12px; padding: 8px 24px; font-weight: 600;">Annuler</button>
+                <button class="btn btn-afya-primary" onclick="addRecord()" style="border-radius: 12px; padding: 8px 24px; font-weight: 600; border: none;">
+                    <i class="fas fa-save me-2"></i> Créer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ====== MODAL : VOIR DOSSIER ====== -->
+<div class="modal fade" id="viewRecordModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 24px; border: none; box-shadow: 0 25px 60px rgba(0,0,0,0.15); overflow: hidden;">
+            <div style="background: linear-gradient(135deg, #0F766E, #1A8C8C); padding: 20px 30px; position: relative;">
+                <div style="position: absolute; top: -30px; right: -30px; width: 150px; height: 150px; background: rgba(255,255,255,0.05); border-radius: 50%;"></div>
+                <div class="d-flex align-items-center gap-3 position-relative" style="z-index: 1;">
+                    <div style="width: 56px; height: 56px; background: rgba(255,255,255,0.15); border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid rgba(255,255,255,0.2);">
+                        <span class="fw-bold" style="color: white; font-size: 1.2rem;" id="viewRecordInitials">AM</span>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold text-white mb-0" id="viewRecordName">-</h5>
+                        <small class="text-white-50" id="viewRecordId">ID: -</small>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal"></button>
+                </div>
+            </div>
+            <div style="padding: 24px 30px;">
+                <ul class="nav nav-tabs" id="recordTabs" style="border-bottom: 2px solid #F3F4F6; margin-bottom: 20px;">
+                    <li class="nav-item">
+                        <a class="nav-link active" data-bs-toggle="tab" href="#tabInfo" style="font-weight: 600;">
+                            <i class="fas fa-info-circle me-2"></i>Informations
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="tab" href="#tabConsultations" style="font-weight: 600;">
+                            <i class="fas fa-stethoscope me-2"></i>Consultations
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="tab" href="#tabOrdonnances" style="font-weight: 600;">
+                            <i class="fas fa-prescription me-2"></i>Ordonnances
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="tab" href="#tabDocuments" style="font-weight: 600;">
+                            <i class="fas fa-file-alt me-2"></i>Documents
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-bs-toggle="tab" href="#tabHospitalisations" style="font-weight: 600;">
+                            <i class="fas fa-bed me-2"></i>Hospitalisations
+                        </a>
+                    </li>
+                </ul>
+                <div class="tab-content">
+                    <!-- Informations -->
+                    <div class="tab-pane fade show active" id="tabInfo">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Nom complet</p>
+                                <p class="fw-semibold" id="viewInfoName" style="color: #111827;">-</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Téléphone</p>
+                                <p class="fw-semibold" id="viewInfoPhone" style="color: #111827;">-</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Email</p>
+                                <p class="fw-semibold" id="viewInfoEmail" style="color: #111827;">-</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Groupe sanguin</p>
+                                <p class="fw-semibold" id="viewInfoBlood" style="color: #111827;">-</p>
+                            </div>
+                            <div class="col-12">
+                                <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Allergies</p>
+                                <p class="fw-semibold" id="viewInfoAllergies" style="color: #111827;">-</p>
+                            </div>
+                            <div class="col-12">
+                                <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Antécédents</p>
+                                <p class="fw-semibold" id="viewInfoAntecedents" style="color: #111827;">-</p>
+                            </div>
+                            <div class="col-12">
+                                <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Traitements en cours</p>
+                                <p class="fw-semibold" id="viewInfoTraitements" style="color: #111827;">-</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Consultations -->
+                    <div class="tab-pane fade" id="tabConsultations">
+                        <div id="viewConsultationsList"></div>
+                    </div>
+                    <!-- Ordonnances -->
+                    <div class="tab-pane fade" id="tabOrdonnances">
+                        <div id="viewOrdonnancesList"></div>
+                    </div>
+                    <!-- Documents -->
+                    <div class="tab-pane fade" id="tabDocuments">
+                        <div id="viewDocumentsList"></div>
+                        <div class="mt-3">
+                            <div class="row g-2">
+                                <div class="col-8">
+                                    <input type="file" class="form-control" id="recordDocumentInput" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" style="border-radius: 12px; padding: 6px 12px; border: 2px solid #E5E7EB; font-size: 0.85rem;">
+                                </div>
+                                <div class="col-4">
+                                    <button class="btn btn-afya-primary w-100" onclick="uploadRecordDocument()" style="border-radius: 12px; padding: 6px 12px; border: none; font-size: 0.85rem;">
+                                        <i class="fas fa-upload me-1"></i> Ajouter
+                                    </button>
+                                </div>
+                            </div>
+                            <small class="text-muted" style="font-size: 0.65rem;">Formats acceptés : PDF, JPG, PNG, DOC - Stockés dans <strong>uploads/patients/documents/</strong></small>
+                        </div>
+                    </div>
+                    <!-- Hospitalisations -->
+                    <div class="tab-pane fade" id="tabHospitalisations">
+                        <div id="viewHospitalisationsList"></div>
+                    </div>
+                </div>
+            </div>
+            <div style="padding: 16px 30px 24px; border-top: 1px solid #F3F4F6; display: flex; gap: 12px; justify-content: flex-end;">
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 12px; padding: 8px 24px; font-weight: 600;">Fermer</button>
+                <button class="btn btn-afya-primary" onclick="editRecord()" style="border-radius: 12px; padding: 8px 24px; font-weight: 600; border: none;">
+                    <i class="fas fa-edit me-2"></i> Modifier
+                </button>
+                <button class="btn btn-danger" onclick="deleteRecord(currentViewId)" style="border-radius: 12px; padding: 8px 24px; font-weight: 600; border: none; background: #EF4444;">
+                    <i class="fas fa-trash me-2"></i> Supprimer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ====== MODAL : CONFIRMATION ====== -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content" style="border-radius: 24px; border: none; box-shadow: 0 25px 60px rgba(0,0,0,0.15); overflow: hidden;">
+            <div style="padding: 24px; text-align: center;">
+                <div style="width: 64px; height: 64px; background: #FEE2E2; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
+                    <i class="fas fa-exclamation-triangle" style="font-size: 1.5rem; color: #EF4444;"></i>
+                </div>
+                <h5 class="fw-bold" id="confirmTitle" style="color: #111827;">Confirmer l'action</h5>
+                <p class="text-muted" id="confirmMessage" style="font-size: 0.9rem;">Êtes-vous sûr de vouloir effectuer cette action ?</p>
+                <div style="display: flex; gap: 12px; justify-content: center; margin-top: 20px;">
+                    <button class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 12px; padding: 8px 24px; font-weight: 600;">Annuler</button>
+                    <button class="btn btn-danger" id="confirmActionBtn" style="border-radius: 12px; padding: 8px 24px; font-weight: 600; border: none;">
+                        <i class="fas fa-check me-2"></i> Confirmer
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ====== TOAST NOTIFICATION ====== -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 9999;">
+    <div id="recordsToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true" style="background: #1a1a2e; border: 1px solid rgba(255,255,255,0.05); border-radius: 16px; box-shadow: 0 25px 60px rgba(0,0,0,0.3);">
+        <div class="toast-header" style="background: transparent; border-bottom: 1px solid rgba(255,255,255,0.05); color: white;">
+            <i class="fas fa-info-circle me-2" style="color: #0F766E;"></i>
+            <strong class="me-auto" style="color: white;">Dossiers</strong>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+        </div>
+        <div class="toast-body" id="recordsToastMessage" style="color: #D1D5DB;">
+            Message de notification
+        </div>
+    </div>
+</div>
+
+<script>
+// ====== DONNÉES DOSSIERS ======
+let recordsData = [
+    {
+        id: 1,
+        patientId: 1,
+        patientName: 'Ali Mohamed',
+        patientInitials: 'AM',
+        phone: '+269 123 45 67',
+        email: 'ali@email.com',
+        bloodGroup: 'O+',
+        allergies: 'Aucune allergie connue',
+        antecedents: 'Hypertension artérielle, Diabète type 2',
+        traitements: 'Lisinopril 10mg, Metformine 500mg',
+        status: 'complet',
+        createdAt: '15/07/2026',
+        consultations: [
+            { date: '15/07/2026', motif: 'Consultation cardiologie de suivi', type: 'Présentiel' },
+            { date: '10/07/2026', motif: 'Consultation initiale', type: 'Présentiel' }
+        ],
+        ordonnances: [
+            { date: '15/07/2026', medicaments: ['Lisinopril 10mg', 'Metformine 500mg'] }
+        ],
+        documents: ['Résultat analyse sang', 'Radio thorax'],
+        hospitalisations: [
+            { date: '15/07/2026', chambre: '101', lit: 'A', motif: 'Hypertension sévère' }
+        ]
+    },
+    {
+        id: 2,
+        patientId: 2,
+        patientName: 'Sofia Ahmed',
+        patientInitials: 'SA',
+        phone: '+269 98 76 54',
+        email: 'sofia@email.com',
+        bloodGroup: 'A+',
+        allergies: 'Pénicilline',
+        antecedents: 'Asthme infantile',
+        traitements: 'Ventoline en cas de besoin',
+        status: 'complet',
+        createdAt: '14/07/2026',
+        consultations: [
+            { date: '14/07/2026', motif: 'Consultation pédiatrie', type: 'Présentiel' }
+        ],
+        ordonnances: [
+            { date: '14/07/2026', medicaments: ['Ventoline'] }
+        ],
+        documents: ['Bilan sanguin'],
+        hospitalisations: [
+            { date: '14/07/2026', chambre: '102', lit: 'A', motif: 'Pneumonie aiguë' }
+        ]
+    },
+    {
+        id: 3,
+        patientId: 3,
+        patientName: 'Hassan Combo',
+        patientInitials: 'HC',
+        phone: '+269 45 67 89',
+        email: 'hassan@email.com',
+        bloodGroup: 'B+',
+        allergies: 'Aucune allergie connue',
+        antecedents: 'Chirurgie abdominale 15/07/2026',
+        traitements: 'Antibiotiques en cours',
+        status: 'partiel',
+        createdAt: '13/07/2026',
+        consultations: [
+            { date: '13/07/2026', motif: 'Suivi post-opératoire', type: 'Présentiel' }
+        ],
+        ordonnances: [],
+        documents: ['Compte-rendu opératoire'],
+        hospitalisations: [
+            { date: '13/07/2026', chambre: '103', lit: 'A', motif: 'Chirurgie abdominale' }
+        ]
+    },
+    {
+        id: 4,
+        patientId: 4,
+        patientName: 'Mariam Abdallah',
+        patientInitials: 'MA',
+        phone: '+269 12 34 56',
+        email: 'mariam@email.com',
+        bloodGroup: 'A-',
+        allergies: 'Pollen',
+        antecedents: 'Eczéma chronique',
+        traitements: 'Corticoïdes locaux',
+        status: 'complet',
+        createdAt: '12/07/2026',
+        consultations: [
+            { date: '12/07/2026', motif: 'Consultation dermatologie', type: 'Présentiel' }
+        ],
+        ordonnances: [
+            { date: '12/07/2026', medicaments: ['Corticoïdes locaux'] }
+        ],
+        documents: ['Photos dermatologiques'],
+        hospitalisations: [
+            { date: '12/07/2026', chambre: '104', lit: 'B', motif: 'Eczéma sévère' }
+        ]
+    },
+    {
+        id: 5,
+        patientId: 5,
+        patientName: 'Ahmed Soilihi',
+        patientInitials: 'AS',
+        phone: '+269 78 90 12',
+        email: 'ahmed@email.com',
+        bloodGroup: 'O-',
+        allergies: 'Aucune allergie connue',
+        antecedents: 'Rien à signaler',
+        traitements: 'Aucun',
+        status: 'vide',
+        createdAt: '16/07/2026',
+        consultations: [],
+        ordonnances: [],
+        documents: [],
+        hospitalisations: []
+    },
+    {
+        id: 6,
+        patientId: 6,
+        patientName: 'Nadia Youssouf',
+        patientInitials: 'NY',
+        phone: '+269 34 56 78',
+        email: 'nadia@email.com',
+        bloodGroup: 'AB+',
+        allergies: 'Aucune allergie connue',
+        antecedents: 'Grossesse G2P1',
+        traitements: 'Vitamines prénatales',
+        status: 'partiel',
+        createdAt: '16/07/2026',
+        consultations: [],
+        ordonnances: [],
+        documents: ['Échographie'],
+        hospitalisations: []
+    },
+    {
+        id: 7,
+        patientId: 7,
+        patientName: 'Karim Abdou',
+        patientInitials: 'KA',
+        phone: '+269 56 78 90',
+        email: 'karim@email.com',
+        bloodGroup: 'A+',
+        allergies: 'Aucune allergie connue',
+        antecedents: 'Antécédents familiaux d\'AVC',
+        traitements: 'Aspirine 75mg',
+        status: 'complet',
+        createdAt: '10/07/2026',
+        consultations: [
+            { date: '10/07/2026', motif: 'Consultation cardiologie', type: 'Présentiel' }
+        ],
+        ordonnances: [
+            { date: '10/07/2026', medicaments: ['Aspirine 75mg'] }
+        ],
+        documents: ['Électrocardiogramme'],
+        hospitalisations: [
+            { date: '10/07/2026', chambre: '105', lit: 'B', motif: 'Suivi post-AVC' }
+        ]
+    },
+    {
+        id: 8,
+        patientId: 8,
+        patientName: 'Fatima Mze',
+        patientInitials: 'FM',
+        phone: '+269 67 89 01',
+        email: 'fatima@email.com',
+        bloodGroup: 'B-',
+        allergies: 'Pénicilline, Ibuprofène',
+        antecedents: 'Otites à répétition',
+        traitements: 'Antihistaminiques',
+        status: 'complet',
+        createdAt: '09/07/2026',
+        consultations: [
+            { date: '09/07/2026', motif: 'Consultation ORL', type: 'Présentiel' }
+        ],
+        ordonnances: [
+            { date: '09/07/2026', medicaments: ['Antihistaminiques'] }
+        ],
+        documents: ['Bilan ORL'],
+        hospitalisations: [
+            { date: '09/07/2026', chambre: '106', lit: 'A', motif: 'Otite chronique' }
+        ]
+    }
+];
+
+const patientsList = [
+    { id: 1, name: 'Ali Mohamed' },
+    { id: 2, name: 'Sofia Ahmed' },
+    { id: 3, name: 'Hassan Combo' },
+    { id: 4, name: 'Mariam Abdallah' },
+    { id: 5, name: 'Ahmed Soilihi' },
+    { id: 6, name: 'Nadia Youssouf' },
+    { id: 7, name: 'Karim Abdou' },
+    { id: 8, name: 'Fatima Mze' }
+];
+
+let nextRecordId = 9;
+let currentFilter = 'all';
+let currentSearch = '';
+let currentViewId = null;
+let currentPatientIdForUpload = null;
+
+// ====== TOAST ======
+function showToast(message, type = 'success') {
+    const toast = document.getElementById('recordsToast');
+    const body = document.getElementById('recordsToastMessage');
+    const headerIcon = toast.querySelector('.toast-header i');
+    
+    body.textContent = message;
+    
+    const colors = {
+        success: '#10B981',
+        warning: '#F59E0B',
+        danger: '#EF4444',
+        info: '#3B82F6'
+    };
+    headerIcon.style.color = colors[type] || colors.success;
+    
+    const bsToast = new bootstrap.Toast(toast, { delay: 3000 });
+    bsToast.show();
+}
+
+// ====== FONCTIONS DE RENDU ======
+
+function renderStats() {
+    const total = recordsData.length;
+    const consultations = recordsData.reduce((sum, r) => sum + (r.consultations ? r.consultations.length : 0), 0);
+    const ordonnances = recordsData.reduce((sum, r) => sum + (r.ordonnances ? r.ordonnances.length : 0), 0);
+    const documents = recordsData.reduce((sum, r) => sum + (r.documents ? r.documents.length : 0), 0);
+    
+    document.getElementById('statsTotal').textContent = total;
+    document.getElementById('statsConsultations').textContent = consultations;
+    document.getElementById('statsOrdonnances').textContent = ordonnances;
+    document.getElementById('statsDocuments').textContent = documents;
+}
+
+function renderRecords() {
+    const grid = document.getElementById('recordsGrid');
+    const filtered = getFilteredData();
+    
+    if (filtered.length === 0) {
+        grid.innerHTML = `
+            <div class="col-12 text-center py-5">
+                <i class="fas fa-folder-open" style="font-size: 3rem; color: #D1D5DB; display: block; margin-bottom: 16px;"></i>
+                <h6 style="color: #6B7280;">Aucun dossier trouvé</h6>
+                <p class="text-muted" style="font-size: 0.9rem;">Ajustez vos filtres ou créez un nouveau dossier</p>
+                <button class="btn btn-afya-primary mt-2" onclick="openAddRecordModal()" style="border-radius: 12px; padding: 8px 24px;">
+                    <i class="fas fa-plus me-2"></i>Nouveau dossier
+                </button>
+            </div>
+        `;
+        document.getElementById('displayCount').textContent = 0;
+        document.getElementById('totalDisplayCount').textContent = recordsData.length;
+        return;
+    }
+    
+    let html = '';
+    filtered.forEach((record, index) => {
+        const statusColors = {
+            'complet': { bg: '#D1FAE5', color: '#065F46', icon: 'fa-check-circle', label: 'Complet' },
+            'partiel': { bg: '#FEF3C7', color: '#92400E', icon: 'fa-clock', label: 'Partiel' },
+            'vide': { bg: '#F3F4F6', color: '#6B7280', icon: 'fa-folder', label: 'Vide' }
+        };
+        const status = statusColors[record.status] || statusColors['vide'];
+        
+        const bgColors = [
+            'linear-gradient(135deg, #E8F5F5, #D4EDED)',
+            'linear-gradient(135deg, #FCE7F3, #F9A8D4)',
+            'linear-gradient(135deg, #E0F2FE, #7DD3FC)',
+            'linear-gradient(135deg, #D1FAE5, #A7F3D0)',
+            'linear-gradient(135deg, #FEF3C7, #FDE68A)',
+            'linear-gradient(135deg, #FCE4EC, #F8BBD0)',
+            'linear-gradient(135deg, #E8EAF6, #C5CAE9)',
+            'linear-gradient(135deg, #E0F7FA, #80DEEA)'
+        ];
+        const textColors = ['#0F766E', '#BE185D', '#0369A1', '#059669', '#92400E', '#BE185D', '#283593', '#00695C'];
+        const bgColor = bgColors[index % bgColors.length];
+        const textColor = textColors[index % textColors.length];
+        
+        const nbConsultations = record.consultations ? record.consultations.length : 0;
+        const nbOrdonnances = record.ordonnances ? record.ordonnances.length : 0;
+        const nbDocuments = record.documents ? record.documents.length : 0;
+        const nbHospitalisations = record.hospitalisations ? record.hospitalisations.length : 0;
+        
+        html += `
+            <div class="col-xl-3 col-lg-4 col-md-6">
+                <div class="record-card" style="background: white; border-radius: 20px; padding: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03); transition: all 0.3s ease; cursor: pointer;">
+                    <div class="d-flex align-items-start justify-content-between mb-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div style="width: 48px; height: 48px; background: ${bgColor}; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <span class="fw-bold" style="color: ${textColor}; font-size: 0.9rem;">${record.patientInitials}</span>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold mb-0" style="color: #111827; font-size: 0.95rem;">${record.patientName}</h6>
+                                <small style="color: #9CA3AF; font-size: 0.7rem;">DOS-${String(record.id).padStart(3, '0')}</small>
+                            </div>
+                        </div>
+                        <span class="badge-status" style="background: ${status.bg}; color: ${status.color}; padding: 4px 12px; border-radius: 50px; font-size: 0.65rem; font-weight: 600;">
+                            <i class="fas ${status.icon} me-1"></i> ${status.label}
+                        </span>
+                    </div>
+                    
+                    <div style="border-top: 1px solid #F3F4F6; padding-top: 12px;">
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <p style="color: #9CA3AF; font-size: 0.6rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 2px;">Groupe sanguin</p>
+                                <p class="fw-bold mb-0" style="color: #111827; font-size: 0.9rem;">${record.bloodGroup || 'Non renseigné'}</p>
+                            </div>
+                            <div class="col-6">
+                                <p style="color: #9CA3AF; font-size: 0.6rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 2px;">Créé le</p>
+                                <p class="fw-semibold mb-0" style="color: #111827; font-size: 0.8rem;">${record.createdAt}</p>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between mt-2" style="font-size: 0.75rem; color: #6B7280;">
+                            <span><i class="fas fa-stethoscope me-1"></i> ${nbConsultations} consultation${nbConsultations > 1 ? 's' : ''}</span>
+                            <span><i class="fas fa-prescription me-1"></i> ${nbOrdonnances} ordonnance${nbOrdonnances > 1 ? 's' : ''}</span>
+                            <span><i class="fas fa-file-alt me-1"></i> ${nbDocuments} doc${nbDocuments > 1 ? 's' : ''}</span>
+                            <span><i class="fas fa-bed me-1"></i> ${nbHospitalisations} hosp.</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <button class="btn btn-sm btn-afya-primary w-100" onclick="viewRecord(${record.id})" style="border-radius: 10px; font-size: 0.8rem;">
+                            <i class="fas fa-folder-open me-1"></i> Ouvrir le dossier
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+    
+    grid.innerHTML = html;
+    document.getElementById('displayCount').textContent = filtered.length;
+    document.getElementById('totalDisplayCount').textContent = recordsData.length;
+    renderPagination(filtered.length);
+    
+    document.querySelectorAll('.record-card').forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-4px)';
+            this.style.boxShadow = '0 12px 40px rgba(0,0,0,0.08)';
+        });
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+            this.style.boxShadow = '0 4px 20px rgba(0,0,0,0.03)';
+        });
+    });
+}
+
+function renderPagination(count) {
+    const controls = document.getElementById('paginationControls');
+    if (count <= 8) {
+        controls.innerHTML = `
+            <button class="btn-page" style="background: var(--teal-medical); color: white; border: none; padding: 6px 14px; border-radius: 10px; font-size: 0.8rem; font-weight: 600;">1</button>
+        `;
+        return;
+    }
+    
+    const pages = Math.ceil(count / 8);
+    let html = '';
+    for (let i = 1; i <= Math.min(pages, 5); i++) {
+        html += `<button class="btn-page" style="background: ${i === 1 ? 'var(--teal-medical)' : 'transparent'}; color: ${i === 1 ? 'white' : '#6B7280'}; border: none; padding: 6px 14px; border-radius: 10px; font-size: 0.8rem; cursor: pointer;" onclick="changePage(${i})">${i}</button>`;
+    }
+    if (pages > 5) {
+        html += `<button class="btn-page" style="background: transparent; color: #6B7280; border: none; padding: 6px 14px; border-radius: 10px; font-size: 0.8rem; cursor: pointer;" onclick="changePage(${pages})"><i class="fas fa-chevron-right" style="font-size: 0.7rem;"></i></button>`;
+    }
+    controls.innerHTML = html;
+}
+
+function getFilteredData() {
+    let filtered = recordsData;
+    
+    if (currentFilter !== 'all') {
+        filtered = filtered.filter(r => r.status === currentFilter);
+    }
+    
+    if (currentSearch.trim() !== '') {
+        const search = currentSearch.toLowerCase().trim();
+        filtered = filtered.filter(r => 
+            r.patientName.toLowerCase().includes(search) || 
+            r.phone.includes(search) ||
+            r.email.toLowerCase().includes(search)
+        );
+    }
+    
+    return filtered;
+}
+
+// ====== AJOUTER DOSSIER ======
+function openAddRecordModal() {
+    const select = document.getElementById('recordPatient');
+    select.innerHTML = '<option value="">Sélectionner un patient</option>';
+    patientsList.forEach(p => {
+        select.innerHTML += `<option value="${p.id}">${p.name}</option>`;
+    });
+    
+    document.getElementById('addRecordForm').reset();
+    new bootstrap.Modal(document.getElementById('addRecordModal')).show();
+}
+
+function addRecord() {
+    const patientId = document.getElementById('recordPatient').value;
+    const bloodGroup = document.getElementById('recordBloodGroup').value;
+    const allergies = document.getElementById('recordAllergies').value.trim();
+    const antecedents = document.getElementById('recordAntecedents').value.trim();
+    const traitements = document.getElementById('recordTraitements').value.trim();
+    
+    if (!patientId) {
+        showToast('⚠️ Veuillez sélectionner un patient.', 'warning');
+        return;
+    }
+    
+    const patient = patientsList.find(p => p.id == patientId);
+    if (!patient) {
+        showToast('❌ Patient non trouvé.', 'danger');
+        return;
+    }
+    
+    const existe = recordsData.some(r => r.patientId == patientId);
+    if (existe) {
+        showToast('⚠️ Ce patient a déjà un dossier médical.', 'warning');
+        return;
+    }
+    
+    const initials = patient.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+    
+    const newRecord = {
+        id: nextRecordId++,
+        patientId: parseInt(patientId),
+        patientName: patient.name,
+        patientInitials: initials,
+        phone: '+269 00 00 00 00',
+        email: 'non@renseigne.com',
+        bloodGroup: bloodGroup || 'Non renseigné',
+        allergies: allergies || 'Aucune allergie connue',
+        antecedents: antecedents || 'Rien à signaler',
+        traitements: traitements || 'Aucun',
+        status: 'vide',
+        createdAt: new Date().toLocaleDateString('fr-FR'),
+        consultations: [],
+        ordonnances: [],
+        documents: [],
+        hospitalisations: []
+    };
+    
+    recordsData.push(newRecord);
+    
+    const modal = bootstrap.Modal.getInstance(document.getElementById('addRecordModal'));
+    modal.hide();
+    
+    showToast(`✅ Dossier créé pour ${patient.name}`, 'success');
+    
+    renderStats();
+    renderRecords();
+}
+
+// ====== VOIR DOSSIER ======
+function viewRecord(id) {
+    const record = recordsData.find(r => r.id === id);
+    if (!record) return;
+    
+    currentViewId = id;
+    currentPatientIdForUpload = record.patientId;
+    
+    document.getElementById('viewRecordInitials').textContent = record.patientInitials;
+    document.getElementById('viewRecordName').textContent = record.patientName;
+    document.getElementById('viewRecordId').textContent = `DOS-${String(record.id).padStart(3, '0')}`;
+    
+    // Informations
+    document.getElementById('viewInfoName').textContent = record.patientName;
+    document.getElementById('viewInfoPhone').textContent = record.phone || 'Non renseigné';
+    document.getElementById('viewInfoEmail').textContent = record.email || 'Non renseigné';
+    document.getElementById('viewInfoBlood').textContent = record.bloodGroup || 'Non renseigné';
+    document.getElementById('viewInfoAllergies').textContent = record.allergies || 'Aucune allergie connue';
+    document.getElementById('viewInfoAntecedents').textContent = record.antecedents || 'Rien à signaler';
+    document.getElementById('viewInfoTraitements').textContent = record.traitements || 'Aucun';
+    
+    // Consultations
+    renderConsultations(record);
+    
+    // Ordonnances
+    renderOrdonnances(record);
+    
+    // Documents
+    renderDocuments(record);
+    
+    // Hospitalisations
+    renderHospitalisations(record);
+    
+    document.getElementById('recordDocumentInput').value = '';
+    
+    new bootstrap.Modal(document.getElementById('viewRecordModal')).show();
+}
+
+function renderConsultations(record) {
+    const list = document.getElementById('viewConsultationsList');
+    if (record.consultations && record.consultations.length > 0) {
+        let html = '';
+        record.consultations.forEach((cons, index) => {
+            html += `
+                <div class="d-flex align-items-center justify-content-between" style="border-bottom: 1px solid #F3F4F6; padding: 10px 12px; border-radius: 8px; transition: all 0.2s;" onmouseenter="this.style.background='#F9FAFB'" onmouseleave="this.style.background='transparent'">
+                    <div>
+                        <p class="fw-semibold mb-0" style="font-size: 0.85rem; color: #111827;">${cons.date} - ${cons.motif}</p>
+                        <small style="color: #9CA3AF; font-size: 0.7rem;">${cons.type || 'Présentiel'}</small>
+                    </div>
+                    <button class="btn-action" onclick="showToast('📋 Compte-rendu de consultation', 'info')" title="Voir" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #6B7280; cursor: pointer;">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+            `;
+        });
+        list.innerHTML = html;
+    } else {
+        list.innerHTML = `
+            <div class="text-center py-4">
+                <i class="fas fa-stethoscope" style="font-size: 2rem; color: #D1D5DB; display: block; margin-bottom: 8px;"></i>
+                <p class="text-muted" style="font-size: 0.9rem;">Aucune consultation enregistrée</p>
+            </div>
+        `;
+    }
+}
+
+function renderOrdonnances(record) {
+    const list = document.getElementById('viewOrdonnancesList');
+    if (record.ordonnances && record.ordonnances.length > 0) {
+        let html = '';
+        record.ordonnances.forEach((ord, index) => {
+            html += `
+                <div class="d-flex align-items-center justify-content-between" style="border-bottom: 1px solid #F3F4F6; padding: 10px 12px; border-radius: 8px; transition: all 0.2s;" onmouseenter="this.style.background='#F9FAFB'" onmouseleave="this.style.background='transparent'">
+                    <div>
+                        <p class="fw-semibold mb-0" style="font-size: 0.85rem; color: #111827;">${ord.date}</p>
+                        <small style="color: #6B7280; font-size: 0.75rem;">${ord.medicaments.join(', ')}</small>
+                    </div>
+                    <button class="btn-action" onclick="showToast('📄 Téléchargement de l\'ordonnance', 'info')" title="Télécharger" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #10B981; cursor: pointer;">
+                        <i class="fas fa-file-pdf"></i>
+                    </button>
+                </div>
+            `;
+        });
+        list.innerHTML = html;
+    } else {
+        list.innerHTML = `
+            <div class="text-center py-4">
+                <i class="fas fa-prescription" style="font-size: 2rem; color: #D1D5DB; display: block; margin-bottom: 8px;"></i>
+                <p class="text-muted" style="font-size: 0.9rem;">Aucune ordonnance enregistrée</p>
+            </div>
+        `;
+    }
+}
+
+function renderDocuments(record) {
+    const list = document.getElementById('viewDocumentsList');
+    if (record.documents && record.documents.length > 0) {
+        let html = '';
+        record.documents.forEach((doc, index) => {
+            html += `
+                <div class="d-flex align-items-center justify-content-between" style="border-bottom: 1px solid #F3F4F6; padding: 10px 12px; border-radius: 8px; transition: all 0.2s;" onmouseenter="this.style.background='#F9FAFB'" onmouseleave="this.style.background='transparent'">
+                    <div>
+                        <p class="fw-semibold mb-0" style="font-size: 0.85rem; color: #111827;"><i class="fas fa-file-alt me-2" style="color: #F59E0B;"></i>${doc}</p>
+                        <small style="color: #9CA3AF; font-size: 0.7rem;">uploads/patients/documents/${doc.toLowerCase().replace(/ /g, '_')}.pdf</small>
+                    </div>
+                    <div>
+                        <button class="btn-action" onclick="showToast('📄 Téléchargement du document', 'info')" title="Télécharger" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #3B82F6; cursor: pointer;">
+                            <i class="fas fa-download"></i>
+                        </button>
+                        <button class="btn-action" onclick="deleteRecordDocument(${record.id}, ${index})" title="Supprimer" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #EF4444; cursor: pointer;">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        });
+        list.innerHTML = html;
+    } else {
+        list.innerHTML = `
+            <div class="text-center py-4">
+                <i class="fas fa-file-alt" style="font-size: 2rem; color: #D1D5DB; display: block; margin-bottom: 8px;"></i>
+                <p class="text-muted" style="font-size: 0.9rem;">Aucun document enregistré</p>
+            </div>
+        `;
+    }
+}
+
+function renderHospitalisations(record) {
+    const list = document.getElementById('viewHospitalisationsList');
+    if (record.hospitalisations && record.hospitalisations.length > 0) {
+        let html = '';
+        record.hospitalisations.forEach((hosp, index) => {
+            html += `
+                <div class="d-flex align-items-center justify-content-between" style="border-bottom: 1px solid #F3F4F6; padding: 10px 12px; border-radius: 8px; transition: all 0.2s;" onmouseenter="this.style.background='#F9FAFB'" onmouseleave="this.style.background='transparent'">
+                    <div>
+                        <p class="fw-semibold mb-0" style="font-size: 0.85rem; color: #111827;">${hosp.date} - Chambre ${hosp.chambre}, Lit ${hosp.lit}</p>
+                        <small style="color: #6B7280; font-size: 0.75rem;">${hosp.motif}</small>
+                    </div>
+                    <button class="btn-action" onclick="showToast('🏥 Dossier d\'hospitalisation', 'info')" title="Voir" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #8B5CF6; cursor: pointer;">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+            `;
+        });
+        list.innerHTML = html;
+    } else {
+        list.innerHTML = `
+            <div class="text-center py-4">
+                <i class="fas fa-bed" style="font-size: 2rem; color: #D1D5DB; display: block; margin-bottom: 8px;"></i>
+                <p class="text-muted" style="font-size: 0.9rem;">Aucune hospitalisation enregistrée</p>
+            </div>
+        `;
+    }
+}
+
+// ====== UPLOAD DOCUMENT ======
+function uploadRecordDocument() {
+    const input = document.getElementById('recordDocumentInput');
+    const files = input.files;
+    
+    if (files.length === 0) {
+        showToast('⚠️ Veuillez sélectionner un ou plusieurs fichiers.', 'warning');
+        return;
+    }
+    
+    const record = recordsData.find(r => r.id === currentViewId);
+    if (!record) {
+        showToast('❌ Dossier non trouvé.', 'danger');
+        return;
+    }
+    
+    for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        record.documents.push(file.name);
+    }
+    
+    input.value = '';
+    showToast(`📁 ${files.length} document(s) ajouté(s)`, 'success');
+    
+    viewRecord(currentViewId);
+    renderStats();
+    renderRecords();
+}
+
+// ====== SUPPRIMER DOCUMENT ======
+function deleteRecordDocument(recordId, docIndex) {
+    const record = recordsData.find(r => r.id === recordId);
+    if (!record) return;
+    
+    document.getElementById('confirmTitle').textContent = 'Supprimer le document';
+    document.getElementById('confirmMessage').textContent = `Voulez-vous supprimer le document "${record.documents[docIndex]}" ?`;
+    document.getElementById('confirmActionBtn').className = 'btn btn-danger';
+    document.getElementById('confirmActionBtn').innerHTML = '<i class="fas fa-trash me-2"></i> Supprimer';
+    document.getElementById('confirmActionBtn').onclick = function() {
+        record.documents.splice(docIndex, 1);
+        document.getElementById('confirmModal').querySelector('.btn-close').click();
+        showToast('🗑️ Document supprimé avec succès.', 'danger');
+        viewRecord(recordId);
+        renderStats();
+        renderRecords();
+    };
+    new bootstrap.Modal(document.getElementById('confirmModal')).show();
+}
+
+// ====== MODIFIER DOSSIER ======
+function editRecord() {
+    showToast('📝 Fonctionnalité de modification à venir.', 'info');
+}
+
+// ====== SUPPRIMER DOSSIER ======
+function deleteRecord(id) {
+    const record = recordsData.find(r => r.id === id);
+    if (!record) return;
+    
+    document.getElementById('confirmTitle').textContent = 'Supprimer le dossier';
+    document.getElementById('confirmMessage').textContent = `Voulez-vous supprimer le dossier de "${record.patientName}" ? Cette action est irréversible.`;
+    document.getElementById('confirmActionBtn').className = 'btn btn-danger';
+    document.getElementById('confirmActionBtn').innerHTML = '<i class="fas fa-trash me-2"></i> Supprimer';
+    document.getElementById('confirmActionBtn').onclick = function() {
+        const index = recordsData.findIndex(r => r.id === id);
+        if (index !== -1) {
+            recordsData.splice(index, 1);
+        }
+        document.getElementById('confirmModal').querySelector('.btn-close').click();
+        const modal = bootstrap.Modal.getInstance(document.getElementById('viewRecordModal'));
+        if (modal) modal.hide();
+        showToast(`🗑️ Dossier de "${record.patientName}" supprimé.`, 'danger');
+        renderStats();
+        renderRecords();
+    };
+    new bootstrap.Modal(document.getElementById('confirmModal')).show();
+}
+
+function changePage(page) {
+    const buttons = document.querySelectorAll('#paginationControls .btn-page');
+    buttons.forEach((btn, index) => {
+        if (index === page - 1 || (page > 5 && index === buttons.length - 1)) {
+            btn.style.background = 'var(--teal-medical)';
+            btn.style.color = 'white';
+        } else {
+            btn.style.background = 'transparent';
+            btn.style.color = '#6B7280';
+        }
+    });
+}
+
+// ====== ÉVÉNEMENTS ======
+
+document.querySelectorAll('#filterGroup .btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('#filterGroup .btn').forEach(b => {
+            b.classList.remove('btn-afya-primary', 'active');
+            b.style.background = 'transparent';
+            b.style.color = '#6B7280';
+        });
+        this.classList.add('btn-afya-primary', 'active');
+        this.style.background = 'var(--teal-medical)';
+        this.style.color = 'white';
+        currentFilter = this.dataset.filter;
+        renderRecords();
+    });
+});
+
+document.getElementById('searchInput').addEventListener('input', function() {
+    currentSearch = this.value;
+    renderRecords();
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+    renderStats();
+    renderRecords();
+});
+
+// ====== STYLE POUR LES TABS ======
+document.addEventListener('DOMContentLoaded', function() {
+    const style = document.createElement('style');
+    style.textContent = `
+        .nav-tabs .nav-link {
+            transition: all 0.3s ease !important;
+        }
+        .nav-tabs .nav-link:hover {
+            background: #F3F4F6 !important;
+            color: #111827 !important;
+        }
+        .nav-tabs .nav-link.active {
+            background: var(--teal-light) !important;
+            color: var(--teal-medical) !important;
+            font-weight: 700 !important;
+        }
+        .btn-action {
+            transition: all 0.2s;
+        }
+        .btn-action:hover {
+            background: #F3F4F6 !important;
+            transform: scale(1.1);
+        }
+        #viewDocumentsList .d-flex:hover,
+        #viewConsultationsList .d-flex:hover,
+        #viewOrdonnancesList .d-flex:hover,
+        #viewHospitalisationsList .d-flex:hover {
+            background: #F9FAFB !important;
+        }
+    `;
+    document.head.appendChild(style);
+});
+</script>
+
+<style>
+    .stat-mini {
+        transition: all 0.3s ease;
+    }
+    .stat-mini:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.06) !important;
+    }
+    
+    .btn-afya-primary {
+        background: linear-gradient(135deg, #0F766E, #1A8C8C);
+        color: white;
+        border: none;
+        transition: all 0.3s;
+    }
+    .btn-afya-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(26,140,140,0.3);
+        color: white;
+    }
+    
+    .btn-action {
+        transition: all 0.2s;
+        background: none;
+        border: none;
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        color: #6B7280;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .btn-action:hover {
+        background: #F3F4F6 !important;
+        transform: scale(1.05);
+    }
+    
+    .btn-page {
+        transition: all 0.2s;
+        cursor: pointer;
+        border: none;
+        padding: 6px 14px;
+        border-radius: 10px;
+        font-size: 0.8rem;
+        background: transparent;
+        color: #6B7280;
+    }
+    .btn-page:hover {
+        background: var(--teal-light) !important;
+        color: var(--teal-medical) !important;
+    }
+    
+    .badge-status {
+        padding: 4px 12px;
+        border-radius: 50px;
+        font-size: 0.65rem;
+        font-weight: 600;
+    }
+    
+    .record-card {
+        transition: all 0.3s ease;
+        cursor: default;
+        border: 1px solid rgba(0,0,0,0.03);
+    }
+    .record-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 40px rgba(0,0,0,0.08) !important;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #1A8C8C;
+        box-shadow: 0 0 0 4px rgba(26,140,140,0.08);
+    }
+    
+    .nav-tabs .nav-link {
+        color: #6B7280;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 8px;
+        transition: all 0.3s;
+        font-weight: 500;
+    }
+    .nav-tabs .nav-link:hover {
+        background: #F3F4F6;
+        color: #111827;
+    }
+    .nav-tabs .nav-link.active {
+        background: var(--teal-light) !important;
+        color: var(--teal-medical) !important;
+        font-weight: 700;
+    }
+    .nav-tabs .nav-link.active::after {
+        content: '';
+        position: absolute;
+        bottom: -2px;
+        left: 20%;
+        width: 60%;
+        height: 3px;
+        background: var(--teal-medical);
+        border-radius: 3px;
+    }
+    
+    .tab-pane {
+        min-height: 150px;
+        padding-top: 8px;
+    }
+    
+    #viewDocumentsList .d-flex,
+    #viewConsultationsList .d-flex,
+    #viewOrdonnancesList .d-flex,
+    #viewHospitalisationsList .d-flex {
+        transition: all 0.2s ease;
+        border-radius: 8px;
+    }
+    
+    @media (max-width: 768px) {
+        .stat-mini { padding: 12px 16px !important; }
+        .stat-mini h4 { font-size: 1.2rem !important; }
+        .record-card { margin-bottom: 12px; }
+        #searchInput { min-width: 150px; }
+    }
+    @media (max-width: 576px) {
+        .stat-mini h4 { font-size: 1rem !important; }
+        .modal-content { border-radius: 16px !important; }
+        .nav-tabs .nav-link { font-size: 0.75rem !important; padding: 6px 10px !important; }
+        .btn { font-size: 0.8rem !important; }
+    }
+</style>
+{% endblock %}

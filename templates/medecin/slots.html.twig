@@ -1,0 +1,715 @@
+{% extends 'link/sidebar_medecin.html.twig' %}
+
+{% block title %}Mes Créneaux - Médecin{% endblock %}
+
+{% block page_title %}Mes créneaux de consultation{% endblock %}
+{% block page_subtitle %}Gérez vos disponibilités{% endblock %}
+
+{% block body %}
+<!-- ====== STATS RAPIDES ====== -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: 16px; padding: 16px 20px; border-left: 4px solid var(--teal-medical); box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">Mes créneaux</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem;">12</h4>
+            <small class="text-muted" style="font-size: 0.7rem;">Cette semaine</small>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: 16px; padding: 16px 20px; border-left: 4px solid #10B981; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">Actifs</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem; color: #10B981;">10</h4>
+            <small class="text-muted" style="font-size: 0.7rem;">Créneaux actifs</small>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: 16px; padding: 16px 20px; border-left: 4px solid #F59E0B; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">Inactifs</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem; color: #F59E0B;">2</h4>
+            <small class="text-muted" style="font-size: 0.7rem;">En pause</small>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: 16px; padding: 16px 20px; border-left: 4px solid #8B5CF6; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">Taux d'occupation</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem; color: #8B5CF6;">65%</h4>
+            <small class="text-muted" style="font-size: 0.7rem;">Cette semaine</small>
+        </div>
+    </div>
+</div>
+
+<!-- ====== CALENDRIER HEBDOMADAIRE ====== -->
+<div style="background: white; border-radius: 20px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03); margin-bottom: 24px;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h6 class="fw-bold mb-0" style="color: #111827;">
+                <i class="fas fa-calendar-week me-2" style="color: var(--teal-medical);"></i>
+                Mon planning de la semaine
+            </h6>
+            <small class="text-muted" style="font-size: 0.75rem;">Semaine du 20 au 26 Juillet 2026</small>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-sm btn-outline-secondary" style="border-radius: 10px; padding: 6px 14px;">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <button class="btn btn-sm btn-afya-primary" style="border-radius: 10px; padding: 6px 14px; font-weight: 500;">Aujourd'hui</button>
+            <button class="btn btn-sm btn-outline-secondary" style="border-radius: 10px; padding: 6px 14px;">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- CALENDRIER GRID -->
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 600px;">
+            <thead>
+                <tr>
+                    <th style="padding: 12px 16px; text-align: left; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6B7280; border-bottom: 2px solid #F3F4F6; width: 100px;">Jour</th>
+                    <th style="padding: 12px 16px; text-align: left; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6B7280; border-bottom: 2px solid #F3F4F6;">Matin</th>
+                    <th style="padding: 12px 16px; text-align: left; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6B7280; border-bottom: 2px solid #F3F4F6;">Après-midi</th>
+                    <th style="padding: 12px 16px; text-align: center; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6B7280; border-bottom: 2px solid #F3F4F6;">Statut</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr style="border-bottom: 1px solid #F3F4F6;">
+                    <td style="padding: 12px 16px; font-weight: 600; color: #111827;">Lundi</td>
+                    <td style="padding: 12px 16px;">
+                        <span style="background: #D1FAE5; color: #065F46; padding: 4px 12px; border-radius: 50px; font-size: 0.7rem; font-weight: 500;">08:00 - 12:00</span>
+                    </td>
+                    <td style="padding: 12px 16px;">
+                        <span style="background: #D1FAE5; color: #065F46; padding: 4px 12px; border-radius: 50px; font-size: 0.7rem; font-weight: 500;">14:00 - 17:00</span>
+                    </td>
+                    <td style="padding: 12px 16px; text-align: center;">
+                        <span style="background: #D1FAE5; color: #065F46; padding: 4px 14px; border-radius: 50px; font-size: 0.7rem; font-weight: 600;">
+                            <i class="fas fa-circle" style="font-size: 0.4rem; margin-right: 4px; color: #10B981;"></i> Actif
+                        </span>
+                    </td>
+                </tr>
+                <tr style="border-bottom: 1px solid #F3F4F6;">
+                    <td style="padding: 12px 16px; font-weight: 600; color: #111827;">Mardi</td>
+                    <td style="padding: 12px 16px;">
+                        <span style="background: #D1FAE5; color: #065F46; padding: 4px 12px; border-radius: 50px; font-size: 0.7rem; font-weight: 500;">08:00 - 12:00</span>
+                    </td>
+                    <td style="padding: 12px 16px;">
+                        <span style="background: #D1FAE5; color: #065F46; padding: 4px 12px; border-radius: 50px; font-size: 0.7rem; font-weight: 500;">14:00 - 17:00</span>
+                    </td>
+                    <td style="padding: 12px 16px; text-align: center;">
+                        <span style="background: #D1FAE5; color: #065F46; padding: 4px 14px; border-radius: 50px; font-size: 0.7rem; font-weight: 600;">
+                            <i class="fas fa-circle" style="font-size: 0.4rem; margin-right: 4px; color: #10B981;"></i> Actif
+                        </span>
+                    </td>
+                </tr>
+                <tr style="border-bottom: 1px solid #F3F4F6;">
+                    <td style="padding: 12px 16px; font-weight: 600; color: #111827;">Mercredi</td>
+                    <td style="padding: 12px 16px;">
+                        <span style="background: #D1FAE5; color: #065F46; padding: 4px 12px; border-radius: 50px; font-size: 0.7rem; font-weight: 500;">08:00 - 12:00</span>
+                    </td>
+                    <td style="padding: 12px 16px;">
+                        <span style="background: #FEF3C7; color: #92400E; padding: 4px 12px; border-radius: 50px; font-size: 0.7rem; font-weight: 500;">Congé</span>
+                    </td>
+                    <td style="padding: 12px 16px; text-align: center;">
+                        <span style="background: #FEF3C7; color: #92400E; padding: 4px 14px; border-radius: 50px; font-size: 0.7rem; font-weight: 600;">
+                            <i class="fas fa-circle" style="font-size: 0.4rem; margin-right: 4px; color: #F59E0B;"></i> En congé
+                        </span>
+                    </td>
+                </tr>
+                <tr style="border-bottom: 1px solid #F3F4F6;">
+                    <td style="padding: 12px 16px; font-weight: 600; color: #111827;">Jeudi</td>
+                    <td style="padding: 12px 16px;">
+                        <span style="background: #D1FAE5; color: #065F46; padding: 4px 12px; border-radius: 50px; font-size: 0.7rem; font-weight: 500;">08:00 - 12:00</span>
+                    </td>
+                    <td style="padding: 12px 16px;">
+                        <span style="background: #D1FAE5; color: #065F46; padding: 4px 12px; border-radius: 50px; font-size: 0.7rem; font-weight: 500;">14:00 - 17:00</span>
+                    </td>
+                    <td style="padding: 12px 16px; text-align: center;">
+                        <span style="background: #D1FAE5; color: #065F46; padding: 4px 14px; border-radius: 50px; font-size: 0.7rem; font-weight: 600;">
+                            <i class="fas fa-circle" style="font-size: 0.4rem; margin-right: 4px; color: #10B981;"></i> Actif
+                        </span>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding: 12px 16px; font-weight: 600; color: #111827;">Vendredi</td>
+                    <td style="padding: 12px 16px;">
+                        <span style="background: #D1FAE5; color: #065F46; padding: 4px 12px; border-radius: 50px; font-size: 0.7rem; font-weight: 500;">08:00 - 12:00</span>
+                    </td>
+                    <td style="padding: 12px 16px;">
+                        <span style="background: #D1FAE5; color: #065F46; padding: 4px 12px; border-radius: 50px; font-size: 0.7rem; font-weight: 500;">14:00 - 17:00</span>
+                    </td>
+                    <td style="padding: 12px 16px; text-align: center;">
+                        <span style="background: #D1FAE5; color: #065F46; padding: 4px 14px; border-radius: 50px; font-size: 0.7rem; font-weight: 600;">
+                            <i class="fas fa-circle" style="font-size: 0.4rem; margin-right: 4px; color: #10B981;"></i> Actif
+                        </span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- LÉGENDE -->
+    <div class="d-flex flex-wrap gap-3 mt-3" style="padding: 12px 16px; background: #F9FAFB; border-radius: 12px;">
+        <span style="font-size: 0.75rem; color: #6B7280; display: flex; align-items: center; gap: 6px;">
+            <span style="display: inline-block; width: 12px; height: 12px; background: #D1FAE5; border-radius: 4px;"></span> Disponible
+        </span>
+        <span style="font-size: 0.75rem; color: #6B7280; display: flex; align-items: center; gap: 6px;">
+            <span style="display: inline-block; width: 12px; height: 12px; background: #FEF3C7; border-radius: 4px;"></span> Congé / Indisponible
+        </span>
+        <span style="font-size: 0.75rem; color: #6B7280; display: flex; align-items: center; gap: 6px;">
+            <span style="display: inline-block; width: 12px; height: 12px; background: #FEE2E2; border-radius: 4px;"></span> Fermé
+        </span>
+    </div>
+</div>
+
+<!-- ====== GESTION DES CRÉNEAUX ====== -->
+<div style="background: white; border-radius: 20px; padding: 28px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03);">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h6 class="fw-bold mb-0" style="color: #111827;">
+                <i class="fas fa-clock me-2" style="color: var(--teal-medical);"></i>
+                Mes créneaux de consultation
+            </h6>
+            <small class="text-muted" style="font-size: 0.75rem;">Gérez vos plages horaires de consultation</small>
+        </div>
+        <button class="btn btn-afya-primary" onclick="openAddSlotModal()" style="border-radius: 12px; padding: 8px 20px; font-size: 0.85rem; font-weight: 600;">
+            <i class="fas fa-plus me-2"></i> Nouveau créneau
+        </button>
+    </div>
+
+    <!-- TABLEAU DES CRÉNEAUX -->
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: separate; border-spacing: 0 8px; font-size: 0.9rem;">
+            <thead>
+                <tr>
+                    <th style="padding: 12px 16px; text-align: left; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6B7280; border-bottom: 2px solid #F3F4F6;">Jours</th>
+                    <th style="padding: 12px 16px; text-align: left; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6B7280; border-bottom: 2px solid #F3F4F6;">Horaire</th>
+                    <th style="padding: 12px 16px; text-align: left; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6B7280; border-bottom: 2px solid #F3F4F6;">Type</th>
+                    <th style="padding: 12px 16px; text-align: center; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6B7280; border-bottom: 2px solid #F3F4F6;">Statut</th>
+                    <th style="padding: 12px 16px; text-align: right; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6B7280; border-bottom: 2px solid #F3F4F6;">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="slotsTableBody">
+                <tr style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
+                    <td style="padding: 14px 16px; border-radius: 12px 0 0 12px; border: none;">
+                        <span style="font-size: 0.85rem; color: #374151;">Lun, Mar, Mer, Jeu</span>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <span style="font-size: 0.85rem; color: #374151;">08:00 - 12:00</span>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <span style="background: #EFF6FF; color: #2563EB; padding: 4px 12px; border-radius: 50px; font-size: 0.7rem; font-weight: 500;">Récurrent</span>
+                    </td>
+                    <td style="padding: 14px 16px; text-align: center; border: none;">
+                        <span style="background: #D1FAE5; color: #065F46; padding: 4px 14px; border-radius: 50px; font-size: 0.7rem; font-weight: 600;">
+                            <span style="display: inline-block; width: 6px; height: 6px; background: #10B981; border-radius: 50%; margin-right: 6px;"></span> Actif
+                        </span>
+                    </td>
+                    <td style="padding: 14px 16px; text-align: right; border-radius: 0 12px 12px 0; border: none;">
+                        <div style="display: flex; gap: 4px; justify-content: flex-end;">
+                            <button class="btn-action" onclick="editSlot(1)" title="Modifier" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #6B7280; transition: all 0.2s; cursor: pointer;">
+                                <i class="fas fa-edit" style="font-size: 0.85rem;"></i>
+                            </button>
+                            <button class="btn-action" onclick="toggleSlotStatus(1)" title="Activer/Désactiver" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #F59E0B; transition: all 0.2s; cursor: pointer;">
+                                <i class="fas fa-toggle-on" style="font-size: 0.85rem;"></i>
+                            </button>
+                            <button class="btn-action" onclick="deleteSlot(1)" title="Supprimer" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #EF4444; transition: all 0.2s; cursor: pointer;">
+                                <i class="fas fa-trash" style="font-size: 0.85rem;"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+
+                <tr style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
+                    <td style="padding: 14px 16px; border-radius: 12px 0 0 12px; border: none;">
+                        <span style="font-size: 0.85rem; color: #374151;">Lun, Mar, Mer, Jeu, Ven</span>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <span style="font-size: 0.85rem; color: #374151;">14:00 - 17:00</span>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <span style="background: #EFF6FF; color: #2563EB; padding: 4px 12px; border-radius: 50px; font-size: 0.7rem; font-weight: 500;">Récurrent</span>
+                    </td>
+                    <td style="padding: 14px 16px; text-align: center; border: none;">
+                        <span style="background: #D1FAE5; color: #065F46; padding: 4px 14px; border-radius: 50px; font-size: 0.7rem; font-weight: 600;">
+                            <span style="display: inline-block; width: 6px; height: 6px; background: #10B981; border-radius: 50%; margin-right: 6px;"></span> Actif
+                        </span>
+                    </td>
+                    <td style="padding: 14px 16px; text-align: right; border-radius: 0 12px 12px 0; border: none;">
+                        <div style="display: flex; gap: 4px; justify-content: flex-end;">
+                            <button class="btn-action" onclick="editSlot(2)" title="Modifier" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #6B7280; transition: all 0.2s; cursor: pointer;">
+                                <i class="fas fa-edit" style="font-size: 0.85rem;"></i>
+                            </button>
+                            <button class="btn-action" onclick="toggleSlotStatus(2)" title="Activer/Désactiver" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #F59E0B; transition: all 0.2s; cursor: pointer;">
+                                <i class="fas fa-toggle-on" style="font-size: 0.85rem;"></i>
+                            </button>
+                            <button class="btn-action" onclick="deleteSlot(2)" title="Supprimer" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #EF4444; transition: all 0.2s; cursor: pointer;">
+                                <i class="fas fa-trash" style="font-size: 0.85rem;"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+
+                <tr style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); opacity: 0.6;">
+                    <td style="padding: 14px 16px; border-radius: 12px 0 0 12px; border: none;">
+                        <span style="font-size: 0.85rem; color: #374151;">Mer</span>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <span style="font-size: 0.85rem; color: #374151;">08:00 - 12:00</span>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <span style="background: #FEF3C7; color: #D97706; padding: 4px 12px; border-radius: 50px; font-size: 0.7rem; font-weight: 500;">Ponctuel</span>
+                    </td>
+                    <td style="padding: 14px 16px; text-align: center; border: none;">
+                        <span style="background: #FEE2E2; color: #991B1B; padding: 4px 14px; border-radius: 50px; font-size: 0.7rem; font-weight: 600;">
+                            <span style="display: inline-block; width: 6px; height: 6px; background: #EF4444; border-radius: 50%; margin-right: 6px;"></span> Inactif
+                        </span>
+                    </td>
+                    <td style="padding: 14px 16px; text-align: right; border-radius: 0 12px 12px 0; border: none;">
+                        <div style="display: flex; gap: 4px; justify-content: flex-end;">
+                            <button class="btn-action" onclick="editSlot(3)" title="Modifier" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #6B7280; transition: all 0.2s; cursor: pointer;">
+                                <i class="fas fa-edit" style="font-size: 0.85rem;"></i>
+                            </button>
+                            <button class="btn-action" onclick="toggleSlotStatus(3)" title="Activer/Désactiver" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #10B981; transition: all 0.2s; cursor: pointer;">
+                                <i class="fas fa-toggle-off" style="font-size: 0.85rem;"></i>
+                            </button>
+                            <button class="btn-action" onclick="deleteSlot(3)" title="Supprimer" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #EF4444; transition: all 0.2s; cursor: pointer;">
+                                <i class="fas fa-trash" style="font-size: 0.85rem;"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mt-4 pt-3" style="border-top: 1px solid #F3F4F6;">
+        <span style="font-size: 0.85rem; color: #6B7280;">
+            <span class="fw-semibold" style="color: #111827;">3</span> créneaux sur <span class="fw-semibold" style="color: #111827;">12</span>
+        </span>
+        <div style="display: flex; gap: 6px;">
+            <button class="btn-page" style="background: var(--teal-medical); color: white; border: none; padding: 6px 14px; border-radius: 10px; font-size: 0.8rem; font-weight: 600;">1</button>
+            <button class="btn-page" style="background: transparent; color: #6B7280; border: none; padding: 6px 14px; border-radius: 10px; font-size: 0.8rem;">2</button>
+            <button class="btn-page" style="background: transparent; color: #6B7280; border: none; padding: 6px 14px; border-radius: 10px; font-size: 0.8rem;">
+                <i class="fas fa-chevron-right" style="font-size: 0.7rem;"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ====== MODAL : AJOUTER/MODIFIER CRÉNEAU ====== -->
+<div class="modal fade" id="addEditSlotModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 24px; border: none; box-shadow: 0 25px 60px rgba(0,0,0,0.15); overflow: hidden;">
+            <div style="background: linear-gradient(135deg, #0F766E, #1A8C8C); padding: 24px 30px; position: relative;">
+                <div style="position: absolute; top: -30px; right: -30px; width: 150px; height: 150px; background: rgba(255,255,255,0.05); border-radius: 50%;"></div>
+                <div class="d-flex justify-content-between align-items-center position-relative" style="z-index: 1;">
+                    <div>
+                        <h5 class="modal-title fw-bold text-white" id="slotModalTitle">
+                            <i class="fas fa-clock me-2"></i>Nouveau créneau
+                        </h5>
+                        <small class="text-white-50" id="slotModalSubtitle" style="font-size: 0.85rem;">Définissez vos disponibilités</small>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+            </div>
+            <form id="slotForm" onsubmit="saveSlot(event)" style="padding: 28px 30px 24px;">
+                <input type="hidden" id="editSlotId" value="">
+                <div class="row g-3">
+                    <!-- SÉLECTION DES JOURS -->
+                    <div class="col-12">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 8px;">Jours <span style="color: #EF4444;">*</span></label>
+                        <div class="row g-2" id="daysContainer">
+                            <div class="col-3">
+                                <div class="day-select" data-day="Lun" style="padding: 8px; text-align: center; border: 2px solid #E5E7EB; border-radius: 10px; cursor: pointer; transition: all 0.2s; background: white; font-weight: 500; font-size: 0.8rem; color: #374151; user-select: none;">
+                                    <span class="day-label">Lun</span>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="day-select" data-day="Mar" style="padding: 8px; text-align: center; border: 2px solid #E5E7EB; border-radius: 10px; cursor: pointer; transition: all 0.2s; background: white; font-weight: 500; font-size: 0.8rem; color: #374151; user-select: none;">
+                                    <span class="day-label">Mar</span>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="day-select" data-day="Mer" style="padding: 8px; text-align: center; border: 2px solid #E5E7EB; border-radius: 10px; cursor: pointer; transition: all 0.2s; background: white; font-weight: 500; font-size: 0.8rem; color: #374151; user-select: none;">
+                                    <span class="day-label">Mer</span>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="day-select" data-day="Jeu" style="padding: 8px; text-align: center; border: 2px solid #E5E7EB; border-radius: 10px; cursor: pointer; transition: all 0.2s; background: white; font-weight: 500; font-size: 0.8rem; color: #374151; user-select: none;">
+                                    <span class="day-label">Jeu</span>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="day-select" data-day="Ven" style="padding: 8px; text-align: center; border: 2px solid #E5E7EB; border-radius: 10px; cursor: pointer; transition: all 0.2s; background: white; font-weight: 500; font-size: 0.8rem; color: #374151; user-select: none;">
+                                    <span class="day-label">Ven</span>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="day-select" data-day="Sam" style="padding: 8px; text-align: center; border: 2px solid #E5E7EB; border-radius: 10px; cursor: pointer; transition: all 0.2s; background: white; font-weight: 500; font-size: 0.8rem; color: #374151; user-select: none;">
+                                    <span class="day-label">Sam</span>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="day-select" data-day="Dim" style="padding: 8px; text-align: center; border: 2px solid #E5E7EB; border-radius: 10px; cursor: pointer; transition: all 0.2s; background: white; font-weight: 500; font-size: 0.8rem; color: #374151; user-select: none;">
+                                    <span class="day-label">Dim</span>
+                                </div>
+                            </div>
+                        </div>
+                        <small style="color: #9CA3AF; font-size: 0.7rem;">Cliquez sur un jour pour le sélectionner/désélectionner</small>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Heure de début <span style="color: #EF4444;">*</span></label>
+                        <input type="time" id="formSlotStart" class="form-control" value="08:00" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Heure de fin <span style="color: #EF4444;">*</span></label>
+                        <input type="time" id="formSlotEnd" class="form-control" value="12:00" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;" required>
+                    </div>
+                    <div class="col-12">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Type de créneau</label>
+                        <select id="formSlotType" class="form-select" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;">
+                            <option value="recurrent">Récurrent (chaque semaine)</option>
+                            <option value="ponctuel">Ponctuel (date unique)</option>
+                        </select>
+                    </div>
+                    <div class="col-12" id="slotDateField" style="display: none;">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Date <span style="color: #EF4444;">*</span></label>
+                        <input type="date" id="formSlotDate" class="form-control" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;">
+                    </div>
+                    <div class="col-12">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="formSlotActive" checked style="border-color: #D1D5DB;">
+                            <label class="form-check-label" for="formSlotActive" style="font-weight: 500; font-size: 0.85rem; color: #374151;">Activer ce créneau</label>
+                        </div>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px; padding-top: 20px; border-top: 1px solid #F3F4F6;">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 12px; padding: 10px 28px; font-weight: 600;">Annuler</button>
+                    <button type="submit" class="btn btn-afya-primary" style="border-radius: 12px; padding: 10px 28px; font-weight: 600; border: none;">
+                        <i class="fas fa-save me-2"></i> <span id="slotSubmitText">Ajouter</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ====== MODAL : CONFIRMATION ====== -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content" style="border-radius: 24px; border: none; box-shadow: 0 25px 60px rgba(0,0,0,0.15); padding: 24px; text-align: center;">
+            <div style="width: 56px; height: 56px; background: #FEF3C7; border-radius: 16px; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
+                <i class="fas fa-exclamation-triangle" style="font-size: 1.5rem; color: #D97706;"></i>
+            </div>
+            <h5 class="fw-bold" id="confirmTitle" style="color: #111827;">Confirmer l'action</h5>
+            <p class="text-muted" id="confirmMessage" style="font-size: 0.9rem;">Êtes-vous sûr de vouloir effectuer cette action ?</p>
+            <div style="display: flex; gap: 12px; justify-content: center; margin-top: 16px;">
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 12px; padding: 8px 24px; font-weight: 600;">Annuler</button>
+                <button class="btn btn-danger" id="confirmActionBtn" style="border-radius: 12px; padding: 8px 24px; font-weight: 600; border: none;">
+                    <i class="fas fa-check me-2"></i> Confirmer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// ====== DONNÉES CRÉNEAUX ======
+const slotData = {
+    1: { days: 'Lun, Mar, Mer, Jeu', start: '08:00', end: '12:00', type: 'Récurrent', status: 'active' },
+    2: { days: 'Lun, Mar, Mer, Jeu, Ven', start: '14:00', end: '17:00', type: 'Récurrent', status: 'active' },
+    3: { days: 'Mer', start: '08:00', end: '12:00', type: 'Ponctuel', status: 'inactive' }
+};
+
+let editSlotId = null;
+
+// ====== SELECTION DES JOURS ======
+document.addEventListener('DOMContentLoaded', function() {
+    const daySelects = document.querySelectorAll('.day-select');
+    
+    daySelects.forEach(el => {
+        el.addEventListener('click', function() {
+            this.classList.toggle('selected');
+            
+            if (this.classList.contains('selected')) {
+                this.style.borderColor = '#1A8C8C';
+                this.style.background = '#E8F5F5';
+                this.style.color = '#1A8C8C';
+                this.style.boxShadow = '0 2px 8px rgba(26,140,140,0.15)';
+            } else {
+                this.style.borderColor = '#E5E7EB';
+                this.style.background = 'white';
+                this.style.color = '#374151';
+                this.style.boxShadow = 'none';
+            }
+        });
+    });
+});
+
+// ====== TYPE DE CRÉNEAU ======
+document.getElementById('formSlotType').addEventListener('change', function() {
+    const dateField = document.getElementById('slotDateField');
+    if (this.value === 'ponctuel') {
+        dateField.style.display = 'block';
+    } else {
+        dateField.style.display = 'none';
+    }
+});
+
+// ====== AJOUTER CRÉNEAU ======
+function openAddSlotModal() {
+    editSlotId = null;
+    document.getElementById('editSlotId').value = '';
+    document.getElementById('slotModalTitle').innerHTML = '<i class="fas fa-clock me-2"></i>Nouveau créneau';
+    document.getElementById('slotModalSubtitle').textContent = 'Définissez vos disponibilités';
+    document.getElementById('slotSubmitText').textContent = 'Ajouter';
+    document.getElementById('slotForm').reset();
+    document.getElementById('slotDateField').style.display = 'none';
+    
+    document.querySelectorAll('.day-select').forEach(el => {
+        el.classList.remove('selected');
+        el.style.borderColor = '#E5E7EB';
+        el.style.background = 'white';
+        el.style.color = '#374151';
+        el.style.boxShadow = 'none';
+    });
+    
+    new bootstrap.Modal(document.getElementById('addEditSlotModal')).show();
+}
+
+function editSlot(id) {
+    editSlotId = id;
+    const data = slotData[id];
+    if (!data) return;
+    
+    document.getElementById('editSlotId').value = id;
+    document.getElementById('slotModalTitle').innerHTML = '<i class="fas fa-edit me-2"></i>Modifier le créneau';
+    document.getElementById('slotModalSubtitle').textContent = 'Modifiez vos disponibilités';
+    document.getElementById('slotSubmitText').textContent = 'Modifier';
+    
+    // Sélectionner les jours
+    const days = data.days.split(',').map(d => d.trim());
+    document.querySelectorAll('.day-select').forEach(el => {
+        const day = el.dataset.day;
+        if (days.includes(day)) {
+            el.classList.add('selected');
+            el.style.borderColor = '#1A8C8C';
+            el.style.background = '#E8F5F5';
+            el.style.color = '#1A8C8C';
+            el.style.boxShadow = '0 2px 8px rgba(26,140,140,0.15)';
+        } else {
+            el.classList.remove('selected');
+            el.style.borderColor = '#E5E7EB';
+            el.style.background = 'white';
+            el.style.color = '#374151';
+            el.style.boxShadow = 'none';
+        }
+    });
+    
+    document.getElementById('formSlotStart').value = data.start;
+    document.getElementById('formSlotEnd').value = data.end;
+    
+    const typeValue = data.type === 'Récurrent' ? 'recurrent' : 'ponctuel';
+    document.getElementById('formSlotType').value = typeValue;
+    document.getElementById('slotDateField').style.display = typeValue === 'ponctuel' ? 'block' : 'none';
+    
+    document.getElementById('formSlotActive').checked = data.status === 'active';
+    
+    new bootstrap.Modal(document.getElementById('addEditSlotModal')).show();
+}
+
+function saveSlot(e) {
+    e.preventDefault();
+    
+    const selectedDays = [];
+    document.querySelectorAll('.day-select.selected').forEach(el => {
+        selectedDays.push(el.dataset.day);
+    });
+    
+    if (selectedDays.length === 0) {
+        alert('Veuillez sélectionner au moins un jour.');
+        return;
+    }
+    
+    const start = document.getElementById('formSlotStart').value;
+    const end = document.getElementById('formSlotEnd').value;
+    
+    if (!start || !end) {
+        alert('Veuillez définir les heures de début et de fin.');
+        return;
+    }
+    
+    if (start >= end) {
+        alert('L\'heure de début doit être inférieure à l\'heure de fin.');
+        return;
+    }
+    
+    const type = document.getElementById('formSlotType').value;
+    if (type === 'ponctuel') {
+        const date = document.getElementById('formSlotDate').value;
+        if (!date) {
+            alert('Veuillez sélectionner une date pour le créneau ponctuel.');
+            return;
+        }
+    }
+    
+    alert(`Créneau ${editSlotId ? 'modifié' : 'ajouté'} avec succès !`);
+    const modal = bootstrap.Modal.getInstance(document.getElementById('addEditSlotModal'));
+    modal.hide();
+    location.reload();
+}
+
+// ====== TOGGLE STATUS ======
+function toggleSlotStatus(id) {
+    const data = slotData[id];
+    const isActive = data.status === 'active';
+    document.getElementById('confirmTitle').textContent = isActive ? 'Désactiver le créneau' : 'Activer le créneau';
+    document.getElementById('confirmMessage').textContent = isActive ? `Voulez-vous désactiver ce créneau ?` : `Voulez-vous activer ce créneau ?`;
+    document.getElementById('confirmActionBtn').className = isActive ? 'btn btn-warning' : 'btn btn-success';
+    document.getElementById('confirmActionBtn').innerHTML = `<i class="fas ${isActive ? 'fa-toggle-off' : 'fa-toggle-on'} me-2"></i> ${isActive ? 'Désactiver' : 'Activer'}`;
+    document.getElementById('confirmActionBtn').onclick = function() {
+        alert(`${isActive ? 'Désactivé' : 'Activé'} avec succès !`);
+        document.getElementById('confirmModal').querySelector('.btn-close').click();
+        location.reload();
+    };
+    new bootstrap.Modal(document.getElementById('confirmModal')).show();
+}
+
+// ====== SUPPRIMER ======
+function deleteSlot(id) {
+    document.getElementById('confirmTitle').textContent = 'Supprimer le créneau';
+    document.getElementById('confirmMessage').textContent = 'Voulez-vous supprimer ce créneau ? Cette action est irréversible.';
+    document.getElementById('confirmActionBtn').className = 'btn btn-danger';
+    document.getElementById('confirmActionBtn').innerHTML = '<i class="fas fa-trash me-2"></i> Supprimer';
+    document.getElementById('confirmActionBtn').onclick = function() {
+        alert('Créneau supprimé avec succès !');
+        document.getElementById('confirmModal').querySelector('.btn-close').click();
+        location.reload();
+    };
+    new bootstrap.Modal(document.getElementById('confirmModal')).show();
+}
+
+// ====== STYLES ======
+document.querySelectorAll('.btn-action').forEach(btn => {
+    btn.addEventListener('mouseenter', function() {
+        this.style.background = '#F3F4F6';
+        this.style.transform = 'scale(1.05)';
+    });
+    btn.addEventListener('mouseleave', function() {
+        this.style.background = 'none';
+        this.style.transform = 'scale(1)';
+    });
+});
+
+document.querySelectorAll('#slotsTableBody tr').forEach(row => {
+    row.addEventListener('mouseenter', function() {
+        this.style.boxShadow = '0 4px 12px rgba(0,0,0,0.06)';
+        this.style.transform = 'scale(1.01)';
+    });
+    row.addEventListener('mouseleave', function() {
+        this.style.boxShadow = '0 1px 3px rgba(0,0,0,0.04)';
+        this.style.transform = 'scale(1)';
+    });
+});
+
+document.querySelectorAll('.btn-action').forEach(btn => {
+    btn.addEventListener('mouseenter', function() {
+        this.style.background = '#F3F4F6';
+        this.style.transform = 'scale(1.05)';
+    });
+    btn.addEventListener('mouseleave', function() {
+        this.style.background = 'none';
+        this.style.transform = 'scale(1)';
+    });
+});
+</script>
+
+<style>
+    .stat-mini {
+        transition: all 0.3s ease;
+    }
+    .stat-mini:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.06) !important;
+    }
+    
+    .btn-afya-primary {
+        background: linear-gradient(135deg, #0F766E, #1A8C8C);
+        color: white;
+        border: none;
+        transition: all 0.3s;
+    }
+    .btn-afya-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(26,140,140,0.3);
+        color: white;
+    }
+    
+    .btn-action {
+        transition: all 0.2s;
+        background: none;
+        border: none;
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        color: #6B7280;
+        cursor: pointer;
+    }
+    .btn-action:hover {
+        background: #F3F4F6 !important;
+        transform: scale(1.05);
+    }
+    
+    .btn-page {
+        transition: all 0.2s;
+        cursor: pointer;
+        border: none;
+        padding: 6px 14px;
+        border-radius: 10px;
+        font-size: 0.8rem;
+        background: transparent;
+        color: #6B7280;
+    }
+    .btn-page:hover {
+        background: var(--teal-light) !important;
+        color: var(--teal-medical) !important;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #1A8C8C;
+        box-shadow: 0 0 0 4px rgba(26,140,140,0.08);
+    }
+    
+    .day-select {
+        transition: all 0.2s ease;
+        font-weight: 500;
+        user-select: none;
+    }
+    .day-select:hover {
+        border-color: #1A8C8C !important;
+        background: #F4F7F6 !important;
+        transform: translateY(-2px);
+    }
+    .day-select.selected {
+        border-color: #1A8C8C !important;
+        background: #E8F5F5 !important;
+        color: #1A8C8C !important;
+        box-shadow: 0 2px 8px rgba(26,140,140,0.15) !important;
+    }
+    
+    @media (max-width: 768px) {
+        .stat-mini { padding: 12px 16px !important; }
+        .stat-mini h4 { font-size: 1.2rem !important; }
+        .day-select { padding: 6px !important; font-size: 0.7rem !important; }
+    }
+    @media (max-width: 576px) {
+        .stat-mini h4 { font-size: 1rem !important; }
+        .stat-mini p { font-size: 0.6rem !important; }
+        .modal-content { border-radius: 16px !important; }
+        .modal-body { padding: 16px !important; }
+        .table td, .table th { padding: 8px !important; }
+        .day-select { padding: 4px !important; font-size: 0.65rem !important; }
+        .col-3 { flex: 0 0 33.33%; max-width: 33.33%; }
+    }
+</style>
+{% endblock %}

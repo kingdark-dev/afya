@@ -1,0 +1,749 @@
+{% extends 'link/sidebar_clinical.html.twig' %}
+
+{% block title %}Gestion des Rendez-vous - Clinique{% endblock %}
+
+{% block page_title %}Rendez-vous{% endblock %}
+{% block page_subtitle %}Gérez les rendez-vous de votre établissement{% endblock %}
+
+{% block body %}
+<!-- ====== STATS RAPIDES ====== -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: 16px; padding: 16px 20px; border-left: 4px solid var(--teal-medical); box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">Total</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem;">24</h4>
+            <small class="text-muted" style="font-size: 0.7rem;">Rendez-vous cette semaine</small>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: 16px; padding: 16px 20px; border-left: 4px solid #10B981; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">Confirmés</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem; color: #10B981;">18</h4>
+            <small class="text-muted" style="font-size: 0.7rem;">Rendez-vous confirmés</small>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: 16px; padding: 16px 20px; border-left: 4px solid #F59E0B; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">En attente</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem; color: #F59E0B;">4</h4>
+            <small class="text-muted" style="font-size: 0.7rem;">À confirmer</small>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: 16px; padding: 16px 20px; border-left: 4px solid #EF4444; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">Annulés</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem; color: #EF4444;">2</h4>
+            <small class="text-muted" style="font-size: 0.7rem;">Rendez-vous annulés</small>
+        </div>
+    </div>
+</div>
+
+<!-- ====== CARTE PRINCIPALE ====== -->
+<div style="background: white; border-radius: 20px; padding: 28px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03);">
+    <!-- En-tête -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h6 class="fw-bold mb-0" style="font-size: 1.1rem; color: #111827;">
+                <i class="fas fa-calendar-check me-2" style="color: var(--teal-medical);"></i>
+                Liste des rendez-vous
+                <span style="background: #F3F4F6; color: #6B7280; font-weight: 600; padding: 2px 14px; border-radius: 50px; font-size: 0.75rem; margin-left: 8px;">24</span>
+            </h6>
+        </div>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <!-- Filtres -->
+            <div class="btn-group" role="group" style="border-radius: 12px; overflow: hidden; border: 1px solid #E5E7EB;">
+                <button type="button" class="btn btn-sm btn-afya-primary active" data-filter="all" style="padding: 6px 16px; font-size: 0.8rem; border: none; font-weight: 500;">Tous</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-filter="confirmed" style="padding: 6px 16px; font-size: 0.8rem; border: none; background: transparent; color: #6B7280;">Confirmés</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-filter="pending" style="padding: 6px 16px; font-size: 0.8rem; border: none; background: transparent; color: #6B7280;">En attente</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-filter="cancelled" style="padding: 6px 16px; font-size: 0.8rem; border: none; background: transparent; color: #6B7280;">Annulés</button>
+            </div>
+            
+            <!-- Période -->
+            <div style="position: relative;">
+                <i class="fas fa-calendar-alt" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #9CA3AF; font-size: 0.85rem;"></i>
+                <input type="date" id="dateFilter" style="padding: 8px 16px 8px 40px; border: 1px solid #E5E7EB; border-radius: 12px; font-size: 0.85rem; width: 160px; transition: all 0.3s; background: #F9FAFB; outline: none;">
+            </div>
+            
+            <!-- Recherche -->
+            <div style="position: relative;">
+                <i class="fas fa-search" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #9CA3AF; font-size: 0.85rem;"></i>
+                <input type="text" id="searchInput" placeholder="Rechercher..." style="padding: 8px 16px 8px 40px; border: 1px solid #E5E7EB; border-radius: 12px; font-size: 0.85rem; width: 180px; transition: all 0.3s; background: #F9FAFB; outline: none;">
+            </div>
+            
+            <!-- Bouton Ajouter -->
+            <button class="btn btn-afya-primary" data-bs-toggle="modal" data-bs-target="#addAppointmentModal" style="border-radius: 12px; padding: 8px 20px; font-size: 0.85rem; font-weight: 600;">
+                <i class="fas fa-plus me-2"></i> Ajouter
+            </button>
+        </div>
+    </div>
+
+    <!-- ====== CALENDRIER RAPIDE ====== -->
+    <div class="d-flex gap-2 mb-4 flex-wrap" style="padding: 12px 16px; background: #F9FAFB; border-radius: 12px;">
+        <div class="d-flex align-items-center gap-2">
+            <span style="font-weight: 600; font-size: 0.85rem; color: #374151;">Aujourd'hui :</span>
+            <span style="font-size: 0.85rem; color: #6B7280;">4 rendez-vous</span>
+        </div>
+        <div style="width: 1px; height: 24px; background: #E5E7EB;"></div>
+        <div class="d-flex align-items-center gap-2">
+            <span style="font-weight: 600; font-size: 0.85rem; color: #374151;">Prochain :</span>
+            <span style="font-size: 0.85rem; color: var(--teal-medical);">Dr. Mohamed - 14h30</span>
+        </div>
+        <div style="width: 1px; height: 24px; background: #E5E7EB;"></div>
+        <div class="d-flex align-items-center gap-2">
+            <span style="font-weight: 600; font-size: 0.85rem; color: #374151;">Semaine :</span>
+            <span style="font-size: 0.85rem; color: #6B7280;">24 rendez-vous</span>
+        </div>
+    </div>
+
+    <!-- ====== TABLEAU ====== -->
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: separate; border-spacing: 0 8px; font-size: 0.9rem;">
+            <thead>
+                <tr>
+                    <th style="padding: 12px 16px; text-align: left; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6B7280; border-bottom: 2px solid #F3F4F6;">Patient</th>
+                    <th style="padding: 12px 16px; text-align: left; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6B7280; border-bottom: 2px solid #F3F4F6;">Médecin</th>
+                    <th style="padding: 12px 16px; text-align: left; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6B7280; border-bottom: 2px solid #F3F4F6;">Date & Heure</th>
+                    <th style="padding: 12px 16px; text-align: left; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6B7280; border-bottom: 2px solid #F3F4F6;">Motif</th>
+                    <th style="padding: 12px 16px; text-align: center; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6B7280; border-bottom: 2px solid #F3F4F6;">Statut</th>
+                    <th style="padding: 12px 16px; text-align: right; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6B7280; border-bottom: 2px solid #F3F4F6;">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="appointmentsTableBody">
+                <!-- Rendez-vous 1 -->
+                <tr data-status="confirmed" style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); transition: all 0.2s; cursor: default;">
+                    <td style="padding: 14px 16px; border-radius: 12px 0 0 12px; border: none;">
+                        <div class="d-flex align-items-center gap-3">
+                            <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #E8F5F5, #D4EDED); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <span class="fw-bold" style="color: var(--teal-medical); font-size: 0.85rem;">AM</span>
+                            </div>
+                            <div>
+                                <p class="fw-semibold mb-0" style="font-size: 0.9rem; color: #111827;">Ali Mohamed</p>
+                                <small style="color: #9CA3AF; font-size: 0.7rem;">ID: PAT-001</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <div class="d-flex align-items-center gap-2">
+                            <div style="width: 28px; height: 28px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <span class="fw-bold" style="color: var(--teal-medical); font-size: 0.6rem;">DM</span>
+                            </div>
+                            <span style="font-size: 0.85rem; color: #374151;">Dr. Mohamed</span>
+                        </div>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <div style="font-size: 0.85rem; color: #374151; font-weight: 500;">Aujourd'hui</div>
+                        <small style="color: #9CA3AF; font-size: 0.7rem;">14:30 - 15:00</small>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <span style="font-size: 0.85rem; color: #374151;">Consultation cardiologie</span>
+                    </td>
+                    <td style="padding: 14px 16px; text-align: center; border: none;">
+                        <span style="background: #D1FAE5; color: #065F46; padding: 4px 14px; border-radius: 50px; font-size: 0.7rem; font-weight: 600;">
+                            <span style="display: inline-block; width: 6px; height: 6px; background: #10B981; border-radius: 50%; margin-right: 6px;"></span> Confirmé
+                        </span>
+                    </td>
+                    <td style="padding: 14px 16px; text-align: right; border-radius: 0 12px 12px 0; border: none;">
+                        <div style="display: flex; gap: 4px; justify-content: flex-end;">
+                            <button class="btn-action" onclick="viewAppointment(1)" title="Voir" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #6B7280; transition: all 0.2s; cursor: pointer;">
+                                <i class="fas fa-eye" style="font-size: 0.85rem;"></i>
+                            </button>
+                            <button class="btn-action" onclick="editAppointment(1)" title="Modifier" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #6B7280; transition: all 0.2s; cursor: pointer;">
+                                <i class="fas fa-edit" style="font-size: 0.85rem;"></i>
+                            </button>
+                            <button class="btn-action" onclick="cancelAppointment(1)" title="Annuler" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #EF4444; transition: all 0.2s; cursor: pointer;">
+                                <i class="fas fa-times" style="font-size: 0.85rem;"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+
+                <!-- Rendez-vous 2 -->
+                <tr data-status="pending" style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); transition: all 0.2s; cursor: default;">
+                    <td style="padding: 14px 16px; border-radius: 12px 0 0 12px; border: none;">
+                        <div class="d-flex align-items-center gap-3">
+                            <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #FCE7F3, #F9A8D4); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <span class="fw-bold" style="color: #BE185D; font-size: 0.85rem;">SA</span>
+                            </div>
+                            <div>
+                                <p class="fw-semibold mb-0" style="font-size: 0.9rem; color: #111827;">Sofia Ahmed</p>
+                                <small style="color: #9CA3AF; font-size: 0.7rem;">ID: PAT-002</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <div class="d-flex align-items-center gap-2">
+                            <div style="width: 28px; height: 28px; background: #FCE7F3; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <span class="fw-bold" style="color: #BE185D; font-size: 0.6rem;">FA</span>
+                            </div>
+                            <span style="font-size: 0.85rem; color: #374151;">Dr. Fatima</span>
+                        </div>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <div style="font-size: 0.85rem; color: #374151; font-weight: 500;">Demain</div>
+                        <small style="color: #9CA3AF; font-size: 0.7rem;">10:00 - 10:30</small>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <span style="font-size: 0.85rem; color: #374151;">Consultation pédiatrie</span>
+                    </td>
+                    <td style="padding: 14px 16px; text-align: center; border: none;">
+                        <span style="background: #FEF3C7; color: #92400E; padding: 4px 14px; border-radius: 50px; font-size: 0.7rem; font-weight: 600;">
+                            <span style="display: inline-block; width: 6px; height: 6px; background: #F59E0B; border-radius: 50%; margin-right: 6px;"></span> En attente
+                        </span>
+                    </td>
+                    <td style="padding: 14px 16px; text-align: right; border-radius: 0 12px 12px 0; border: none;">
+                        <div style="display: flex; gap: 4px; justify-content: flex-end;">
+                            <button class="btn-action" onclick="viewAppointment(2)" title="Voir" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #6B7280; transition: all 0.2s; cursor: pointer;">
+                                <i class="fas fa-eye" style="font-size: 0.85rem;"></i>
+                            </button>
+                            <button class="btn-action btn-confirm" onclick="confirmAppointment(2)" title="Confirmer" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #10B981; transition: all 0.2s; cursor: pointer;">
+                                <i class="fas fa-check" style="font-size: 0.85rem;"></i>
+                            </button>
+                            <button class="btn-action" onclick="cancelAppointment(2)" title="Annuler" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #EF4444; transition: all 0.2s; cursor: pointer;">
+                                <i class="fas fa-times" style="font-size: 0.85rem;"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+
+                <!-- Rendez-vous 3 -->
+                <tr data-status="confirmed" style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); transition: all 0.2s; cursor: default;">
+                    <td style="padding: 14px 16px; border-radius: 12px 0 0 12px; border: none;">
+                        <div class="d-flex align-items-center gap-3">
+                            <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #E0F2FE, #7DD3FC); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <span class="fw-bold" style="color: #0369A1; font-size: 0.85rem;">HC</span>
+                            </div>
+                            <div>
+                                <p class="fw-semibold mb-0" style="font-size: 0.9rem; color: #111827;">Hassan Combo</p>
+                                <small style="color: #9CA3AF; font-size: 0.7rem;">ID: PAT-005</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <div class="d-flex align-items-center gap-2">
+                            <div style="width: 28px; height: 28px; background: #E0F2FE; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <span class="fw-bold" style="color: #0369A1; font-size: 0.6rem;">YC</span>
+                            </div>
+                            <span style="font-size: 0.85rem; color: #374151;">Dr. Youssouf</span>
+                        </div>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <div style="font-size: 0.85rem; color: #374151; font-weight: 500;">Aujourd'hui</div>
+                        <small style="color: #9CA3AF; font-size: 0.7rem;">16:00 - 16:30</small>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <span style="font-size: 0.85rem; color: #374151;">Suivi gynécologique</span>
+                    </td>
+                    <td style="padding: 14px 16px; text-align: center; border: none;">
+                        <span style="background: #D1FAE5; color: #065F46; padding: 4px 14px; border-radius: 50px; font-size: 0.7rem; font-weight: 600;">
+                            <span style="display: inline-block; width: 6px; height: 6px; background: #10B981; border-radius: 50%; margin-right: 6px;"></span> Confirmé
+                        </span>
+                    </td>
+                    <td style="padding: 14px 16px; text-align: right; border-radius: 0 12px 12px 0; border: none;">
+                        <div style="display: flex; gap: 4px; justify-content: flex-end;">
+                            <button class="btn-action" onclick="viewAppointment(3)" title="Voir" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #6B7280; transition: all 0.2s; cursor: pointer;">
+                                <i class="fas fa-eye" style="font-size: 0.85rem;"></i>
+                            </button>
+                            <button class="btn-action" onclick="editAppointment(3)" title="Modifier" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #6B7280; transition: all 0.2s; cursor: pointer;">
+                                <i class="fas fa-edit" style="font-size: 0.85rem;"></i>
+                            </button>
+                            <button class="btn-action" onclick="cancelAppointment(3)" title="Annuler" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #EF4444; transition: all 0.2s; cursor: pointer;">
+                                <i class="fas fa-times" style="font-size: 0.85rem;"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+
+                <!-- Rendez-vous 4 - Annulé -->
+                <tr data-status="cancelled" style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); transition: all 0.2s; cursor: default; opacity: 0.6;">
+                    <td style="padding: 14px 16px; border-radius: 12px 0 0 12px; border: none;">
+                        <div class="d-flex align-items-center gap-3">
+                            <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #D1FAE5, #A7F3D0); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <span class="fw-bold" style="color: #059669; font-size: 0.85rem;">MA</span>
+                            </div>
+                            <div>
+                                <p class="fw-semibold mb-0" style="font-size: 0.9rem; color: #111827;">Mariam Abdallah</p>
+                                <small style="color: #9CA3AF; font-size: 0.7rem;">ID: PAT-004</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <div class="d-flex align-items-center gap-2">
+                            <div style="width: 28px; height: 28px; background: #D1FAE5; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <span class="fw-bold" style="color: #059669; font-size: 0.6rem;">AS</span>
+                            </div>
+                            <span style="font-size: 0.85rem; color: #374151;">Dr. Ahmed</span>
+                        </div>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <div style="font-size: 0.85rem; color: #374151; font-weight: 500;">Hier</div>
+                        <small style="color: #9CA3AF; font-size: 0.7rem;">11:00 - 11:30</small>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <span style="font-size: 0.85rem; color: #374151;">Consultation dermatologie</span>
+                    </td>
+                    <td style="padding: 14px 16px; text-align: center; border: none;">
+                        <span style="background: #FEE2E2; color: #991B1B; padding: 4px 14px; border-radius: 50px; font-size: 0.7rem; font-weight: 600;">
+                            <span style="display: inline-block; width: 6px; height: 6px; background: #EF4444; border-radius: 50%; margin-right: 6px;"></span> Annulé
+                        </span>
+                    </td>
+                    <td style="padding: 14px 16px; text-align: right; border-radius: 0 12px 12px 0; border: none;">
+                        <div style="display: flex; gap: 4px; justify-content: flex-end;">
+                            <button class="btn-action" onclick="viewAppointment(4)" title="Voir" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #6B7280; transition: all 0.2s; cursor: pointer;">
+                                <i class="fas fa-eye" style="font-size: 0.85rem;"></i>
+                            </button>
+                            <button class="btn-action" onclick="deleteAppointment(4)" title="Supprimer" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #EF4444; transition: all 0.2s; cursor: pointer;">
+                                <i class="fas fa-trash" style="font-size: 0.85rem;"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ====== FOOTER ====== -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mt-4 pt-3" style="border-top: 1px solid #F3F4F6;">
+        <span style="font-size: 0.85rem; color: #6B7280;">
+            <span class="fw-semibold" id="displayCount" style="color: #111827;">4</span> rendez-vous affichés sur <span class="fw-semibold" style="color: #111827;">24</span>
+        </span>
+        <div style="display: flex; gap: 6px;">
+            <button class="btn-page" style="background: var(--teal-medical); color: white; border: none; padding: 6px 14px; border-radius: 10px; font-size: 0.8rem; font-weight: 600;">1</button>
+            <button class="btn-page" style="background: transparent; color: #6B7280; border: none; padding: 6px 14px; border-radius: 10px; font-size: 0.8rem;">2</button>
+            <button class="btn-page" style="background: transparent; color: #6B7280; border: none; padding: 6px 14px; border-radius: 10px; font-size: 0.8rem;">3</button>
+            <button class="btn-page" style="background: transparent; color: #6B7280; border: none; padding: 6px 14px; border-radius: 10px; font-size: 0.8rem;">
+                <i class="fas fa-chevron-right" style="font-size: 0.7rem;"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ====== ACTIONS RAPIDES ====== -->
+<div class="row g-3 mt-2">
+    <div class="col-md-4">
+        <div style="background: white; border-radius: 16px; padding: 16px 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <h6 class="fw-bold mb-2" style="font-size: 0.85rem;">
+                <i class="fas fa-file-export text-teal-medical me-2"></i>Exporter
+            </h6>
+            <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-outline-secondary" onclick="exportData('pdf')" style="font-size: 0.75rem; border-color: #E5E7EB; border-radius: 10px;">PDF</button>
+                <button class="btn btn-sm btn-outline-secondary" onclick="exportData('excel')" style="font-size: 0.75rem; border-color: #E5E7EB; border-radius: 10px;">Excel</button>
+                <button class="btn btn-sm btn-outline-secondary" onclick="exportData('csv')" style="font-size: 0.75rem; border-color: #E5E7EB; border-radius: 10px;">CSV</button>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div style="background: white; border-radius: 16px; padding: 16px 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <h6 class="fw-bold mb-2" style="font-size: 0.85rem;">
+                <i class="fas fa-bell text-teal-medical me-2"></i>Notifications
+            </h6>
+            <p class="text-muted mb-0" style="font-size: 0.8rem;">
+                <span class="fw-semibold" style="color: #F59E0B;">4</span> rendez-vous en attente de confirmation
+            </p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div style="background: white; border-radius: 16px; padding: 16px 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <h6 class="fw-bold mb-2" style="font-size: 0.85rem;">
+                <i class="fas fa-calendar-day text-teal-medical me-2"></i>Rappels
+            </h6>
+            <p class="text-muted mb-0" style="font-size: 0.8rem;">
+                <span class="fw-semibold" style="color: #10B981;">3</span> rappels à envoyer aujourd'hui
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- ====== MODAL : AJOUTER RENDEZ-VOUS ====== -->
+<div class="modal fade" id="addAppointmentModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 24px; border: none; box-shadow: 0 25px 60px rgba(0,0,0,0.15); overflow: hidden;">
+            <div style="background: linear-gradient(135deg, #1A8C8C, #105959); padding: 24px 30px; position: relative;">
+                <div style="position: absolute; top: -30px; right: -30px; width: 150px; height: 150px; background: rgba(255,255,255,0.05); border-radius: 50%;"></div>
+                <div class="d-flex justify-content-between align-items-center position-relative" style="z-index: 1;">
+                    <div>
+                        <h5 class="modal-title fw-bold text-white" id="appointmentModalTitle">
+                            <i class="fas fa-calendar-plus me-2"></i>Ajouter un rendez-vous
+                        </h5>
+                        <small class="text-white-50" id="appointmentModalSubtitle" style="font-size: 0.85rem;">Planifiez une consultation</small>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+            </div>
+            <form id="appointmentForm" onsubmit="saveAppointment(event)" style="padding: 28px 30px 24px;">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Patient <span style="color: #EF4444;">*</span></label>
+                        <select id="formPatient" class="form-select" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;">
+                            <option value="">Sélectionnez</option>
+                            <option>Ali Mohamed</option>
+                            <option>Sofia Ahmed</option>
+                            <option>Ahmed Saïd</option>
+                            <option>Mariam Abdallah</option>
+                            <option>Hassan Combo</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Médecin <span style="color: #EF4444;">*</span></label>
+                        <select id="formDoctor" class="form-select" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;">
+                            <option value="">Sélectionnez</option>
+                            <option>Dr. Mohamed Abdallah</option>
+                            <option>Dr. Fatima Ali</option>
+                            <option>Dr. Youssouf Combo</option>
+                            <option>Dr. Ahmed Said</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Date <span style="color: #EF4444;">*</span></label>
+                        <input type="date" id="formDate" class="form-control" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;">
+                    </div>
+                    <div class="col-md-6">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Heure <span style="color: #EF4444;">*</span></label>
+                        <input type="time" id="formTime" class="form-control" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;">
+                    </div>
+                    <div class="col-12">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Motif de la consultation</label>
+                        <textarea id="formReason" class="form-control" rows="2" placeholder="Ex: Consultation de suivi, douleur thoracique..." style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;"></textarea>
+                    </div>
+                    <div class="col-12">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Statut</label>
+                        <select id="formStatus" class="form-select" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;">
+                            <option value="pending">En attente</option>
+                            <option value="confirmed">Confirmé</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px; padding-top: 20px; border-top: 1px solid #F3F4F6;">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 12px; padding: 10px 28px; font-weight: 600;">Annuler</button>
+                    <button type="submit" class="btn btn-afya-primary" style="border-radius: 12px; padding: 10px 28px; font-weight: 600; border: none;">
+                        <i class="fas fa-save me-2"></i> <span id="appointmentSubmitText">Ajouter</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ====== MODAL : VOIR RENDEZ-VOUS ====== -->
+<div class="modal fade" id="viewAppointmentModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 24px; border: none; box-shadow: 0 25px 60px rgba(0,0,0,0.15); overflow: hidden;">
+            <div style="background: linear-gradient(135deg, #1A8C8C, #105959); padding: 24px 30px; position: relative;">
+                <div style="position: absolute; top: -30px; right: -30px; width: 150px; height: 150px; background: rgba(255,255,255,0.05); border-radius: 50%;"></div>
+                <div class="d-flex align-items-center gap-3 position-relative" style="z-index: 1;">
+                    <div style="width: 50px; height: 50px; background: rgba(255,255,255,0.15); border-radius: 16px; display: flex; align-items: center; justify-content: center; border: 2px solid rgba(255,255,255,0.2);">
+                        <i class="fas fa-calendar-check" style="color: white; font-size: 1.3rem;"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold text-white mb-0" id="viewAppointmentPatient">Ali Mohamed</h5>
+                        <small class="text-white-50" id="viewAppointmentId">ID: RDV-001</small>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal"></button>
+                </div>
+            </div>
+            <div style="padding: 24px 30px;">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 2px;">Patient</p>
+                        <p class="fw-semibold mb-0" id="viewPatientName" style="font-size: 0.95rem; color: #111827;">Ali Mohamed</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 2px;">Médecin</p>
+                        <p class="fw-semibold mb-0" id="viewDoctorName" style="font-size: 0.95rem; color: #111827;">Dr. Mohamed</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 2px;">Date</p>
+                        <p class="fw-semibold mb-0" id="viewAppointmentDate" style="font-size: 0.95rem; color: #111827;">Aujourd'hui</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 2px;">Heure</p>
+                        <p class="fw-semibold mb-0" id="viewAppointmentTime" style="font-size: 0.95rem; color: #111827;">14:30 - 15:00</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 2px;">Statut</p>
+                        <span class="badge" id="viewAppointmentStatus" style="background: #D1FAE5; color: #065F46; padding: 6px 16px; border-radius: 50px; font-weight: 600;">Confirmé</span>
+                    </div>
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 2px;">Créé le</p>
+                        <p class="fw-semibold mb-0" id="viewAppointmentCreated" style="font-size: 0.95rem; color: #111827;">15/07/2026</p>
+                    </div>
+                    <div class="col-12">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 2px;">Motif</p>
+                        <p class="fw-semibold mb-0" id="viewAppointmentReason" style="font-size: 0.95rem; color: #111827; line-height: 1.6;">Consultation cardiologie de suivi</p>
+                    </div>
+                </div>
+            </div>
+            <div style="padding: 16px 30px 24px; border-top: 1px solid #F3F4F6; display: flex; gap: 12px; justify-content: flex-end;">
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 12px; padding: 8px 24px; font-weight: 600;">Fermer</button>
+                <button class="btn btn-afya-primary" onclick="editAppointmentFromView()" style="border-radius: 12px; padding: 8px 24px; font-weight: 600; border: none;">
+                    <i class="fas fa-edit me-2"></i> Modifier
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ====== MODAL : CONFIRMATION ====== -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content" style="border-radius: 24px; border: none; box-shadow: 0 25px 60px rgba(0,0,0,0.15); padding: 24px; text-align: center;">
+            <div style="width: 56px; height: 56px; background: #FEF3C7; border-radius: 16px; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
+                <i class="fas fa-exclamation-triangle" style="font-size: 1.5rem; color: #D97706;"></i>
+            </div>
+            <h5 class="fw-bold" id="confirmTitle" style="color: #111827;">Confirmer l'action</h5>
+            <p class="text-muted" id="confirmMessage" style="font-size: 0.9rem;">Êtes-vous sûr de vouloir effectuer cette action ?</p>
+            <div style="display: flex; gap: 12px; justify-content: center; margin-top: 16px;">
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 12px; padding: 8px 24px; font-weight: 600;">Annuler</button>
+                <button class="btn btn-danger" id="confirmActionBtn" style="border-radius: 12px; padding: 8px 24px; font-weight: 600; border: none;">
+                    <i class="fas fa-check me-2"></i> Confirmer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// ====== DONNÉES RENDEZ-VOUS ======
+const appointmentData = {
+    1: { patient: 'Ali Mohamed', doctor: 'Dr. Mohamed', date: 'Aujourd\'hui', time: '14:30 - 15:00', reason: 'Consultation cardiologie de suivi', status: 'confirmed', statusText: 'Confirmé', created: '15/07/2026', patientId: 'PAT-001', doctorId: 'DOC-001' },
+    2: { patient: 'Sofia Ahmed', doctor: 'Dr. Fatima', date: 'Demain', time: '10:00 - 10:30', reason: 'Consultation pédiatrie', status: 'pending', statusText: 'En attente', created: '15/07/2026', patientId: 'PAT-002', doctorId: 'DOC-002' },
+    3: { patient: 'Hassan Combo', doctor: 'Dr. Youssouf', date: 'Aujourd\'hui', time: '16:00 - 16:30', reason: 'Suivi gynécologique', status: 'confirmed', statusText: 'Confirmé', created: '14/07/2026', patientId: 'PAT-005', doctorId: 'DOC-003' },
+    4: { patient: 'Mariam Abdallah', doctor: 'Dr. Ahmed', date: 'Hier', time: '11:00 - 11:30', reason: 'Consultation dermatologie', status: 'cancelled', statusText: 'Annulé', created: '13/07/2026', patientId: 'PAT-004', doctorId: 'DOC-004' }
+};
+
+let currentViewId = null;
+let editId = null;
+
+// ====== VOIR ======
+function viewAppointment(id) {
+    currentViewId = id;
+    const data = appointmentData[id];
+    if (!data) return;
+    document.getElementById('viewAppointmentPatient').textContent = data.patient;
+    document.getElementById('viewAppointmentId').textContent = `ID: RDV-00${id}`;
+    document.getElementById('viewPatientName').textContent = data.patient;
+    document.getElementById('viewDoctorName').textContent = data.doctor;
+    document.getElementById('viewAppointmentDate').textContent = data.date;
+    document.getElementById('viewAppointmentTime').textContent = data.time;
+    document.getElementById('viewAppointmentReason').textContent = data.reason;
+    document.getElementById('viewAppointmentCreated').textContent = data.created;
+    const statusColors = { 'confirmed': { bg: '#D1FAE5', color: '#065F46', text: 'Confirmé' }, 'pending': { bg: '#FEF3C7', color: '#92400E', text: 'En attente' }, 'cancelled': { bg: '#FEE2E2', color: '#991B1B', text: 'Annulé' } };
+    const status = statusColors[data.status];
+    const statusBadge = document.getElementById('viewAppointmentStatus');
+    statusBadge.textContent = status.text;
+    statusBadge.style.background = status.bg;
+    statusBadge.style.color = status.color;
+    new bootstrap.Modal(document.getElementById('viewAppointmentModal')).show();
+}
+
+// ====== MODIFIER ======
+function editAppointment(id) {
+    editId = id;
+    const data = appointmentData[id];
+    if (!data) return;
+    document.getElementById('appointmentModalTitle').innerHTML = '<i class="fas fa-edit me-2"></i>Modifier le rendez-vous';
+    document.getElementById('appointmentModalSubtitle').textContent = `Modifiez le rendez-vous de ${data.patient}`;
+    document.getElementById('appointmentSubmitText').textContent = 'Modifier';
+    // Remplir le formulaire
+    // ...
+    new bootstrap.Modal(document.getElementById('addAppointmentModal')).show();
+}
+
+function editAppointmentFromView() {
+    document.getElementById('viewAppointmentModal').querySelector('.btn-close').click();
+    setTimeout(() => editAppointment(currentViewId), 300);
+}
+
+// ====== AJOUTER ======
+document.querySelector('[data-bs-target="#addAppointmentModal"]').addEventListener('click', function() {
+    editId = null;
+    document.getElementById('appointmentModalTitle').innerHTML = '<i class="fas fa-calendar-plus me-2"></i>Ajouter un rendez-vous';
+    document.getElementById('appointmentModalSubtitle').textContent = 'Planifiez une consultation';
+    document.getElementById('appointmentSubmitText').textContent = 'Ajouter';
+    document.getElementById('appointmentForm').reset();
+});
+
+function saveAppointment(e) {
+    e.preventDefault();
+    alert(`Rendez-vous ${editId ? 'modifié' : 'ajouté'} avec succès !`);
+    const modal = bootstrap.Modal.getInstance(document.getElementById('addAppointmentModal'));
+    modal.hide();
+    location.reload();
+}
+
+// ====== CONFIRMER ======
+function confirmAppointment(id) {
+    document.getElementById('confirmTitle').textContent = 'Confirmer le rendez-vous';
+    document.getElementById('confirmMessage').textContent = 'Voulez-vous confirmer ce rendez-vous ?';
+    document.getElementById('confirmActionBtn').className = 'btn btn-success';
+    document.getElementById('confirmActionBtn').innerHTML = '<i class="fas fa-check me-2"></i> Confirmer';
+    document.getElementById('confirmActionBtn').onclick = function() {
+        alert('Rendez-vous confirmé avec succès !');
+        document.getElementById('confirmModal').querySelector('.btn-close').click();
+        location.reload();
+    };
+    new bootstrap.Modal(document.getElementById('confirmModal')).show();
+}
+
+// ====== ANNULER ======
+function cancelAppointment(id) {
+    document.getElementById('confirmTitle').textContent = 'Annuler le rendez-vous';
+    document.getElementById('confirmMessage').textContent = 'Voulez-vous annuler ce rendez-vous ?';
+    document.getElementById('confirmActionBtn').className = 'btn btn-danger';
+    document.getElementById('confirmActionBtn').innerHTML = '<i class="fas fa-times me-2"></i> Annuler';
+    document.getElementById('confirmActionBtn').onclick = function() {
+        alert('Rendez-vous annulé.');
+        document.getElementById('confirmModal').querySelector('.btn-close').click();
+        location.reload();
+    };
+    new bootstrap.Modal(document.getElementById('confirmModal')).show();
+}
+
+// ====== SUPPRIMER ======
+function deleteAppointment(id) {
+    document.getElementById('confirmTitle').textContent = 'Supprimer le rendez-vous';
+    document.getElementById('confirmMessage').textContent = 'Voulez-vous supprimer ce rendez-vous ? Cette action est irréversible.';
+    document.getElementById('confirmActionBtn').className = 'btn btn-danger';
+    document.getElementById('confirmActionBtn').innerHTML = '<i class="fas fa-trash me-2"></i> Supprimer';
+    document.getElementById('confirmActionBtn').onclick = function() {
+        alert('Rendez-vous supprimé avec succès !');
+        document.getElementById('confirmModal').querySelector('.btn-close').click();
+        location.reload();
+    };
+    new bootstrap.Modal(document.getElementById('confirmModal')).show();
+}
+
+// ====== FILTRES ======
+document.querySelectorAll('#filterGroup .btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('#filterGroup .btn').forEach(b => {
+            b.classList.remove('btn-afya-primary', 'active');
+            b.style.background = 'transparent';
+            b.style.color = '#6B7280';
+        });
+        this.classList.add('btn-afya-primary', 'active');
+        this.style.background = 'var(--teal-medical)';
+        this.style.color = 'white';
+        const filter = this.dataset.filter;
+        const rows = document.querySelectorAll('#appointmentsTableBody tr');
+        let visible = 0;
+        rows.forEach(row => {
+            const status = row.dataset.status;
+            if (filter === 'all' || status === filter) {
+                row.style.display = '';
+                visible++;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+        document.getElementById('displayCount').textContent = visible;
+    });
+});
+
+// ====== RECHERCHE ======
+document.getElementById('searchInput').addEventListener('input', function() {
+    const query = this.value.toLowerCase();
+    const rows = document.querySelectorAll('#appointmentsTableBody tr');
+    let visible = 0;
+    rows.forEach(row => {
+        if (row.textContent.toLowerCase().includes(query)) {
+            row.style.display = '';
+            visible++;
+        } else {
+            row.style.display = 'none';
+        }
+    });
+    document.getElementById('displayCount').textContent = visible;
+});
+
+// ====== EXPORT ======
+function exportData(format) {
+    const formats = { 'pdf': 'PDF', 'excel': 'Excel', 'csv': 'CSV' };
+    alert(`Export des données au format ${formats[format]} démarré...`);
+}
+
+// ====== STYLES ======
+document.querySelectorAll('.btn-action').forEach(btn => {
+    btn.addEventListener('mouseenter', function() {
+        this.style.background = '#F3F4F6';
+        this.style.transform = 'scale(1.05)';
+    });
+    btn.addEventListener('mouseleave', function() {
+        this.style.background = 'none';
+        this.style.transform = 'scale(1)';
+    });
+});
+
+document.querySelectorAll('#appointmentsTableBody tr').forEach(row => {
+    row.addEventListener('mouseenter', function() {
+        this.style.boxShadow = '0 4px 12px rgba(0,0,0,0.06)';
+        this.style.transform = 'scale(1.01)';
+    });
+    row.addEventListener('mouseleave', function() {
+        this.style.boxShadow = '0 1px 3px rgba(0,0,0,0.04)';
+        this.style.transform = 'scale(1)';
+    });
+});
+</script>
+
+<style>
+    .stat-mini {
+        transition: all 0.3s ease;
+    }
+    .stat-mini:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.06) !important;
+    }
+    
+    .btn-afya-primary {
+        background: linear-gradient(135deg, #1A8C8C, #105959);
+        color: white;
+        border: none;
+        transition: all 0.3s;
+    }
+    .btn-afya-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(26,140,140,0.3);
+        color: white;
+    }
+    
+    .btn-action {
+        transition: all 0.2s;
+    }
+    
+    .btn-page {
+        transition: all 0.2s;
+        cursor: pointer;
+    }
+    .btn-page:hover {
+        background: var(--teal-light) !important;
+        color: var(--teal-medical) !important;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #1A8C8C;
+        box-shadow: 0 0 0 4px rgba(26,140,140,0.08);
+    }
+    
+    .btn-confirm:hover {
+        color: #10B981 !important;
+        background: #D1FAE5 !important;
+    }
+    
+    @media (max-width: 768px) {
+        .stat-mini { padding: 12px 16px !important; }
+        .stat-mini h4 { font-size: 1.2rem !important; }
+        #searchInput { width: 140px !important; }
+        #dateFilter { width: 140px !important; }
+    }
+    @media (max-width: 576px) {
+        .stat-mini h4 { font-size: 1rem !important; }
+        .stat-mini p { font-size: 0.6rem !important; }
+        #searchInput { width: 100% !important; }
+        #dateFilter { width: 100% !important; }
+        .modal-content { border-radius: 16px !important; }
+        .modal-body { padding: 16px !important; }
+        .table td, .table th { padding: 8px !important; }
+        .appointments-grid { font-size: 0.7rem !important; }
+    }
+</style>
+{% endblock %}

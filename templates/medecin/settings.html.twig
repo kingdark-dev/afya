@@ -1,0 +1,767 @@
+{% extends 'link/sidebar_medecin.html.twig' %}
+
+{% block title %}Paramètres - Médecin{% endblock %}
+
+{% block page_title %}Paramètres{% endblock %}
+{% block page_subtitle %}Gérez votre profil et vos préférences{% endblock %}
+
+{% block body %}
+<!-- ====== EN-TÊTE ====== -->
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-0" style="color: #111827;">
+            <i class="fas fa-cog me-2" style="color: var(--teal-medical);"></i>Paramètres
+        </h4>
+        <p class="text-muted mb-0" style="font-size: 0.9rem;">Gérez votre profil, vos préférences et vos informations personnelles</p>
+    </div>
+    <button class="btn btn-afya-primary" onclick="saveAllSettings()" style="border-radius: 12px; padding: 10px 24px;">
+        <i class="fas fa-save me-2"></i>Enregistrer les modifications
+    </button>
+</div>
+
+<!-- ====== TABS ====== -->
+<div style="background: white; border-radius: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03); overflow: hidden;">
+    <ul class="nav nav-tabs" id="settingsTabs" style="border-bottom: 2px solid #F3F4F6; padding: 0 24px; padding-top: 16px;">
+        <li class="nav-item">
+            <a class="nav-link active" data-bs-toggle="tab" href="#tabProfil" style="font-weight: 600; border: none; color: #6B7280; padding: 12px 20px; border-radius: 12px; transition: all 0.3s;">
+                <i class="fas fa-user me-2"></i>Profil
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="tab" href="#tabPreferences" style="font-weight: 600; border: none; color: #6B7280; padding: 12px 20px; border-radius: 12px; transition: all 0.3s;">
+                <i class="fas fa-sliders-h me-2"></i>Préférences
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="tab" href="#tabSecurite" style="font-weight: 600; border: none; color: #6B7280; padding: 12px 20px; border-radius: 12px; transition: all 0.3s;">
+                <i class="fas fa-shield-alt me-2"></i>Sécurité
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="tab" href="#tabNotifications" style="font-weight: 600; border: none; color: #6B7280; padding: 12px 20px; border-radius: 12px; transition: all 0.3s;">
+                <i class="fas fa-bell me-2"></i>Notifications
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="tab" href="#tabHoraires" style="font-weight: 600; border: none; color: #6B7280; padding: 12px 20px; border-radius: 12px; transition: all 0.3s;">
+                <i class="fas fa-clock me-2"></i>Horaires
+            </a>
+        </li>
+    </ul>
+
+    <div class="tab-content" style="padding: 24px;">
+        <!-- ====== TAB : PROFIL ====== -->
+        <div class="tab-pane fade show active" id="tabProfil">
+            <div class="row g-4">
+                <div class="col-md-4 text-center">
+                    <div style="position: relative; display: inline-block;">
+                        <div style="width: 150px; height: 150px; background: linear-gradient(135deg, #E8F5F5, #D4EDED); border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 4px solid var(--teal-medical); margin: 0 auto;">
+                            <span class="fw-bold" style="color: var(--teal-medical); font-size: 3rem;" id="profileInitials">DA</span>
+                        </div>
+                        <button class="btn btn-afya-primary btn-sm" style="position: absolute; bottom: 0; right: 0; border-radius: 50%; width: 40px; height: 40px; padding: 0; border: none;">
+                            <i class="fas fa-camera"></i>
+                        </button>
+                    </div>
+                    <h5 class="fw-bold mt-3" id="profileName" style="color: #111827;">Dr. Ahmed</h5>
+                    <p class="text-muted" style="font-size: 0.85rem;" id="profileSpecialite">Cardiologue</p>
+                    <div class="mt-2">
+                        <span class="badge" style="background: #D1FAE5; color: #065F46; padding: 4px 16px;">
+                            <i class="fas fa-check-circle me-1"></i> Compte vérifié
+                        </span>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Nom complet</label>
+                            <input type="text" class="form-control" id="settingsNom" value="Dr. Ahmed Mohamed" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB;">
+                        </div>
+                        <div class="col-md-6">
+                            <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Spécialité</label>
+                            <input type="text" class="form-control" id="settingsSpecialite" value="Cardiologie" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB;">
+                        </div>
+                        <div class="col-md-6">
+                            <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Email</label>
+                            <input type="email" class="form-control" id="settingsEmail" value="dr.ahmed@clinique.com" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB;">
+                        </div>
+                        <div class="col-md-6">
+                            <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Téléphone</label>
+                            <input type="tel" class="form-control" id="settingsPhone" value="+269 123 45 67" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB;">
+                        </div>
+                        <div class="col-12">
+                            <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Bio / Présentation</label>
+                            <textarea class="form-control" id="settingsBio" rows="2" placeholder="Présentation du médecin..." style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB;">Cardiologue expérimenté avec plus de 10 ans de pratique. Spécialisé dans les maladies cardiovasculaires et la prévention.</textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Clinique</label>
+                            <input type="text" class="form-control" id="settingsClinique" value="Clinique Afya Moroni" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB;">
+                        </div>
+                        <div class="col-md-6">
+                            <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Adresse</label>
+                            <input type="text" class="form-control" id="settingsAdresse" value="Moroni, Union des Comores" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB;">
+                        </div>
+                        <div class="col-12">
+                            <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Langues parlées</label>
+                            <div class="d-flex gap-3 flex-wrap">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="langFrancais" checked style="border-radius: 4px; border-color: #E5E7EB;">
+                                    <label class="form-check-label" for="langFrancais">Français</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="langArabe" style="border-radius: 4px; border-color: #E5E7EB;">
+                                    <label class="form-check-label" for="langArabe">Arabe</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="langAnglais" checked style="border-radius: 4px; border-color: #E5E7EB;">
+                                    <label class="form-check-label" for="langAnglais">Anglais</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="langComorien" style="border-radius: 4px; border-color: #E5E7EB;">
+                                    <label class="form-check-label" for="langComorien">Comorien</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ====== TAB : PRÉFÉRENCES ====== -->
+        <div class="tab-pane fade" id="tabPreferences">
+            <h6 class="fw-bold mb-4" style="color: #111827;"><i class="fas fa-sliders-h me-2" style="color: var(--teal-medical);"></i>Préférences générales</h6>
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="d-flex justify-content-between align-items-center p-3" style="background: #F9FAFB; border-radius: 12px; border: 1px solid #F3F4F6;">
+                        <div>
+                            <p class="fw-semibold mb-0" style="color: #111827;">Mode sombre</p>
+                            <small class="text-muted">Activer le thème sombre</small>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="darkMode" style="width: 48px; height: 24px; cursor: pointer;">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="d-flex justify-content-between align-items-center p-3" style="background: #F9FAFB; border-radius: 12px; border: 1px solid #F3F4F6;">
+                        <div>
+                            <p class="fw-semibold mb-0" style="color: #111827;">Notifications audio</p>
+                            <small class="text-muted">Jouer un son pour les notifications</small>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="audioNotifications" checked style="width: 48px; height: 24px; cursor: pointer;">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="d-flex justify-content-between align-items-center p-3" style="background: #F9FAFB; border-radius: 12px; border: 1px solid #F3F4F6;">
+                        <div>
+                            <p class="fw-semibold mb-0" style="color: #111827;">Confirmation automatique</p>
+                            <small class="text-muted">Confirmer automatiquement les rendez-vous</small>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="autoConfirm" style="width: 48px; height: 24px; cursor: pointer;">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="d-flex justify-content-between align-items-center p-3" style="background: #F9FAFB; border-radius: 12px; border: 1px solid #F3F4F6;">
+                        <div>
+                            <p class="fw-semibold mb-0" style="color: #111827;">Assistant IA</p>
+                            <small class="text-muted">Activer l'assistant IA intelligent</small>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="iaAssistant" checked style="width: 48px; height: 24px; cursor: pointer;">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="d-flex justify-content-between align-items-center p-3" style="background: #F9FAFB; border-radius: 12px; border: 1px solid #F3F4F6;">
+                        <div>
+                            <p class="fw-semibold mb-0" style="color: #111827;">Rappels automatiques</p>
+                            <small class="text-muted">Envoyer des rappels aux patients</small>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="autoReminders" checked style="width: 48px; height: 24px; cursor: pointer;">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="d-flex justify-content-between align-items-center p-3" style="background: #F9FAFB; border-radius: 12px; border: 1px solid #F3F4F6;">
+                        <div>
+                            <p class="fw-semibold mb-0" style="color: #111827;">Téléconsultation par défaut</p>
+                            <small class="text-muted">Activer la vidéo par défaut</small>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="defaultVideo" checked style="width: 48px; height: 24px; cursor: pointer;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h6 class="fw-bold mt-5 mb-4" style="color: #111827;"><i class="fas fa-palette me-2" style="color: var(--teal-medical);"></i>Apparence</h6>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="color-option" onclick="selectColor('teal')" style="background: white; border-radius: 12px; padding: 16px; border: 2px solid var(--teal-medical); cursor: pointer; text-align: center;">
+                        <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #0F766E, #1A8C8C); border-radius: 50%; margin: 0 auto 8px;"></div>
+                        <p class="fw-semibold mb-0" style="color: #111827; font-size: 0.85rem;">Teal</p>
+                        <small class="text-muted" style="font-size: 0.7rem;">Par défaut</small>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="color-option" onclick="selectColor('blue')" style="background: white; border-radius: 12px; padding: 16px; border: 2px solid #E5E7EB; cursor: pointer; text-align: center;">
+                        <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #2563EB, #3B82F6); border-radius: 50%; margin: 0 auto 8px;"></div>
+                        <p class="fw-semibold mb-0" style="color: #111827; font-size: 0.85rem;">Bleu</p>
+                        <small class="text-muted" style="font-size: 0.7rem;">Moderne</small>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="color-option" onclick="selectColor('purple')" style="background: white; border-radius: 12px; padding: 16px; border: 2px solid #E5E7EB; cursor: pointer; text-align: center;">
+                        <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #7C3AED, #8B5CF6); border-radius: 50%; margin: 0 auto 8px;"></div>
+                        <p class="fw-semibold mb-0" style="color: #111827; font-size: 0.85rem;">Violet</p>
+                        <small class="text-muted" style="font-size: 0.7rem;">Élégant</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ====== TAB : SÉCURITÉ ====== -->
+        <div class="tab-pane fade" id="tabSecurite">
+            <h6 class="fw-bold mb-4" style="color: #111827;"><i class="fas fa-shield-alt me-2" style="color: var(--teal-medical);"></i>Gestion de la sécurité</h6>
+            <div class="row g-4">
+                <div class="col-12">
+                    <div style="background: #F9FAFB; border-radius: 12px; padding: 20px; border: 1px solid #F3F4F6;">
+                        <h6 class="fw-bold" style="color: #111827;">Changer le mot de passe</h6>
+                        <div class="row g-3 mt-2">
+                            <div class="col-md-4">
+                                <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Mot de passe actuel</label>
+                                <input type="password" class="form-control" id="currentPassword" placeholder="••••••••" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB;">
+                            </div>
+                            <div class="col-md-4">
+                                <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Nouveau mot de passe</label>
+                                <input type="password" class="form-control" id="newPassword" placeholder="••••••••" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB;">
+                            </div>
+                            <div class="col-md-4">
+                                <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Confirmer le mot de passe</label>
+                                <input type="password" class="form-control" id="confirmPassword" placeholder="••••••••" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB;">
+                            </div>
+                            <div class="col-12">
+                                <button class="btn btn-afya-primary" onclick="changePassword()" style="border-radius: 12px; padding: 8px 24px; border: none;">
+                                    <i class="fas fa-save me-2"></i>Changer le mot de passe
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <div style="background: #F9FAFB; border-radius: 12px; padding: 20px; border: 1px solid #F3F4F6;">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="fw-bold" style="color: #111827;">Authentification à deux facteurs</h6>
+                                <p class="text-muted mb-0" style="font-size: 0.85rem;">Sécurisez votre compte avec une vérification en deux étapes</p>
+                            </div>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="twoFactor" style="width: 48px; height: 24px; cursor: pointer;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <div style="background: #F9FAFB; border-radius: 12px; padding: 20px; border: 1px solid #F3F4F6;">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="fw-bold" style="color: #111827;">Sessions actives</h6>
+                                <p class="text-muted mb-0" style="font-size: 0.85rem;">Gérez vos sessions connectées</p>
+                            </div>
+                            <button class="btn btn-outline-danger btn-sm" onclick="logoutAllSessions()" style="border-radius: 10px; padding: 6px 16px; border-color: #FEE2E2; color: #EF4444;">
+                                <i class="fas fa-sign-out-alt me-1"></i>Déconnecter tout
+                            </button>
+                        </div>
+                        <div class="mt-3">
+                            <div class="d-flex justify-content-between align-items-center p-2" style="background: white; border-radius: 8px; border: 1px solid #F3F4F6;">
+                                <div>
+                                    <p class="fw-semibold mb-0" style="font-size: 0.85rem; color: #111827;">Ce navigateur</p>
+                                    <small class="text-muted" style="font-size: 0.7rem;">Chrome • Windows • Actif maintenant</small>
+                                </div>
+                                <span class="badge" style="background: #D1FAE5; color: #065F46;">Actif</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center p-2 mt-2" style="background: white; border-radius: 8px; border: 1px solid #F3F4F6;">
+                                <div>
+                                    <p class="fw-semibold mb-0" style="font-size: 0.85rem; color: #111827;">Mobile</p>
+                                    <small class="text-muted" style="font-size: 0.7rem;">Safari • iOS • Il y a 2 heures</small>
+                                </div>
+                                <span class="badge" style="background: #F3F4F6; color: #6B7280;">Inactif</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ====== TAB : NOTIFICATIONS ====== -->
+        <div class="tab-pane fade" id="tabNotifications">
+            <h6 class="fw-bold mb-4" style="color: #111827;"><i class="fas fa-bell me-2" style="color: var(--teal-medical);"></i>Préférences de notifications</h6>
+            <div class="row g-3">
+                <div class="col-12">
+                    <div class="d-flex justify-content-between align-items-center p-3" style="background: #F9FAFB; border-radius: 12px; border: 1px solid #F3F4F6;">
+                        <div>
+                            <p class="fw-semibold mb-0" style="color: #111827;">Nouveaux messages</p>
+                            <small class="text-muted">Notifications pour les nouveaux messages</small>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="notifMessages" checked style="width: 48px; height: 24px; cursor: pointer;">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="d-flex justify-content-between align-items-center p-3" style="background: #F9FAFB; border-radius: 12px; border: 1px solid #F3F4F6;">
+                        <div>
+                            <p class="fw-semibold mb-0" style="color: #111827;">Rendez-vous confirmés</p>
+                            <small class="text-muted">Notifications pour les confirmations de rendez-vous</small>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="notifAppointments" checked style="width: 48px; height: 24px; cursor: pointer;">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="d-flex justify-content-between align-items-center p-3" style="background: #F9FAFB; border-radius: 12px; border: 1px solid #F3F4F6;">
+                        <div>
+                            <p class="fw-semibold mb-0" style="color: #111827;">Rappels de consultation</p>
+                            <small class="text-muted">Rappels avant les consultations</small>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="notifReminders" checked style="width: 48px; height: 24px; cursor: pointer;">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="d-flex justify-content-between align-items-center p-3" style="background: #F9FAFB; border-radius: 12px; border: 1px solid #F3F4F6;">
+                        <div>
+                            <p class="fw-semibold mb-0" style="color: #111827;">Mises à jour système</p>
+                            <small class="text-muted">Notifications pour les mises à jour de la plateforme</small>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="notifUpdates" style="width: 48px; height: 24px; cursor: pointer;">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="d-flex justify-content-between align-items-center p-3" style="background: #F9FAFB; border-radius: 12px; border: 1px solid #F3F4F6;">
+                        <div>
+                            <p class="fw-semibold mb-0" style="color: #111827;">Nouveaux patients</p>
+                            <small class="text-muted">Notifications pour les nouveaux patients</small>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="notifPatients" checked style="width: 48px; height: 24px; cursor: pointer;">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="d-flex justify-content-between align-items-center p-3" style="background: #F9FAFB; border-radius: 12px; border: 1px solid #F3F4F6;">
+                        <div>
+                            <p class="fw-semibold mb-0" style="color: #111827;">Hospitalisations</p>
+                            <small class="text-muted">Notifications pour les hospitalisations</small>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="notifHospitalisations" checked style="width: 48px; height: 24px; cursor: pointer;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ====== TAB : HORAIRES ====== -->
+        <div class="tab-pane fade" id="tabHoraires">
+            <h6 class="fw-bold mb-4" style="color: #111827;"><i class="fas fa-clock me-2" style="color: var(--teal-medical);"></i>Gestion des horaires</h6>
+            <div class="row g-4">
+                <div class="col-12">
+                    <div style="background: #F9FAFB; border-radius: 12px; padding: 20px; border: 1px solid #F3F4F6;">
+                        <h6 class="fw-bold" style="color: #111827;">Horaires de consultation</h6>
+                        <div class="row g-3 mt-2">
+                            <div class="col-md-3">
+                                <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Lundi</label>
+                                <div class="d-flex gap-2">
+                                    <input type="time" class="form-control" id="horaireLundiDebut" value="08:00" style="border-radius: 12px; padding: 8px 12px; border: 2px solid #E5E7EB; font-size: 0.85rem;">
+                                    <input type="time" class="form-control" id="horaireLundiFin" value="18:00" style="border-radius: 12px; padding: 8px 12px; border: 2px solid #E5E7EB; font-size: 0.85rem;">
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Mardi</label>
+                                <div class="d-flex gap-2">
+                                    <input type="time" class="form-control" id="horaireMardiDebut" value="08:00" style="border-radius: 12px; padding: 8px 12px; border: 2px solid #E5E7EB; font-size: 0.85rem;">
+                                    <input type="time" class="form-control" id="horaireMardiFin" value="18:00" style="border-radius: 12px; padding: 8px 12px; border: 2px solid #E5E7EB; font-size: 0.85rem;">
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Mercredi</label>
+                                <div class="d-flex gap-2">
+                                    <input type="time" class="form-control" id="horaireMercrediDebut" value="08:00" style="border-radius: 12px; padding: 8px 12px; border: 2px solid #E5E7EB; font-size: 0.85rem;">
+                                    <input type="time" class="form-control" id="horaireMercrediFin" value="18:00" style="border-radius: 12px; padding: 8px 12px; border: 2px solid #E5E7EB; font-size: 0.85rem;">
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Jeudi</label>
+                                <div class="d-flex gap-2">
+                                    <input type="time" class="form-control" id="horaireJeudiDebut" value="08:00" style="border-radius: 12px; padding: 8px 12px; border: 2px solid #E5E7EB; font-size: 0.85rem;">
+                                    <input type="time" class="form-control" id="horaireJeudiFin" value="18:00" style="border-radius: 12px; padding: 8px 12px; border: 2px solid #E5E7EB; font-size: 0.85rem;">
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Vendredi</label>
+                                <div class="d-flex gap-2">
+                                    <input type="time" class="form-control" id="horaireVendrediDebut" value="08:00" style="border-radius: 12px; padding: 8px 12px; border: 2px solid #E5E7EB; font-size: 0.85rem;">
+                                    <input type="time" class="form-control" id="horaireVendrediFin" value="17:00" style="border-radius: 12px; padding: 8px 12px; border: 2px solid #E5E7EB; font-size: 0.85rem;">
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Samedi</label>
+                                <div class="d-flex gap-2">
+                                    <input type="time" class="form-control" id="horaireSamediDebut" value="09:00" style="border-radius: 12px; padding: 8px 12px; border: 2px solid #E5E7EB; font-size: 0.85rem;">
+                                    <input type="time" class="form-control" id="horaireSamediFin" value="13:00" style="border-radius: 12px; padding: 8px 12px; border: 2px solid #E5E7EB; font-size: 0.85rem;">
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Dimanche</label>
+                                <div class="d-flex gap-2">
+                                    <input type="time" class="form-control" id="horaireDimancheDebut" value="--:--" style="border-radius: 12px; padding: 8px 12px; border: 2px solid #E5E7EB; font-size: 0.85rem; color: #9CA3AF;">
+                                    <input type="time" class="form-control" id="horaireDimancheFin" value="--:--" style="border-radius: 12px; padding: 8px 12px; border: 2px solid #E5E7EB; font-size: 0.85rem; color: #9CA3AF;">
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Durée des créneaux</label>
+                                <select class="form-select" id="dureeCreneaux" style="border-radius: 12px; padding: 8px 12px; border: 2px solid #E5E7EB;">
+                                    <option value="15">15 minutes</option>
+                                    <option value="30" selected>30 minutes</option>
+                                    <option value="45">45 minutes</option>
+                                    <option value="60">60 minutes</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <div style="background: #F9FAFB; border-radius: 12px; padding: 20px; border: 1px solid #F3F4F6;">
+                        <h6 class="fw-bold" style="color: #111827;">Jours fériés et congés</h6>
+                        <div class="row g-3 mt-2">
+                            <div class="col-md-8">
+                                <div class="input-group">
+                                    <input type="date" class="form-control" id="congesDate" style="border-radius: 12px 0 0 12px; padding: 8px 12px; border: 2px solid #E5E7EB;">
+                                    <span class="input-group-text" style="background: white; border: 2px solid #E5E7EB; border-left: none; border-right: none; color: #6B7280;">-</span>
+                                    <input type="date" class="form-control" id="congesDateFin" style="border-radius: 0; padding: 8px 12px; border: 2px solid #E5E7EB; border-left: none;">
+                                    <button class="btn btn-afya-primary" onclick="ajouterConges()" style="border-radius: 0 12px 12px 0; padding: 8px 16px; border: none;">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="congesMotif" placeholder="Motif (ex: Congé)" style="border-radius: 12px; padding: 8px 12px; border: 2px solid #E5E7EB;">
+                                </div>
+                            </div>
+                            <div class="col-12" id="congesList">
+                                <div class="d-flex justify-content-between align-items-center p-2" style="background: white; border-radius: 8px; border: 1px solid #F3F4F6;">
+                                    <div>
+                                        <p class="fw-semibold mb-0" style="font-size: 0.85rem; color: #111827;">15/07/2026 - 18/07/2026</p>
+                                        <small class="text-muted" style="font-size: 0.7rem;">Congé annuel</small>
+                                    </div>
+                                    <button class="btn btn-sm btn-outline-danger" style="border-radius: 8px; padding: 2px 8px; border-color: #FEE2E2; color: #EF4444;">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ====== TOAST ====== -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 9999;">
+    <div id="settingsToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true" style="background: #1a1a2e; border: 1px solid rgba(255,255,255,0.05); border-radius: 16px; box-shadow: 0 25px 60px rgba(0,0,0,0.3);">
+        <div class="toast-header" style="background: transparent; border-bottom: 1px solid rgba(255,255,255,0.05); color: white;">
+            <i class="fas fa-info-circle me-2" style="color: #0F766E;"></i>
+            <strong class="me-auto" style="color: white;">Paramètres</strong>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+        </div>
+        <div class="toast-body" id="settingsToastMessage" style="color: #D1D5DB;">
+            Paramètres mis à jour avec succès !
+        </div>
+    </div>
+</div>
+
+<script>
+// ====== INITIALISATION ======
+document.addEventListener('DOMContentLoaded', function() {
+    // Activer le premier tab
+    const firstTab = document.querySelector('#settingsTabs .nav-link');
+    if (firstTab) {
+        firstTab.classList.add('active');
+    }
+    
+    // Style des tabs
+    document.querySelectorAll('#settingsTabs .nav-link').forEach(tab => {
+        tab.addEventListener('click', function() {
+            document.querySelectorAll('#settingsTabs .nav-link').forEach(t => {
+                t.classList.remove('active');
+                t.style.background = 'transparent';
+                t.style.color = '#6B7280';
+            });
+            this.classList.add('active');
+            this.style.background = 'var(--teal-light)';
+            this.style.color = 'var(--teal-medical)';
+        });
+        
+        // Appliquer le style initial
+        if (tab.classList.contains('active')) {
+            tab.style.background = 'var(--teal-light)';
+            tab.style.color = 'var(--teal-medical)';
+        }
+    });
+});
+
+// ====== PROFIL ======
+function updateProfileName() {
+    const nom = document.getElementById('settingsNom').value;
+    const initials = nom.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+    document.getElementById('profileInitials').textContent = initials;
+    document.getElementById('profileName').textContent = nom;
+}
+
+document.getElementById('settingsNom').addEventListener('input', updateProfileName);
+
+// ====== COULEUR ======
+function selectColor(color) {
+    document.querySelectorAll('.color-option').forEach(opt => {
+        opt.style.borderColor = '#E5E7EB';
+    });
+    event.currentTarget.style.borderColor = 'var(--teal-medical)';
+    showToast('🎨 Thème ' + color + ' sélectionné');
+}
+
+// ====== CHANGER MOT DE PASSE ======
+function changePassword() {
+    const current = document.getElementById('currentPassword').value;
+    const newPass = document.getElementById('newPassword').value;
+    const confirm = document.getElementById('confirmPassword').value;
+    
+    if (!current || !newPass || !confirm) {
+        showToast('⚠️ Veuillez remplir tous les champs.', 'warning');
+        return;
+    }
+    
+    if (newPass !== confirm) {
+        showToast('⚠️ Les mots de passe ne correspondent pas.', 'warning');
+        return;
+    }
+    
+    if (newPass.length < 8) {
+        showToast('⚠️ Le mot de passe doit contenir au moins 8 caractères.', 'warning');
+        return;
+    }
+    
+    document.getElementById('currentPassword').value = '';
+    document.getElementById('newPassword').value = '';
+    document.getElementById('confirmPassword').value = '';
+    
+    showToast('✅ Mot de passe changé avec succès !', 'success');
+}
+
+// ====== CONGÉS ======
+function ajouterConges() {
+    const dateDebut = document.getElementById('congesDate').value;
+    const dateFin = document.getElementById('congesDateFin').value;
+    const motif = document.getElementById('congesMotif').value.trim() || 'Congé';
+    
+    if (!dateDebut || !dateFin) {
+        showToast('⚠️ Veuillez sélectionner les dates.', 'warning');
+        return;
+    }
+    
+    const list = document.getElementById('congesList');
+    const div = document.createElement('div');
+    div.className = 'd-flex justify-content-between align-items-center p-2';
+    div.style.cssText = 'background: white; border-radius: 8px; border: 1px solid #F3F4F6; margin-top: 8px;';
+    div.innerHTML = `
+        <div>
+            <p class="fw-semibold mb-0" style="font-size: 0.85rem; color: #111827;">${new Date(dateDebut).toLocaleDateString('fr-FR')} - ${new Date(dateFin).toLocaleDateString('fr-FR')}</p>
+            <small class="text-muted" style="font-size: 0.7rem;">${motif}</small>
+        </div>
+        <button class="btn btn-sm btn-outline-danger" onclick="this.parentElement.remove()" style="border-radius: 8px; padding: 2px 8px; border-color: #FEE2E2; color: #EF4444;">
+            <i class="fas fa-times"></i>
+        </button>
+    `;
+    list.appendChild(div);
+    
+    document.getElementById('congesDate').value = '';
+    document.getElementById('congesDateFin').value = '';
+    document.getElementById('congesMotif').value = '';
+    
+    showToast('✅ Congé ajouté avec succès !', 'success');
+}
+
+// ====== DÉCONNECTER TOUTES LES SESSIONS ======
+function logoutAllSessions() {
+    if (confirm('Voulez-vous vraiment déconnecter toutes les sessions ?')) {
+        showToast('🔒 Toutes les sessions ont été déconnectées.', 'info');
+    }
+}
+
+// ====== SAUVEGARDER TOUT ======
+function saveAllSettings() {
+    showToast('✅ Tous les paramètres ont été enregistrés avec succès !', 'success');
+}
+
+// ====== TOAST ======
+function showToast(message, type = 'success') {
+    const toast = document.getElementById('settingsToast');
+    const body = document.getElementById('settingsToastMessage');
+    const headerIcon = toast.querySelector('.toast-header i');
+    
+    body.textContent = message;
+    
+    const colors = {
+        success: '#10B981',
+        warning: '#F59E0B',
+        danger: '#EF4444',
+        info: '#3B82F6'
+    };
+    headerIcon.style.color = colors[type] || colors.success;
+    
+    const bsToast = new bootstrap.Toast(toast, { delay: 3000 });
+    bsToast.show();
+}
+
+// ====== STYLE DES TABS ======
+document.addEventListener('DOMContentLoaded', function() {
+    const style = document.createElement('style');
+    style.textContent = `
+        .nav-tabs .nav-link {
+            transition: all 0.3s ease !important;
+        }
+        .nav-tabs .nav-link:hover {
+            background: #F3F4F6 !important;
+            color: #111827 !important;
+        }
+        .nav-tabs .nav-link.active {
+            background: var(--teal-light) !important;
+            color: var(--teal-medical) !important;
+            font-weight: 700 !important;
+        }
+        .color-option {
+            transition: all 0.3s ease;
+        }
+        .color-option:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+        }
+        .form-switch .form-check-input {
+            transition: all 0.3s ease;
+        }
+        .form-switch .form-check-input:checked {
+            background-color: #0F766E;
+            border-color: #0F766E;
+        }
+        #settingsTabs .nav-link {
+            position: relative;
+        }
+        #settingsTabs .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 20%;
+            width: 60%;
+            height: 3px;
+            background: var(--teal-medical);
+            border-radius: 3px;
+        }
+    `;
+    document.head.appendChild(style);
+});
+</script>
+
+<style>
+    .stat-mini {
+        transition: all 0.3s ease;
+    }
+    .stat-mini:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.06) !important;
+    }
+    
+    .btn-afya-primary {
+        background: linear-gradient(135deg, #0F766E, #1A8C8C);
+        color: white;
+        border: none;
+        transition: all 0.3s;
+    }
+    .btn-afya-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(26,140,140,0.3);
+        color: white;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #1A8C8C;
+        box-shadow: 0 0 0 4px rgba(26,140,140,0.08);
+    }
+    
+    .nav-tabs .nav-link {
+        transition: all 0.3s ease !important;
+    }
+    .nav-tabs .nav-link:hover {
+        background: #F3F4F6 !important;
+        color: #111827 !important;
+    }
+    .nav-tabs .nav-link.active {
+        background: var(--teal-light) !important;
+        color: var(--teal-medical) !important;
+        font-weight: 700 !important;
+    }
+    
+    .color-option {
+        transition: all 0.3s ease;
+    }
+    .color-option:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+    }
+    
+    .form-switch .form-check-input {
+        transition: all 0.3s ease;
+    }
+    .form-switch .form-check-input:checked {
+        background-color: #0F766E;
+        border-color: #0F766E;
+    }
+    
+    #settingsTabs .nav-link {
+        position: relative;
+    }
+    #settingsTabs .nav-link.active::after {
+        content: '';
+        position: absolute;
+        bottom: -2px;
+        left: 20%;
+        width: 60%;
+        height: 3px;
+        background: var(--teal-medical);
+        border-radius: 3px;
+    }
+    
+    @media (max-width: 768px) {
+        .nav-tabs .nav-link { padding: 8px 12px !important; font-size: 0.8rem !important; }
+        #settingsTabs { padding: 0 12px !important; padding-top: 8px !important; }
+        .color-option { margin-bottom: 8px; }
+    }
+    @media (max-width: 576px) {
+        .nav-tabs .nav-link { padding: 6px 8px !important; font-size: 0.7rem !important; }
+        .btn-afya-primary { padding: 8px 16px !important; font-size: 0.8rem !important; }
+        .modal-content { border-radius: 16px !important; }
+    }
+</style>
+{% endblock %}

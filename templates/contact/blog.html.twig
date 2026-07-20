@@ -1,0 +1,118 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Blog - afya{% endblock %}
+
+{% block body %}
+<section style="background: linear-gradient(135deg, var(--teal-medical) 0%, var(--teal-forest) 100%); padding: 60px 0 50px; position: relative; overflow: hidden;">
+    <div style="position: absolute; top: -30%; right: -10%; width: 300px; height: 300px; background: rgba(255,255,255,0.05); border-radius: 50%;"></div>
+    <div style="position: absolute; bottom: -20%; left: -5%; width: 200px; height: 200px; background: rgba(255,255,255,0.04); border-radius: 50%;"></div>
+    <div class="container position-relative text-center" style="z-index: 2;">
+        <span class="badge bg-white text-teal-medical mb-3" style="padding: 6px 16px; font-size: 0.8rem;">Blog</span>
+        <h1 class="display-4 fw-bold text-white">Articles & Actualités</h1>
+        <p class="lead text-white-50" style="max-width: 600px; margin: 0 auto;">Retrouvez tous nos articles sur la santé, la digitalisation et les nouveautés afya.</p>
+    </div>
+</section>
+
+<section style="padding: 60px 0; background: var(--gray-mist);">
+    <div class="container">
+        <!-- Filtres -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-8">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0" style="border-radius: var(--radius-sm) 0 0 var(--radius-sm);">
+                        <i class="fas fa-search text-teal-medical"></i>
+                    </span>
+                    <input type="text" class="form-control border-start-0" placeholder="Rechercher un article..." style="border-radius: 0 var(--radius-sm) var(--radius-sm) 0;">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <select class="form-select" style="border-radius: var(--radius-sm);">
+                    <option value="">Toutes les catégories</option>
+                    <option>Téléconsultation</option>
+                    <option>Digitalisation</option>
+                    <option>Dossier médical</option>
+                    <option>Actualités</option>
+                    <option>Tutoriel</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Articles -->
+        <div class="row g-4">
+            {% for article in articles %}
+            <div class="col-md-4">
+                <div class="article-card" style="background: white; border-radius: var(--radius); overflow: hidden; transition: var(--transition); box-shadow: 0 2px 12px rgba(0,0,0,0.04); height: 100%;">
+                    <div style="height: 180px; background: var(--teal-light); position: relative; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-file-medical-alt" style="font-size: 3rem; color: var(--teal-medical); opacity: 0.3;"></i>
+                        <span class="badge" style="position: absolute; top: 12px; left: 12px; background: var(--teal-medical); color: white; padding: 4px 12px; font-size: 0.7rem;">{{ article.category }}</span>
+                        <span class="badge" style="position: absolute; bottom: 12px; right: 12px; background: rgba(0,0,0,0.6); color: white; padding: 4px 12px; font-size: 0.65rem;">
+                            <i class="fas fa-clock me-1"></i> {{ article.read_time }} min
+                        </span>
+                    </div>
+                    <div style="padding: 20px;">
+                        <h6 class="fw-bold mb-2" style="font-size: 1.05rem;">
+                            <a href="{{ path('app_blog_article', {id: article.id}) }}" class="text-decoration-none text-dark hover-teal">
+                                {{ article.title }}
+                            </a>
+                        </h6>
+                        <p class="text-muted" style="font-size: 0.9rem;">{{ article.excerpt|slice(0, 100) }}{% if article.excerpt|length > 100 %}...{% endif %}</p>
+                        <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #F3F4F6; padding-top: 12px;">
+                            <div>
+                                <small class="text-muted" style="font-size: 0.75rem;">
+                                    <i class="fas fa-user me-1"></i> {{ article.author }}
+                                </small>
+                                <br>
+                                <small class="text-muted" style="font-size: 0.7rem;">
+                                    <i class="fas fa-calendar me-1"></i> {{ article.date }}
+                                </small>
+                            </div>
+                            <a href="{{ path('app_blog_article', {id: article.id}) }}" class="btn btn-sm btn-afya-primary" style="padding: 4px 14px; font-size: 0.75rem;">
+                                Lire
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        <nav class="mt-5">
+            <ul class="pagination justify-content-center">
+                <li class="page-item disabled">
+                    <span class="page-link" style="border-radius: var(--radius-sm); color: #6B7280;">Précédent</span>
+                </li>
+                <li class="page-item active">
+                    <span class="page-link" style="background: var(--teal-medical); border-color: var(--teal-medical); border-radius: var(--radius-sm);">1</span>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="#" style="border-radius: var(--radius-sm); color: var(--blue-night);">2</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="#" style="border-radius: var(--radius-sm); color: var(--blue-night);">3</a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="#" style="border-radius: var(--radius-sm); color: var(--blue-night);">Suivant</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</section>
+
+<style>
+    .article-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-soft) !important;
+    }
+    
+    .hover-teal:hover {
+        color: var(--teal-medical) !important;
+    }
+    
+    @media (max-width: 576px) {
+        .hero-section { padding: 40px 0 30px; }
+        .hero-section .display-4 { font-size: 2rem; }
+        .article-card div[style*="height: 180px"] { height: 140px !important; }
+    }
+</style>
+{% endblock %}

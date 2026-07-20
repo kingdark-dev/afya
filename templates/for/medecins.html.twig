@@ -1,0 +1,144 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}afya pour les Médecins - Consultez et suivez vos patients{% endblock %}
+
+{% block body %}
+<section class="page-header" style="background: linear-gradient(135deg, #105959 0%, #0A3D3D 100%); padding: 60px 0 80px; position: relative; overflow: hidden;">
+    <div style="position: absolute; top: -30%; right: -10%; width: 400px; height: 400px; background: rgba(255,255,255,0.05); border-radius: 50%;"></div>
+    <div style="position: absolute; bottom: -20%; left: -5%; width: 300px; height: 300px; background: rgba(255,255,255,0.04); border-radius: 50%;"></div>
+    <div class="container position-relative" style="z-index: 2;">
+        <div class="row align-items-center">
+            <div class="col-lg-8 text-white">
+                <span class="badge bg-white text-teal-medical mb-3" style="padding: 8px 20px; font-size: 0.8rem;">Professionnels de santé</span>
+                <h1 class="display-4 fw-bold text-white mb-3">Optimisez votre <br>pratique médicale</h1>
+                <p class="lead text-white-50" style="max-width: 600px; font-size: 1.2rem;">
+                    Planning, téléconsultation, dossiers patients - tout ce dont vous avez besoin 
+                    au quotidien pour mieux soigner.
+                </p>
+                <div class="d-flex flex-wrap gap-3 mt-4">
+                    <a href="#" class="btn btn-light btn-lg px-4" style="border-radius: var(--radius-sm); font-weight: 600; color: var(--teal-medical);">
+                        <i class="fas fa-user-plus me-2"></i> Créer mon compte
+                    </a>
+                    <a href="#" class="btn btn-outline-light btn-lg px-4" style="border-radius: var(--radius-sm); font-weight: 600;">
+                        <i class="fas fa-play-circle me-2"></i> Voir la démo
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-4 d-none d-lg-block text-center">
+                <div style="background: rgba(255,255,255,0.1); border-radius: 50%; width: 200px; height: 200px; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                    <i class="fas fa-user-md" style="font-size: 5rem; color: white; opacity: 0.5;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section style="padding: 80px 0; background: var(--gray-mist);">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="badge" style="background: var(--teal-light); color: var(--teal-medical); padding: 6px 16px; border-radius: 50px; font-size: 0.8rem;">Outils pratiques</span>
+            <h2 class="display-5 fw-bold mt-3">Tout pour <span class="text-teal-medical">exercer</span> au quotidien</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="feature-card" style="background: white; border-radius: var(--radius); padding: 28px 24px; transition: var(--transition); box-shadow: 0 2px 12px rgba(0,0,0,0.04); height: 100%;">
+                    <div style="width: 64px; height: 64px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 16px;">
+                        <i class="fas fa-calendar-day" style="font-size: 1.6rem; color: var(--teal-medical);"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">Planning personnalisé</h5>
+                    <p class="text-muted" style="font-size: 0.95rem;">Visualisez vos rendez-vous du jour, gérez vos disponibilités et recevez des notifications.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card" style="background: white; border-radius: var(--radius); padding: 28px 24px; transition: var(--transition); box-shadow: 0 2px 12px rgba(0,0,0,0.04); height: 100%;">
+                    <div style="width: 64px; height: 64px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 16px;">
+                        <i class="fas fa-folder-open" style="font-size: 1.6rem; color: var(--teal-medical);"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">Dossiers patients</h5>
+                    <p class="text-muted" style="font-size: 0.95rem;">Accédez à l'historique médical de vos patients. Rédigez comptes-rendus et prescriptions numériques.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card" style="background: white; border-radius: var(--radius); padding: 28px 24px; transition: var(--transition); box-shadow: 0 2px 12px rgba(0,0,0,0.04); height: 100%;">
+                    <div style="width: 64px; height: 64px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 16px;">
+                        <i class="fas fa-video" style="font-size: 1.6rem; color: var(--teal-medical);"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">Téléconsultation</h5>
+                    <p class="text-muted" style="font-size: 0.95rem;">Réalisez des consultations à distance en audio/vidéo. Idéal pour suivre vos patients à distance.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card" style="background: white; border-radius: var(--radius); padding: 28px 24px; transition: var(--transition); box-shadow: 0 2px 12px rgba(0,0,0,0.04); height: 100%;">
+                    <div style="width: 64px; height: 64px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 16px;">
+                        <i class="fas fa-prescription" style="font-size: 1.6rem; color: var(--teal-medical);"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">Ordonnances numériques</h5>
+                    <p class="text-muted" style="font-size: 0.95rem;">Rédigez et envoyez des ordonnances numériques directement à vos patients.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card" style="background: white; border-radius: var(--radius); padding: 28px 24px; transition: var(--transition); box-shadow: 0 2px 12px rgba(0,0,0,0.04); height: 100%;">
+                    <div style="width: 64px; height: 64px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 16px;">
+                        <i class="fas fa-chart-simple" style="font-size: 1.6rem; color: var(--teal-medical);"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">Statistiques</h5>
+                    <p class="text-muted" style="font-size: 0.95rem;">Suivez vos consultations, votre activité et vos performances avec des indicateurs clairs.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card" style="background: white; border-radius: var(--radius); padding: 28px 24px; transition: var(--transition); box-shadow: 0 2px 12px rgba(0,0,0,0.04); height: 100%;">
+                    <div style="width: 64px; height: 64px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 16px;">
+                        <i class="fas fa-shield-alt" style="font-size: 1.6rem; color: var(--teal-medical);"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">Confidentialité</h5>
+                    <p class="text-muted" style="font-size: 0.95rem;">Accès sécurisé aux dossiers avec traçabilité. Respect du secret médical.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section style="padding: 60px 0; background: white;">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h2 class="display-5 fw-bold">Pourquoi <span class="text-teal-medical">afya</span> ?</h2>
+                <ul class="list-unstyled mt-4">
+                    <li class="mb-3"><i class="fas fa-check-circle text-teal-medical me-3"></i> <strong>Simple</strong> - Interface intuitive, prise en main rapide</li>
+                    <li class="mb-3"><i class="fas fa-check-circle text-teal-medical me-3"></i> <strong>Efficace</strong> - Gagnez du temps au quotidien</li>
+                    <li class="mb-3"><i class="fas fa-check-circle text-teal-medical me-3"></i> <strong>Connecté</strong> - Suivez vos patients en continu</li>
+                    <li class="mb-3"><i class="fas fa-check-circle text-teal-medical me-3"></i> <strong>Sécurisé</strong> - Vos données sont protégées</li>
+                    <li><i class="fas fa-check-circle text-teal-medical me-3"></i> <strong>Gratuit</strong> - Utilisation gratuite au lancement</li>
+                </ul>
+            </div>
+            <div class="col-lg-6 text-center">
+                <div style="background: var(--teal-light); border-radius: var(--radius); padding: 40px;">
+                    <i class="fas fa-stethoscope" style="font-size: 4rem; color: var(--teal-medical);"></i>
+                    <h5 class="fw-bold mt-3">Rejoignez la communauté</h5>
+                    <p class="text-muted">Des centaines de médecins utilisent déjà afya</p>
+                    <a href="#" class="btn btn-afya-primary">
+                        <i class="fas fa-user-plus me-2"></i> Créer mon compte
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .feature-card:hover {
+        transform: translateY(-6px);
+        box-shadow: var(--shadow-soft) !important;
+    }
+    @media (max-width: 768px) {
+        .page-header { padding: 40px 0 60px; }
+        .page-header .display-4 { font-size: 2.2rem; }
+    }
+    @media (max-width: 576px) {
+        .page-header .display-4 { font-size: 1.8rem; }
+        .page-header .btn { width: 100%; }
+        .page-header .d-flex.gap-3 { flex-direction: column; }
+        .page-header .d-flex.gap-3 .btn { width: 100%; }
+    }
+</style>
+{% endblock %}

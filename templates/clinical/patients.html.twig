@@ -1,0 +1,845 @@
+{% extends 'link/sidebar_clinical.html.twig' %}
+
+{% block title %}Gestion des Patients - Clinique{% endblock %}
+
+{% block page_title %}Patients{% endblock %}
+{% block page_subtitle %}Gérez les patients de votre établissement{% endblock %}
+
+{% block body %}
+<!-- ====== STATS CARDS MODERNES ====== -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-lg-6">
+        <div class="stats-card" style="background: white; border-radius: 20px; padding: 24px 28px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03); position: relative; overflow: hidden; transition: all 0.3s ease;">
+            <div style="position: absolute; top: 0; right: 0; width: 120px; height: 120px; background: radial-gradient(circle, rgba(26,140,140,0.04) 0%, transparent 70%); border-radius: 50%;"></div>
+            <div style="position: relative; z-index: 1;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1" style="font-size: 0.75rem; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase;">Total</p>
+                        <h3 class="fw-bold mb-0" style="font-size: 2rem; color: #111827;">156</h3>
+                        <small class="text-success" style="font-size: 0.75rem;"><i class="fas fa-arrow-up me-1"></i> +12 ce mois</small>
+                    </div>
+                    <div style="width: 52px; height: 52px; background: linear-gradient(135deg, #1A8C8C, #105959); border-radius: 16px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(26,140,140,0.25);">
+                        <i class="fas fa-users" style="font-size: 1.3rem; color: white;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-lg-6">
+        <div class="stats-card" style="background: white; border-radius: 20px; padding: 24px 28px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03); position: relative; overflow: hidden; transition: all 0.3s ease;">
+            <div style="position: absolute; top: 0; right: 0; width: 120px; height: 120px; background: radial-gradient(circle, rgba(16,185,129,0.05) 0%, transparent 70%); border-radius: 50%;"></div>
+            <div style="position: relative; z-index: 1;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1" style="font-size: 0.75rem; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase;">Actifs</p>
+                        <h3 class="fw-bold mb-0" style="font-size: 2rem; color: #111827;">142</h3>
+                        <small class="text-success" style="font-size: 0.75rem;"><i class="fas fa-check-circle me-1"></i> En suivi</small>
+                    </div>
+                    <div style="width: 52px; height: 52px; background: linear-gradient(135deg, #10B981, #059669); border-radius: 16px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(16,185,129,0.25);">
+                        <i class="fas fa-user-check" style="font-size: 1.3rem; color: white;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-lg-6">
+        <div class="stats-card" style="background: white; border-radius: 20px; padding: 24px 28px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03); position: relative; overflow: hidden; transition: all 0.3s ease;">
+            <div style="position: absolute; top: 0; right: 0; width: 120px; height: 120px; background: radial-gradient(circle, rgba(59,130,246,0.05) 0%, transparent 70%); border-radius: 50%;"></div>
+            <div style="position: relative; z-index: 1;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1" style="font-size: 0.75rem; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase;">Nouveaux</p>
+                        <h3 class="fw-bold mb-0" style="font-size: 2rem; color: #111827;">12</h3>
+                        <small class="text-primary" style="font-size: 0.75rem;"><i class="fas fa-user-plus me-1"></i> Ce mois</small>
+                    </div>
+                    <div style="width: 52px; height: 52px; background: linear-gradient(135deg, #3B82F6, #2563EB); border-radius: 16px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(59,130,246,0.25);">
+                        <i class="fas fa-user-plus" style="font-size: 1.3rem; color: white;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-lg-6">
+        <div class="stats-card" style="background: white; border-radius: 20px; padding: 24px 28px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03); position: relative; overflow: hidden; transition: all 0.3s ease;">
+            <div style="position: absolute; top: 0; right: 0; width: 120px; height: 120px; background: radial-gradient(circle, rgba(139,92,246,0.05) 0%, transparent 70%); border-radius: 50%;"></div>
+            <div style="position: relative; z-index: 1;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1" style="font-size: 0.75rem; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase;">Consultations</p>
+                        <h3 class="fw-bold mb-0" style="font-size: 2rem; color: #111827;">342</h3>
+                        <small class="text-muted" style="font-size: 0.75rem;"><i class="fas fa-calendar-check me-1"></i> Ce mois</small>
+                    </div>
+                    <div style="width: 52px; height: 52px; background: linear-gradient(135deg, #8B5CF6, #7C3AED); border-radius: 16px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(139,92,246,0.25);">
+                        <i class="fas fa-calendar-check" style="font-size: 1.3rem; color: white;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ====== CARTE PRINCIPALE ====== -->
+<div style="background: white; border-radius: 20px; padding: 28px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03);">
+    <!-- En-tête -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h6 class="fw-bold mb-0" style="font-size: 1.1rem; color: #111827;">
+                <i class="fas fa-users me-2" style="color: var(--teal-medical);"></i>
+                Liste des patients
+                <span style="background: #F3F4F6; color: #6B7280; font-weight: 600; padding: 2px 14px; border-radius: 50px; font-size: 0.75rem; margin-left: 8px;">156</span>
+            </h6>
+        </div>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <!-- Filtres -->
+            <div class="btn-group" role="group" style="border-radius: 12px; overflow: hidden; border: 1px solid #E5E7EB;">
+                <button type="button" class="btn btn-sm btn-afya-primary active" data-filter="all" style="padding: 6px 16px; font-size: 0.8rem; border: none; font-weight: 500;">Tous</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-filter="active" style="padding: 6px 16px; font-size: 0.8rem; border: none; background: transparent; color: #6B7280;">Actifs</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-filter="inactive" style="padding: 6px 16px; font-size: 0.8rem; border: none; background: transparent; color: #6B7280;">Inactifs</button>
+            </div>
+            
+            <!-- Recherche -->
+            <div style="position: relative;">
+                <i class="fas fa-search" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #9CA3AF; font-size: 0.85rem;"></i>
+                <input type="text" id="searchInput" placeholder="Rechercher..." style="padding: 8px 16px 8px 40px; border: 1px solid #E5E7EB; border-radius: 12px; font-size: 0.85rem; width: 200px; transition: all 0.3s; background: #F9FAFB; outline: none;">
+            </div>
+            
+            <!-- Bouton Ajouter -->
+            <button class="btn btn-afya-primary" data-bs-toggle="modal" data-bs-target="#addPatientModal" style="border-radius: 12px; padding: 8px 20px; font-size: 0.85rem; font-weight: 600;">
+                <i class="fas fa-plus me-2"></i> Ajouter
+            </button>
+        </div>
+    </div>
+
+    <!-- ====== TABLEAU ====== -->
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: separate; border-spacing: 0 8px; font-size: 0.9rem;">
+            <thead>
+                <tr>
+                    <th style="padding: 12px 16px; text-align: left; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6B7280; border-bottom: 2px solid #F3F4F6;">Patient</th>
+                    <th style="padding: 12px 16px; text-align: left; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6B7280; border-bottom: 2px solid #F3F4F6;">Contact</th>
+                    <th style="padding: 12px 16px; text-align: left; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6B7280; border-bottom: 2px solid #F3F4F6;">Localisation</th>
+                    <th style="padding: 12px 16px; text-align: center; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6B7280; border-bottom: 2px solid #F3F4F6;">Consultations</th>
+                    <th style="padding: 12px 16px; text-align: center; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6B7280; border-bottom: 2px solid #F3F4F6;">Statut</th>
+                    <th style="padding: 12px 16px; text-align: right; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6B7280; border-bottom: 2px solid #F3F4F6;">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="patientsTableBody">
+                <!-- Patient 1 -->
+                <tr data-status="active" style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); transition: all 0.2s; cursor: default;">
+                    <td style="padding: 14px 16px; border-radius: 12px 0 0 12px; border: none;">
+                        <div class="d-flex align-items-center gap-3">
+                            <div style="width: 44px; height: 44px; background: linear-gradient(135deg, #E8F5F5, #D4EDED); border-radius: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden;">
+                                {% if patient.photo is defined and patient.photo %}
+                                    <img src="{{ asset('uploads/patients/profile/' ~ patient.photo) }}" alt="Photo" style="width: 100%; height: 100%; object-fit: cover;">
+                                {% else %}
+                                    <span class="fw-bold" style="color: var(--teal-medical); font-size: 0.95rem;">AM</span>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <p class="fw-semibold mb-0" style="font-size: 0.95rem; color: #111827;">Ali Mohamed</p>
+                                <small style="color: #9CA3AF; font-size: 0.7rem;">ID: PAT-001</small>
+                                <span class="badge" style="background: #EF4444; color: white; font-size: 0.55rem; padding: 2px 8px; margin-left: 4px;">Nouveau</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <div style="font-size: 0.85rem; color: #374151;">+269 123 45 67</div>
+                        <small style="color: #9CA3AF; font-size: 0.7rem;">ali@email.com</small>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <span style="font-size: 0.85rem; color: #374151;">Moroni</span>
+                        <br>
+                        <small style="color: #9CA3AF; font-size: 0.7rem;">Grande Comore</small>
+                    </td>
+                    <td style="padding: 14px 16px; text-align: center; border: none;">
+                        <span class="fw-semibold" style="font-size: 0.95rem; color: #111827;">12</span>
+                    </td>
+                    <td style="padding: 14px 16px; text-align: center; border: none;">
+                        <span style="background: #D1FAE5; color: #065F46; padding: 4px 14px; border-radius: 50px; font-size: 0.7rem; font-weight: 600;">
+                            <span style="display: inline-block; width: 6px; height: 6px; background: #10B981; border-radius: 50%; margin-right: 6px;"></span> Actif
+                        </span>
+                    </td>
+                    <td style="padding: 14px 16px; text-align: right; border-radius: 0 12px 12px 0; border: none;">
+                        <div style="display: flex; gap: 4px; justify-content: flex-end;">
+                            <button class="btn-action" onclick="viewPatient(1)" title="Voir" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #6B7280; transition: all 0.2s; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                                <i class="fas fa-eye" style="font-size: 0.85rem;"></i>
+                            </button>
+                            <button class="btn-action" onclick="editPatient(1)" title="Modifier" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #6B7280; transition: all 0.2s; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                                <i class="fas fa-edit" style="font-size: 0.85rem;"></i>
+                            </button>
+                            <button class="btn-action" onclick="deletePatient(1)" title="Supprimer" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #EF4444; transition: all 0.2s; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                                <i class="fas fa-trash" style="font-size: 0.85rem;"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+
+                <!-- Patient 2 -->
+                <tr data-status="active" style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); transition: all 0.2s; cursor: default;">
+                    <td style="padding: 14px 16px; border-radius: 12px 0 0 12px; border: none;">
+                        <div class="d-flex align-items-center gap-3">
+                            <div style="width: 44px; height: 44px; background: linear-gradient(135deg, #FCE7F3, #F9A8D4); border-radius: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden;">
+                                {% if patient.photo is defined and patient.photo %}
+                                    <img src="{{ asset('uploads/patients/profile/' ~ patient.photo) }}" alt="Photo" style="width: 100%; height: 100%; object-fit: cover;">
+                                {% else %}
+                                    <span class="fw-bold" style="color: #BE185D; font-size: 0.95rem;">SA</span>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <p class="fw-semibold mb-0" style="font-size: 0.95rem; color: #111827;">Sofia Ahmed</p>
+                                <small style="color: #9CA3AF; font-size: 0.7rem;">ID: PAT-002</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <div style="font-size: 0.85rem; color: #374151;">+269 98 76 54</div>
+                        <small style="color: #9CA3AF; font-size: 0.7rem;">sofia@email.com</small>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <span style="font-size: 0.85rem; color: #374151;">Mutsamudu</span>
+                        <br>
+                        <small style="color: #9CA3AF; font-size: 0.7rem;">Anjouan</small>
+                    </td>
+                    <td style="padding: 14px 16px; text-align: center; border: none;">
+                        <span class="fw-semibold" style="font-size: 0.95rem; color: #111827;">8</span>
+                    </td>
+                    <td style="padding: 14px 16px; text-align: center; border: none;">
+                        <span style="background: #D1FAE5; color: #065F46; padding: 4px 14px; border-radius: 50px; font-size: 0.7rem; font-weight: 600;">
+                            <span style="display: inline-block; width: 6px; height: 6px; background: #10B981; border-radius: 50%; margin-right: 6px;"></span> Actif
+                        </span>
+                    </td>
+                    <td style="padding: 14px 16px; text-align: right; border-radius: 0 12px 12px 0; border: none;">
+                        <div style="display: flex; gap: 4px; justify-content: flex-end;">
+                            <button class="btn-action" onclick="viewPatient(2)" title="Voir" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #6B7280; transition: all 0.2s; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                                <i class="fas fa-eye" style="font-size: 0.85rem;"></i>
+                            </button>
+                            <button class="btn-action" onclick="editPatient(2)" title="Modifier" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #6B7280; transition: all 0.2s; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                                <i class="fas fa-edit" style="font-size: 0.85rem;"></i>
+                            </button>
+                            <button class="btn-action" onclick="deletePatient(2)" title="Supprimer" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #EF4444; transition: all 0.2s; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                                <i class="fas fa-trash" style="font-size: 0.85rem;"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+
+                <!-- Patient 3 -->
+                <tr data-status="inactive" style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); transition: all 0.2s; cursor: default; opacity: 0.7;">
+                    <td style="padding: 14px 16px; border-radius: 12px 0 0 12px; border: none;">
+                        <div class="d-flex align-items-center gap-3">
+                            <div style="width: 44px; height: 44px; background: linear-gradient(135deg, #FEE2E2, #FCA5A5); border-radius: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden;">
+                                {% if patient.photo is defined and patient.photo %}
+                                    <img src="{{ asset('uploads/patients/profile/' ~ patient.photo) }}" alt="Photo" style="width: 100%; height: 100%; object-fit: cover;">
+                                {% else %}
+                                    <span class="fw-bold" style="color: #DC2626; font-size: 0.95rem;">AS</span>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <p class="fw-semibold mb-0" style="font-size: 0.95rem; color: #111827;">Ahmed Saïd</p>
+                                <small style="color: #9CA3AF; font-size: 0.7rem;">ID: PAT-003</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <div style="font-size: 0.85rem; color: #374151;">+269 45 67 89</div>
+                        <small style="color: #9CA3AF; font-size: 0.7rem;">ahmed@email.com</small>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <span style="font-size: 0.85rem; color: #374151;">Moroni</span>
+                        <br>
+                        <small style="color: #9CA3AF; font-size: 0.7rem;">Grande Comore</small>
+                    </td>
+                    <td style="padding: 14px 16px; text-align: center; border: none;">
+                        <span class="fw-semibold" style="font-size: 0.95rem; color: #111827;">5</span>
+                    </td>
+                    <td style="padding: 14px 16px; text-align: center; border: none;">
+                        <span style="background: #FEF3C7; color: #92400E; padding: 4px 14px; border-radius: 50px; font-size: 0.7rem; font-weight: 600;">
+                            <span style="display: inline-block; width: 6px; height: 6px; background: #F59E0B; border-radius: 50%; margin-right: 6px;"></span> Inactif
+                        </span>
+                    </td>
+                    <td style="padding: 14px 16px; text-align: right; border-radius: 0 12px 12px 0; border: none;">
+                        <div style="display: flex; gap: 4px; justify-content: flex-end;">
+                            <button class="btn-action" onclick="viewPatient(3)" title="Voir" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #6B7280; transition: all 0.2s; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                                <i class="fas fa-eye" style="font-size: 0.85rem;"></i>
+                            </button>
+                            <button class="btn-action" onclick="editPatient(3)" title="Modifier" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #6B7280; transition: all 0.2s; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                                <i class="fas fa-edit" style="font-size: 0.85rem;"></i>
+                            </button>
+                            <button class="btn-action" onclick="deletePatient(3)" title="Supprimer" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #EF4444; transition: all 0.2s; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                                <i class="fas fa-trash" style="font-size: 0.85rem;"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+
+                <!-- Patient 4 -->
+                <tr data-status="active" style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); transition: all 0.2s; cursor: default;">
+                    <td style="padding: 14px 16px; border-radius: 12px 0 0 12px; border: none;">
+                        <div class="d-flex align-items-center gap-3">
+                            <div style="width: 44px; height: 44px; background: linear-gradient(135deg, #D1FAE5, #A7F3D0); border-radius: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden;">
+                                {% if patient.photo is defined and patient.photo %}
+                                    <img src="{{ asset('uploads/patients/profile/' ~ patient.photo) }}" alt="Photo" style="width: 100%; height: 100%; object-fit: cover;">
+                                {% else %}
+                                    <span class="fw-bold" style="color: #059669; font-size: 0.95rem;">MA</span>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <p class="fw-semibold mb-0" style="font-size: 0.95rem; color: #111827;">Mariam Abdallah</p>
+                                <small style="color: #9CA3AF; font-size: 0.7rem;">ID: PAT-004</small>
+                                <span class="badge" style="background: #EF4444; color: white; font-size: 0.55rem; padding: 2px 8px; margin-left: 4px;">Nouveau</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <div style="font-size: 0.85rem; color: #374151;">+269 12 34 56</div>
+                        <small style="color: #9CA3AF; font-size: 0.7rem;">mariam@email.com</small>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <span style="font-size: 0.85rem; color: #374151;">Fomboni</span>
+                        <br>
+                        <small style="color: #9CA3AF; font-size: 0.7rem;">Mohéli</small>
+                    </td>
+                    <td style="padding: 14px 16px; text-align: center; border: none;">
+                        <span class="fw-semibold" style="font-size: 0.95rem; color: #111827;">2</span>
+                    </td>
+                    <td style="padding: 14px 16px; text-align: center; border: none;">
+                        <span style="background: #D1FAE5; color: #065F46; padding: 4px 14px; border-radius: 50px; font-size: 0.7rem; font-weight: 600;">
+                            <span style="display: inline-block; width: 6px; height: 6px; background: #10B981; border-radius: 50%; margin-right: 6px;"></span> Actif
+                        </span>
+                    </td>
+                    <td style="padding: 14px 16px; text-align: right; border-radius: 0 12px 12px 0; border: none;">
+                        <div style="display: flex; gap: 4px; justify-content: flex-end;">
+                            <button class="btn-action" onclick="viewPatient(4)" title="Voir" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #6B7280; transition: all 0.2s; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                                <i class="fas fa-eye" style="font-size: 0.85rem;"></i>
+                            </button>
+                            <button class="btn-action" onclick="editPatient(4)" title="Modifier" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #6B7280; transition: all 0.2s; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                                <i class="fas fa-edit" style="font-size: 0.85rem;"></i>
+                            </button>
+                            <button class="btn-action" onclick="deletePatient(4)" title="Supprimer" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #EF4444; transition: all 0.2s; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                                <i class="fas fa-trash" style="font-size: 0.85rem;"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ====== FOOTER ====== -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mt-4 pt-3" style="border-top: 1px solid #F3F4F6;">
+        <span style="font-size: 0.85rem; color: #6B7280;">
+            <span class="fw-semibold" id="displayCount" style="color: #111827;">4</span> patients affichés sur <span class="fw-semibold" style="color: #111827;">156</span>
+        </span>
+        <div style="display: flex; gap: 6px;">
+            <button class="btn-page" style="background: var(--teal-medical); color: white; border: none; padding: 6px 14px; border-radius: 10px; font-size: 0.8rem; font-weight: 600;">1</button>
+            <button class="btn-page" style="background: transparent; color: #6B7280; border: none; padding: 6px 14px; border-radius: 10px; font-size: 0.8rem;">2</button>
+            <button class="btn-page" style="background: transparent; color: #6B7280; border: none; padding: 6px 14px; border-radius: 10px; font-size: 0.8rem;">3</button>
+            <button class="btn-page" style="background: transparent; color: #6B7280; border: none; padding: 6px 14px; border-radius: 10px; font-size: 0.8rem;">
+                <i class="fas fa-chevron-right" style="font-size: 0.7rem;"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ====== ACTIONS RAPIDES ====== -->
+<div class="row g-3 mt-2">
+    <div class="col-md-6">
+        <div style="background: white; border-radius: 16px; padding: 16px 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <h6 class="fw-bold mb-2" style="font-size: 0.85rem;">
+                <i class="fas fa-file-export text-teal-medical me-2"></i>Exporter
+            </h6>
+            <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-outline-secondary" onclick="exportData('pdf')" style="font-size: 0.75rem; border-color: #E5E7EB; border-radius: 10px;">PDF</button>
+                <button class="btn btn-sm btn-outline-secondary" onclick="exportData('excel')" style="font-size: 0.75rem; border-color: #E5E7EB; border-radius: 10px;">Excel</button>
+                <button class="btn btn-sm btn-outline-secondary" onclick="exportData('csv')" style="font-size: 0.75rem; border-color: #E5E7EB; border-radius: 10px;">CSV</button>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div style="background: white; border-radius: 16px; padding: 16px 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <h6 class="fw-bold mb-2" style="font-size: 0.85rem;">
+                <i class="fas fa-bell text-teal-medical me-2"></i>Notifications
+            </h6>
+            <p class="text-muted mb-0" style="font-size: 0.8rem;">
+                <span class="fw-semibold" style="color: #10B981;">12</span> nouveaux patients cette semaine
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- ====== MODAL : AJOUTER/MODIFIER PATIENT ====== -->
+<div class="modal fade" id="addPatientModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 24px; border: none; box-shadow: 0 25px 60px rgba(0,0,0,0.15); overflow: hidden;">
+            <div style="background: linear-gradient(135deg, #1A8C8C, #105959); padding: 24px 30px; position: relative;">
+                <div style="position: absolute; top: -30px; right: -30px; width: 150px; height: 150px; background: rgba(255,255,255,0.05); border-radius: 50%;"></div>
+                <div class="d-flex justify-content-between align-items-center position-relative" style="z-index: 1;">
+                    <div>
+                        <h5 class="modal-title fw-bold text-white" id="formModalTitle">
+                            <i class="fas fa-user-plus me-2"></i>Ajouter un patient
+                        </h5>
+                        <small class="text-white-50" id="formModalSubtitle" style="font-size: 0.85rem;">Remplissez les informations du nouveau patient</small>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+            </div>
+            <form id="patientForm" onsubmit="savePatient(event)" style="padding: 28px 30px 24px;">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Civilité <span style="color: #EF4444;">*</span></label>
+                        <select id="formPatientTitle" class="form-select" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;">
+                            <option value="">Sélectionnez</option>
+                            <option>M.</option>
+                            <option>Mme</option>
+                            <option>Mlle</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Nom <span style="color: #EF4444;">*</span></label>
+                        <input type="text" id="formPatientLastName" class="form-control" placeholder="Ex: Mohamed" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;">
+                    </div>
+                    <div class="col-md-4">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Prénom <span style="color: #EF4444;">*</span></label>
+                        <input type="text" id="formPatientFirstName" class="form-control" placeholder="Ex: Ali" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;">
+                    </div>
+                    <div class="col-md-6">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Téléphone <span style="color: #EF4444;">*</span></label>
+                        <input type="text" id="formPatientPhone" class="form-control" placeholder="+269 123 45 67" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;">
+                    </div>
+                    <div class="col-md-6">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Email</label>
+                        <input type="email" id="formPatientEmail" class="form-control" placeholder="patient@email.com" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;">
+                    </div>
+                    <div class="col-md-4">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Île <span style="color: #EF4444;">*</span></label>
+                        <select id="formPatientIsland" class="form-select" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;">
+                            <option value="">Sélectionnez</option>
+                            <option>Grande Comore</option>
+                            <option>Anjouan</option>
+                            <option>Mohéli</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Ville <span style="color: #EF4444;">*</span></label>
+                        <input type="text" id="formPatientCity" class="form-control" placeholder="Ex: Moroni" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;">
+                    </div>
+                    <div class="col-md-4">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Groupe sanguin</label>
+                        <select id="formPatientBlood" class="form-select" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;">
+                            <option value="">Sélectionnez</option>
+                            <option>A+</option>
+                            <option>A-</option>
+                            <option>B+</option>
+                            <option>B-</option>
+                            <option>AB+</option>
+                            <option>AB-</option>
+                            <option>O+</option>
+                            <option>O-</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Statut</label>
+                        <select id="formPatientStatus" class="form-select" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;">
+                            <option value="active">Actif</option>
+                            <option value="inactive">Inactif</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Nombre de consultations</label>
+                        <input type="number" id="formPatientConsultations" class="form-control" placeholder="Ex: 0" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;">
+                    </div>
+                    
+                    <!-- ====== CHAMPS MOT DE PASSE ====== -->
+                    <div class="col-md-6">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Mot de passe <span style="color: #EF4444;">*</span></label>
+                        <div style="position: relative;">
+                            <input type="password" id="formPatientPassword" class="form-control" placeholder="Minimum 8 caractères" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s; padding-right: 44px;">
+                            <button type="button" onclick="togglePassword('formPatientPassword')" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #9CA3AF; cursor: pointer;">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <small style="color: #9CA3AF; font-size: 0.7rem;">Le mot de passe doit contenir au moins 8 caractères</small>
+                    </div>
+                    <div class="col-md-6">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Confirmer le mot de passe <span style="color: #EF4444;">*</span></label>
+                        <div style="position: relative;">
+                            <input type="password" id="formPatientConfirmPassword" class="form-control" placeholder="Confirmez le mot de passe" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s; padding-right: 44px;">
+                            <button type="button" onclick="togglePassword('formPatientConfirmPassword')" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #9CA3AF; cursor: pointer;">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- ====== PHOTO ====== -->
+                    <div class="col-12">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Photo de profil</label>
+                        <input type="file" id="formPatientPhoto" class="form-control" accept="image/*" style="border-radius: 12px; padding: 8px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;">
+                        <small style="color: #9CA3AF; font-size: 0.7rem;">Formats acceptés : JPG, PNG (max 2MB)</small>
+                    </div>
+                    
+                    <!-- Allergies -->
+                    <div class="col-12">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Allergies connues</label>
+                        <input type="text" id="formPatientAllergies" class="form-control" placeholder="Ex: Pénicilline, arachides..." style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;">
+                    </div>
+                </div>
+                <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px; padding-top: 20px; border-top: 1px solid #F3F4F6;">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 12px; padding: 10px 28px; font-weight: 600;">Annuler</button>
+                    <button type="submit" class="btn btn-afya-primary" style="border-radius: 12px; padding: 10px 28px; font-weight: 600; border: none;">
+                        <i class="fas fa-save me-2"></i> <span id="formSubmitText">Ajouter</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ====== MODAL : VOIR PATIENT ====== -->
+<div class="modal fade" id="viewPatientModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 24px; border: none; box-shadow: 0 25px 60px rgba(0,0,0,0.15); overflow: hidden;">
+            <div style="background: linear-gradient(135deg, #1A8C8C, #105959); padding: 24px 30px; position: relative;">
+                <div style="position: absolute; top: -30px; right: -30px; width: 150px; height: 150px; background: rgba(255,255,255,0.05); border-radius: 50%;"></div>
+                <div class="d-flex align-items-center gap-3 position-relative" style="z-index: 1;">
+                    <div style="width: 56px; height: 56px; background: rgba(255,255,255,0.15); border-radius: 16px; display: flex; align-items: center; justify-content: center; border: 2px solid rgba(255,255,255,0.2); overflow: hidden;">
+                        {% if patient.photo is defined and patient.photo %}
+                            <img src="{{ asset('uploads/patients/profile/' ~ patient.photo) }}" alt="Photo" style="width: 100%; height: 100%; object-fit: cover;">
+                        {% else %}
+                            <span class="fw-bold text-white" id="viewPatientInitials" style="font-size: 1.2rem;">AM</span>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold text-white mb-0" id="viewPatientName">Ali Mohamed</h5>
+                        <small class="text-white-50" id="viewPatientId">ID: PAT-001</small>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal"></button>
+                </div>
+            </div>
+            <div style="padding: 24px 30px;">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 2px;">Nom complet</p>
+                        <p class="fw-semibold mb-0" id="viewPatientFullName" style="font-size: 0.95rem; color: #111827;">Ali Mohamed</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 2px;">Statut</p>
+                        <span class="badge" id="viewPatientStatus" style="background: #D1FAE5; color: #065F46; padding: 6px 16px; border-radius: 50px; font-weight: 600;">Actif</span>
+                    </div>
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 2px;">Téléphone</p>
+                        <p class="fw-semibold mb-0" id="viewPatientPhone" style="font-size: 0.95rem; color: #111827;">+269 123 45 67</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 2px;">Email</p>
+                        <p class="fw-semibold mb-0" id="viewPatientEmail" style="font-size: 0.95rem; color: #111827;">ali@email.com</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 2px;">Île</p>
+                        <p class="fw-semibold mb-0" id="viewPatientIsland" style="font-size: 0.95rem; color: #111827;">Grande Comore</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 2px;">Ville</p>
+                        <p class="fw-semibold mb-0" id="viewPatientCity" style="font-size: 0.95rem; color: #111827;">Moroni</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 2px;">Groupe sanguin</p>
+                        <p class="fw-semibold mb-0" id="viewPatientBlood" style="font-size: 0.95rem; color: #111827;">O+</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 2px;">Consultations</p>
+                        <p class="fw-semibold mb-0" id="viewPatientConsultations" style="font-size: 0.95rem; color: #111827;">12</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 2px;">Inscription</p>
+                        <p class="fw-semibold mb-0" id="viewPatientDate" style="font-size: 0.95rem; color: #111827;">15/07/2026</p>
+                    </div>
+                    <div class="col-12">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 2px;">Allergies</p>
+                        <p class="fw-semibold mb-0" id="viewPatientAllergies" style="font-size: 0.95rem; color: #111827;">Aucune allergie connue</p>
+                    </div>
+                </div>
+            </div>
+            <div style="padding: 16px 30px 24px; border-top: 1px solid #F3F4F6; display: flex; gap: 12px; justify-content: flex-end;">
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 12px; padding: 8px 24px; font-weight: 600;">Fermer</button>
+                <button class="btn btn-afya-primary" onclick="editPatientFromView()" style="border-radius: 12px; padding: 8px 24px; font-weight: 600; border: none;">
+                    <i class="fas fa-edit me-2"></i> Modifier
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ====== MODAL : CONFIRMATION ====== -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content" style="border-radius: 24px; border: none; box-shadow: 0 25px 60px rgba(0,0,0,0.15); padding: 24px; text-align: center;">
+            <div style="width: 56px; height: 56px; background: #FEF3C7; border-radius: 16px; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
+                <i class="fas fa-exclamation-triangle" style="font-size: 1.5rem; color: #D97706;"></i>
+            </div>
+            <h5 class="fw-bold" id="confirmTitle" style="color: #111827;">Confirmer l'action</h5>
+            <p class="text-muted" id="confirmMessage" style="font-size: 0.9rem;">Êtes-vous sûr de vouloir effectuer cette action ?</p>
+            <div style="display: flex; gap: 12px; justify-content: center; margin-top: 16px;">
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 12px; padding: 8px 24px; font-weight: 600;">Annuler</button>
+                <button class="btn btn-danger" id="confirmActionBtn" style="border-radius: 12px; padding: 8px 24px; font-weight: 600; border: none;">
+                    <i class="fas fa-check me-2"></i> Confirmer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// ====== TOGGLE PASSWORD ======
+function togglePassword(inputId) {
+    const input = document.getElementById(inputId);
+    const icon = input.nextElementSibling.querySelector('i');
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+    } else {
+        input.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+    }
+}
+
+// ====== DONNÉES PATIENTS ======
+const patientData = {
+    1: { name: 'Ali Mohamed', id: 'PAT-001', phone: '+269 123 45 67', email: 'ali@email.com', island: 'Grande Comore', city: 'Moroni', blood: 'O+', consultations: 12, allergies: 'Aucune allergie connue', date: '15/07/2026', initials: 'AM', status: 'active', photo: null },
+    2: { name: 'Sofia Ahmed', id: 'PAT-002', phone: '+269 98 76 54', email: 'sofia@email.com', island: 'Anjouan', city: 'Mutsamudu', blood: 'A+', consultations: 8, allergies: 'Pénicilline', date: '14/07/2026', initials: 'SA', status: 'active', photo: null },
+    3: { name: 'Ahmed Saïd', id: 'PAT-003', phone: '+269 45 67 89', email: 'ahmed@email.com', island: 'Grande Comore', city: 'Moroni', blood: 'B+', consultations: 5, allergies: 'Arachides', date: '10/07/2026', initials: 'AS', status: 'inactive', photo: null },
+    4: { name: 'Mariam Abdallah', id: 'PAT-004', phone: '+269 12 34 56', email: 'mariam@email.com', island: 'Mohéli', city: 'Fomboni', blood: 'AB+', consultations: 2, allergies: 'Aucune allergie connue', date: 'Aujourd\'hui', initials: 'MA', status: 'active', photo: null }
+};
+
+let currentViewId = null;
+let editId = null;
+
+// ====== VOIR ======
+function viewPatient(id) {
+    currentViewId = id;
+    const data = patientData[id];
+    if (!data) return;
+    document.getElementById('viewPatientName').textContent = data.name;
+    document.getElementById('viewPatientId').textContent = `ID: ${data.id}`;
+    document.getElementById('viewPatientInitials').textContent = data.initials;
+    document.getElementById('viewPatientFullName').textContent = data.name;
+    document.getElementById('viewPatientPhone').textContent = data.phone;
+    document.getElementById('viewPatientEmail').textContent = data.email;
+    document.getElementById('viewPatientIsland').textContent = data.island;
+    document.getElementById('viewPatientCity').textContent = data.city;
+    document.getElementById('viewPatientBlood').textContent = data.blood;
+    document.getElementById('viewPatientConsultations').textContent = data.consultations;
+    document.getElementById('viewPatientDate').textContent = data.date;
+    document.getElementById('viewPatientAllergies').textContent = data.allergies;
+    const statusColors = { 'active': { bg: '#D1FAE5', color: '#065F46', text: 'Actif' }, 'inactive': { bg: '#FEF3C7', color: '#92400E', text: 'Inactif' } };
+    const status = statusColors[data.status];
+    const statusBadge = document.getElementById('viewPatientStatus');
+    statusBadge.textContent = status.text;
+    statusBadge.style.background = status.bg;
+    statusBadge.style.color = status.color;
+    new bootstrap.Modal(document.getElementById('viewPatientModal')).show();
+}
+
+// ====== MODIFIER ======
+function editPatient(id) {
+    editId = id;
+    const data = patientData[id];
+    if (!data) return;
+    document.getElementById('formModalTitle').innerHTML = `<i class="fas fa-edit me-2"></i>Modifier le patient`;
+    document.getElementById('formModalSubtitle').textContent = `Modifiez les informations de ${data.name}`;
+    document.getElementById('formSubmitText').textContent = 'Modifier';
+    document.getElementById('formPatientTitle').value = data.name.split(' ')[0] === 'Mme' ? 'Mme' : data.name.split(' ')[0] === 'Mlle' ? 'Mlle' : 'M.';
+    document.getElementById('formPatientLastName').value = data.name.split(' ').slice(-1)[0];
+    document.getElementById('formPatientFirstName').value = data.name.split(' ').slice(0, -1).join(' ');
+    document.getElementById('formPatientPhone').value = data.phone;
+    document.getElementById('formPatientEmail').value = data.email;
+    document.getElementById('formPatientIsland').value = data.island;
+    document.getElementById('formPatientCity').value = data.city;
+    document.getElementById('formPatientBlood').value = data.blood;
+    document.getElementById('formPatientStatus').value = data.status;
+    document.getElementById('formPatientConsultations').value = data.consultations;
+    document.getElementById('formPatientAllergies').value = data.allergies;
+    document.getElementById('formPatientPassword').value = '';
+    document.getElementById('formPatientConfirmPassword').value = '';
+    new bootstrap.Modal(document.getElementById('addPatientModal')).show();
+}
+
+function editPatientFromView() {
+    document.getElementById('viewPatientModal').querySelector('.btn-close').click();
+    setTimeout(() => editPatient(currentViewId), 300);
+}
+
+// ====== AJOUTER ======
+document.querySelector('[data-bs-target="#addPatientModal"]').addEventListener('click', function() {
+    editId = null;
+    document.getElementById('formModalTitle').innerHTML = `<i class="fas fa-user-plus me-2"></i>Ajouter un patient`;
+    document.getElementById('formModalSubtitle').textContent = 'Remplissez les informations du nouveau patient';
+    document.getElementById('formSubmitText').textContent = 'Ajouter';
+    document.getElementById('patientForm').reset();
+});
+
+function savePatient(e) {
+    e.preventDefault();
+    const lastName = document.getElementById('formPatientLastName').value;
+    const firstName = document.getElementById('formPatientFirstName').value;
+    const password = document.getElementById('formPatientPassword').value;
+    const confirmPassword = document.getElementById('formPatientConfirmPassword').value;
+    
+    if (!lastName || !firstName) { alert('Veuillez remplir le nom et prénom.'); return; }
+    if (password && password.length < 8) { alert('Le mot de passe doit contenir au moins 8 caractères.'); return; }
+    if (password && password !== confirmPassword) { alert('Les mots de passe ne correspondent pas.'); return; }
+    
+    alert(`Patient ${editId ? 'modifié' : 'ajouté'} avec succès !`);
+    const modal = bootstrap.Modal.getInstance(document.getElementById('addPatientModal'));
+    modal.hide();
+    location.reload();
+}
+
+// ====== SUPPRIMER ======
+function deletePatient(id) {
+    const data = patientData[id];
+    document.getElementById('confirmTitle').textContent = 'Supprimer le patient';
+    document.getElementById('confirmMessage').textContent = `Voulez-vous supprimer "${data.name}" ? Cette action est irréversible.`;
+    document.getElementById('confirmActionBtn').className = 'btn btn-danger';
+    document.getElementById('confirmActionBtn').innerHTML = '<i class="fas fa-trash me-2"></i> Supprimer';
+    document.getElementById('confirmActionBtn').onclick = function() {
+        alert('Patient supprimé avec succès !');
+        document.getElementById('confirmModal').querySelector('.btn-close').click();
+        location.reload();
+    };
+    new bootstrap.Modal(document.getElementById('confirmModal')).show();
+}
+
+// ====== FILTRES ======
+document.querySelectorAll('#filterGroup .btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('#filterGroup .btn').forEach(b => {
+            b.classList.remove('btn-afya-primary', 'active');
+            b.style.background = 'transparent';
+            b.style.color = '#6B7280';
+        });
+        this.classList.add('btn-afya-primary', 'active');
+        this.style.background = 'var(--teal-medical)';
+        this.style.color = 'white';
+        const filter = this.dataset.filter;
+        const rows = document.querySelectorAll('#patientsTableBody tr');
+        let visible = 0;
+        rows.forEach(row => {
+            const status = row.dataset.status;
+            if (filter === 'all' || status === filter) {
+                row.style.display = '';
+                visible++;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+        document.getElementById('displayCount').textContent = visible;
+    });
+});
+
+// ====== RECHERCHE ======
+document.getElementById('searchInput').addEventListener('input', function() {
+    const query = this.value.toLowerCase();
+    const rows = document.querySelectorAll('#patientsTableBody tr');
+    let visible = 0;
+    rows.forEach(row => {
+        if (row.textContent.toLowerCase().includes(query)) {
+            row.style.display = '';
+            visible++;
+        } else {
+            row.style.display = 'none';
+        }
+    });
+    document.getElementById('displayCount').textContent = visible;
+});
+
+// ====== EXPORT ======
+function exportData(format) {
+    const formats = { 'pdf': 'PDF', 'excel': 'Excel', 'csv': 'CSV' };
+    alert(`Export des données au format ${formats[format]} démarré...`);
+}
+
+// ====== STYLES ======
+document.querySelectorAll('.btn-action').forEach(btn => {
+    btn.addEventListener('mouseenter', function() {
+        this.style.background = '#F3F4F6';
+        this.style.transform = 'scale(1.05)';
+    });
+    btn.addEventListener('mouseleave', function() {
+        this.style.background = 'none';
+        this.style.transform = 'scale(1)';
+    });
+});
+
+document.querySelectorAll('#patientsTableBody tr').forEach(row => {
+    row.addEventListener('mouseenter', function() {
+        this.style.boxShadow = '0 4px 12px rgba(0,0,0,0.06)';
+        this.style.transform = 'scale(1.01)';
+    });
+    row.addEventListener('mouseleave', function() {
+        this.style.boxShadow = '0 1px 3px rgba(0,0,0,0.04)';
+        this.style.transform = 'scale(1)';
+    });
+});
+</script>
+
+<style>
+    .stats-card {
+        transition: all 0.3s ease;
+    }
+    .stats-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 40px rgba(0,0,0,0.06) !important;
+    }
+    
+    .btn-afya-primary {
+        background: linear-gradient(135deg, #1A8C8C, #105959);
+        color: white;
+        border: none;
+        transition: all 0.3s;
+    }
+    .btn-afya-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(26,140,140,0.3);
+        color: white;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #1A8C8C;
+        box-shadow: 0 0 0 4px rgba(26,140,140,0.08);
+    }
+    
+    .btn-action {
+        transition: all 0.2s;
+    }
+    
+    .btn-page {
+        transition: all 0.2s;
+        cursor: pointer;
+    }
+    .btn-page:hover {
+        background: var(--teal-light) !important;
+        color: var(--teal-medical) !important;
+    }
+    
+    @media (max-width: 768px) {
+        .stats-card { padding: 16px 20px !important; }
+        .stats-card h3 { font-size: 1.5rem !important; }
+        .stats-card div[style*="width: 52px"] { width: 44px !important; height: 44px !important; }
+        .btn-group { flex-wrap: wrap; }
+        #searchInput { width: 140px !important; }
+    }
+    @media (max-width: 576px) {
+        .stats-card h3 { font-size: 1.2rem !important; }
+        .stats-card div[style*="width: 52px"] { width: 40px !important; height: 40px !important; }
+        #searchInput { width: 100% !important; }
+        .modal-content { border-radius: 16px !important; }
+        .modal-body { padding: 16px !important; }
+        .table td, .table th { padding: 8px !important; }
+    }
+</style>
+{% endblock %}

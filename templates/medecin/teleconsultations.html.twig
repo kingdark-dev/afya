@@ -1,0 +1,1382 @@
+{% extends 'link/sidebar_medecin.html.twig' %}
+
+{% block title %}Téléconsultations - Médecin{% endblock %}
+
+{% block page_title %}Téléconsultations{% endblock %}
+{% block page_subtitle %}Consultez vos patients à distance en toute sécurité{% endblock %}
+
+{% block body %}
+<!-- ====== STATS RAPIDES ====== -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: 16px; padding: 16px 20px; border-left: 4px solid var(--teal-medical); box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">Total</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem;" id="statsTotal">0</h4>
+            <small class="text-muted" style="font-size: 0.7rem;">Téléconsultations</small>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: 16px; padding: 16px 20px; border-left: 4px solid #10B981; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">En cours</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem; color: #10B981;" id="statsEnCours">0</h4>
+            <small class="text-muted" style="font-size: 0.7rem;">Appels actifs</small>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: 16px; padding: 16px 20px; border-left: 4px solid #F59E0B; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">En attente</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem; color: #F59E0B;" id="statsEnAttente">0</h4>
+            <small class="text-muted" style="font-size: 0.7rem;">À démarrer</small>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: 16px; padding: 16px 20px; border-left: 4px solid #8B5CF6; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">Terminées</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem; color: #8B5CF6;" id="statsTerminees">0</h4>
+            <small class="text-muted" style="font-size: 0.7rem;">Ce mois</small>
+        </div>
+    </div>
+</div>
+
+<!-- ====== FILTRES ET RECHERCHE ====== -->
+<div style="background: white; border-radius: 20px; padding: 16px 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03); margin-bottom: 24px;">
+    <div class="d-flex flex-wrap align-items-center gap-3">
+        <div class="btn-group" role="group" id="filterGroup" style="border-radius: 12px; overflow: hidden; border: 1px solid #E5E7EB;">
+            <button type="button" class="btn btn-sm btn-afya-primary active" data-filter="all" style="padding: 6px 16px; font-size: 0.8rem; border: none; font-weight: 500;">Toutes</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-filter="en_cours" style="padding: 6px 16px; font-size: 0.8rem; border: none; background: transparent; color: #6B7280;">En cours</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-filter="en_attente" style="padding: 6px 16px; font-size: 0.8rem; border: none; background: transparent; color: #6B7280;">En attente</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-filter="terminee" style="padding: 6px 16px; font-size: 0.8rem; border: none; background: transparent; color: #6B7280;">Terminées</button>
+        </div>
+        
+        <div style="position: relative; flex: 1; min-width: 200px;">
+            <i class="fas fa-search" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #9CA3AF; font-size: 0.85rem;"></i>
+            <input type="text" id="searchInput" placeholder="Rechercher un patient..." style="width: 100%; padding: 8px 16px 8px 40px; border: 1px solid #E5E7EB; border-radius: 12px; font-size: 0.85rem; transition: all 0.3s; background: #F9FAFB; outline: none;">
+        </div>
+        
+        <button class="btn btn-afya-primary" onclick="openNewTeleconsultationModal()" style="border-radius: 12px; padding: 8px 20px; white-space: nowrap;">
+            <i class="fas fa-video me-2"></i>Nouvel appel
+        </button>
+    </div>
+</div>
+
+<!-- ====== GRILLE DES TÉLÉCONSULTATIONS ====== -->
+<div class="row g-4" id="teleconsultationsGrid"></div>
+
+<!-- ====== PAGINATION ====== -->
+<div class="d-flex flex-wrap justify-content-between align-items-center mt-4 pt-3" style="border-top: 1px solid #F3F4F6;">
+    <span style="font-size: 0.85rem; color: #6B7280;">
+        <span class="fw-semibold" id="displayCount" style="color: #111827;">0</span> téléconsultations affichées sur <span class="fw-semibold" style="color: #111827;" id="totalDisplayCount">0</span>
+    </span>
+    <div style="display: flex; gap: 6px;" id="paginationControls"></div>
+</div>
+
+<!-- ====== MODAL : NOUVELLE TÉLÉCONSULTATION ====== -->
+<div class="modal fade" id="newTeleconsultationModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 24px; border: none; box-shadow: 0 25px 60px rgba(0,0,0,0.15); overflow: hidden;">
+            <div style="background: linear-gradient(135deg, #0F766E, #1A8C8C); padding: 20px 30px; position: relative;">
+                <div style="position: absolute; top: -30px; right: -30px; width: 150px; height: 150px; background: rgba(255,255,255,0.05); border-radius: 50%;"></div>
+                <div class="d-flex align-items-center gap-3 position-relative" style="z-index: 1;">
+                    <div style="width: 48px; height: 48px; background: rgba(255,255,255,0.15); border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid rgba(255,255,255,0.2);">
+                        <i class="fas fa-video" style="color: white; font-size: 1.2rem;"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold text-white mb-0">Nouvelle téléconsultation</h5>
+                        <small class="text-white-50">Démarrez un appel avec un patient</small>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal"></button>
+                </div>
+            </div>
+            <div style="padding: 24px 30px;">
+                <form id="newTeleconsultationForm">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Patient *</label>
+                            <select class="form-select" id="teleconsultationPatient" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB;"></select>
+                        </div>
+                        <div class="col-md-6">
+                            <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Date *</label>
+                            <input type="date" class="form-control" id="teleconsultationDate" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB;" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Heure *</label>
+                            <input type="time" class="form-control" id="teleconsultationHeure" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB;" required>
+                        </div>
+                        <div class="col-12">
+                            <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Motif *</label>
+                            <textarea class="form-control" id="teleconsultationMotif" rows="2" placeholder="Motif de la téléconsultation..." style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB;" required></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Type d'appel</label>
+                            <select class="form-select" id="teleconsultationType" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB;">
+                                <option value="video">📹 Vidéo</option>
+                                <option value="audio">🎤 Audio</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div style="padding: 16px 30px 24px; border-top: 1px solid #F3F4F6; display: flex; gap: 12px; justify-content: flex-end;">
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 12px; padding: 8px 24px; font-weight: 600;">Annuler</button>
+                <button class="btn btn-afya-primary" onclick="createTeleconsultation()" style="border-radius: 12px; padding: 8px 24px; font-weight: 600; border: none;">
+                    <i class="fas fa-video me-2"></i> Démarrer l'appel
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ====== MODAL : SALLE DE TÉLÉCONSULTATION ====== -->
+<div class="modal fade" id="callModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 24px; border: none; box-shadow: 0 25px 60px rgba(0,0,0,0.25); overflow: hidden; background: #0f0f1a;">
+            <!-- En-tête -->
+            <div style="background: rgba(255,255,255,0.03); backdrop-filter: blur(10px); padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.05);">
+                <div class="d-flex align-items-center gap-3">
+                    <div style="width: 40px; height: 40px; background: rgba(255,255,255,0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid rgba(255,255,255,0.1);">
+                        <span class="fw-bold" style="color: white; font-size: 0.9rem;" id="callPatientInitials">AM</span>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold text-white mb-0" id="callPatientName">-</h6>
+                        <small class="text-white-50" id="callStatus">
+                            <span style="display: inline-block; width: 8px; height: 8px; background: #10B981; border-radius: 50%; margin-right: 6px; animation: pulse-dot 1.5s infinite;"></span>
+                            En cours
+                        </small>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <span class="badge" style="background: rgba(255,255,255,0.08); color: white; padding: 6px 16px; font-family: monospace; font-size: 0.9rem; letter-spacing: 1px;" id="callTimer">00:00</span>
+                    <button class="btn btn-danger" onclick="endCall()" style="border-radius: 50%; width: 40px; height: 40px; padding: 0; border: none; background: #EF4444; transition: all 0.3s;">
+                        <i class="fas fa-phone-slash"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Corps - Vue principale -->
+            <div style="padding: 20px; position: relative; min-height: 450px; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at center, #1a1a2e 0%, #0f0f1a 100%);">
+                <!-- Vidéo du patient (simulée) -->
+                <div id="patientVideoContainer" style="width: 100%; max-width: 800px; aspect-ratio: 16/9; background: linear-gradient(135deg, #1a1a2e, #16213e); border-radius: 16px; position: relative; overflow: hidden; border: 1px solid rgba(255,255,255,0.05);">
+                    <!-- Simulation de la vidéo du patient -->
+                    <div id="patientVideoSimulation" style="width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(135deg, #1a1a2e 0%, #2d2d4e 100%);">
+                        <div style="width: 100px; height: 100px; background: linear-gradient(135deg, #0F766E, #1A8C8C); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; border: 3px solid rgba(255,255,255,0.1);">
+                            <i class="fas fa-user" style="color: white; font-size: 2.5rem;"></i>
+                        </div>
+                        <h5 class="text-white" id="callPatientFullName" style="font-weight: 600;">Patient</h5>
+                        <p class="text-white-50" style="font-size: 0.85rem; margin-bottom: 0;" id="callPatientMotif">-</p>
+                        
+                        <!-- Statut de connexion -->
+                        <div style="position: absolute; bottom: 16px; right: 16px; background: rgba(0,0,0,0.6); border-radius: 8px; padding: 4px 12px; display: flex; align-items: center; gap: 6px;">
+                            <span style="display: inline-block; width: 8px; height: 8px; background: #10B981; border-radius: 50%; animation: pulse-dot 1.5s infinite;"></span>
+                            <small style="color: #10B981; font-size: 0.7rem;">Connecté</small>
+                        </div>
+                        
+                        <!-- Indicateur de qualité -->
+                        <div style="position: absolute; top: 16px; right: 16px; background: rgba(0,0,0,0.5); border-radius: 8px; padding: 4px 10px;">
+                            <small style="color: #10B981; font-size: 0.65rem;"><i class="fas fa-signal me-1"></i> HD</small>
+                        </div>
+                        
+                        <!-- Nom du patient en overlay -->
+                        <div style="position: absolute; bottom: 16px; left: 16px; background: rgba(0,0,0,0.5); border-radius: 8px; padding: 4px 12px;">
+                            <small style="color: white; font-size: 0.7rem;" id="callPatientNameOverlay">-</small>
+                        </div>
+                    </div>
+                    
+                    <!-- Overlay de connexion -->
+                    <div id="callOverlay" style="position: absolute; inset: 0; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.5s; pointer-events: none;">
+                        <div style="text-align: center;">
+                            <div style="width: 60px; height: 60px; border: 3px solid rgba(255,255,255,0.1); border-top-color: #0F766E; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 12px;"></div>
+                            <p class="text-white" style="font-size: 0.9rem;">Connexion en cours...</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Mini vue du médecin (caméra locale) -->
+                <div id="doctorVideoContainer" style="position: absolute; bottom: 30px; right: 30px; width: 200px; height: 150px; background: #1a1a2e; border-radius: 16px; overflow: hidden; border: 2px solid rgba(255,255,255,0.15); box-shadow: 0 8px 32px rgba(0,0,0,0.5); cursor: pointer; transition: all 0.3s;" onclick="toggleCam()">
+                    <!-- Simulation de la caméra du médecin -->
+                    <div id="doctorVideoSimulation" style="width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(135deg, #1a1a2e 0%, #2d2d4e 100%);">
+                        <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #0F766E, #1A8C8C); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 6px; border: 2px solid rgba(255,255,255,0.1);">
+                            <i class="fas fa-user-md" style="color: white; font-size: 1.5rem;"></i>
+                        </div>
+                        <small style="color: rgba(255,255,255,0.3); font-size: 0.55rem;">Vous</small>
+                    </div>
+                    <!-- Statut de la caméra -->
+                    <div style="position: absolute; bottom: 6px; left: 8px;">
+                        <span style="display: inline-block; width: 6px; height: 6px; background: #10B981; border-radius: 50%;"></span>
+                        <small style="color: #10B981; font-size: 0.5rem; margin-left: 4px;">En direct</small>
+                    </div>
+                    <!-- Indicateur de sourdine -->
+                    <div id="micStatusIndicator" style="position: absolute; top: 6px; right: 8px; display: none;">
+                        <i class="fas fa-microphone-slash" style="color: #EF4444; font-size: 0.7rem;"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Contrôles -->
+            <div style="background: rgba(255,255,255,0.03); backdrop-filter: blur(10px); padding: 16px 24px; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; border-top: 1px solid rgba(255,255,255,0.05);">
+                <button class="call-control" onclick="toggleMic()" id="micBtn" style="width: 48px; height: 48px; border-radius: 50%; border: none; background: rgba(255,255,255,0.08); color: white; transition: all 0.3s; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-microphone" id="micIcon" style="font-size: 1.1rem;"></i>
+                </button>
+                <button class="call-control" onclick="toggleCam()" id="camBtn" style="width: 48px; height: 48px; border-radius: 50%; border: none; background: rgba(255,255,255,0.08); color: white; transition: all 0.3s; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-video" id="camIcon" style="font-size: 1.1rem;"></i>
+                </button>
+                <button class="call-control" onclick="toggleScreenShare()" style="width: 48px; height: 48px; border-radius: 50%; border: none; background: rgba(255,255,255,0.08); color: white; transition: all 0.3s; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-desktop" style="font-size: 1.1rem;"></i>
+                </button>
+                <button class="call-control" onclick="toggleChat()" style="width: 48px; height: 48px; border-radius: 50%; border: none; background: rgba(255,255,255,0.08); color: white; transition: all 0.3s; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-comment" style="font-size: 1.1rem;"></i>
+                </button>
+                <button class="call-control" onclick="toggleRecord()" style="width: 48px; height: 48px; border-radius: 50%; border: none; background: rgba(255,255,255,0.08); color: white; transition: all 0.3s; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-circle" id="recordIcon" style="font-size: 0.9rem; color: #EF4444;"></i>
+                </button>
+                <button onclick="endCall()" style="width: 48px; height: 48px; border-radius: 50%; border: none; background: #EF4444; color: white; transition: all 0.3s; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-phone-slash" style="font-size: 1.1rem;"></i>
+                </button>
+            </div>
+            
+            <!-- Pied de page -->
+            <div style="background: rgba(255,255,255,0.02); padding: 8px 24px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.03);">
+                <div style="color: rgba(255,255,255,0.2); font-size: 0.65rem;">
+                    <i class="fas fa-lock me-1"></i> Appel sécurisé (chiffré de bout en bout)
+                </div>
+                <div style="color: rgba(255,255,255,0.15); font-size: 0.6rem;">
+                    <i class="fas fa-signal me-1"></i> Qualité: Excellente
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ====== MODAL : CHAT ====== -->
+<div class="modal fade" id="chatModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-end" style="margin: 12px;">
+        <div class="modal-content" style="border-radius: 16px; border: none; box-shadow: 0 25px 60px rgba(0,0,0,0.3); background: #1a1a2e; max-width: 350px; overflow: hidden;">
+            <div style="background: rgba(255,255,255,0.05); padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.05);">
+                <h6 class="text-white mb-0" style="font-weight: 600;"><i class="fas fa-comment me-2"></i>Chat</h6>
+                <button class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div style="padding: 16px; min-height: 200px; max-height: 300px; overflow-y: auto;" id="chatMessages">
+                <div class="d-flex mb-2">
+                    <div style="background: rgba(255,255,255,0.05); border-radius: 12px; padding: 8px 12px; max-width: 80%; color: #D1D5DB; font-size: 0.85rem;">
+                        <span style="font-weight: 600; color: #10B981; font-size: 0.7rem;">Patient</span><br>
+                        Bonjour docteur, je suis prêt pour l'appel.
+                    </div>
+                </div>
+                <div class="d-flex justify-content-end mb-2">
+                    <div style="background: #0F766E; border-radius: 12px; padding: 8px 12px; max-width: 80%; color: white; font-size: 0.85rem;">
+                        <span style="font-weight: 600; color: rgba(255,255,255,0.7); font-size: 0.7rem;">Vous</span><br>
+                        Bonjour, je vous écoute.
+                    </div>
+                </div>
+            </div>
+            <div style="padding: 12px 16px; border-top: 1px solid rgba(255,255,255,0.05);">
+                <div class="input-group">
+                    <input type="text" class="form-control" id="chatInput" placeholder="Écrire un message..." style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.05); color: white; border-radius: 12px 0 0 12px; font-size: 0.85rem;">
+                    <button class="btn btn-afya-primary" onclick="sendChatMessage()" style="border-radius: 0 12px 12px 0; padding: 8px 16px; border: none;">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ====== MODAL : VOIR TÉLÉCONSULTATION ====== -->
+<div class="modal fade" id="viewTeleconsultationModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 24px; border: none; box-shadow: 0 25px 60px rgba(0,0,0,0.15); overflow: hidden;">
+            <div style="background: linear-gradient(135deg, #0F766E, #1A8C8C); padding: 20px 30px; position: relative;">
+                <div style="position: absolute; top: -30px; right: -30px; width: 150px; height: 150px; background: rgba(255,255,255,0.05); border-radius: 50%;"></div>
+                <div class="d-flex align-items-center gap-3 position-relative" style="z-index: 1;">
+                    <div style="width: 56px; height: 56px; background: rgba(255,255,255,0.15); border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid rgba(255,255,255,0.2);">
+                        <span class="fw-bold" style="color: white; font-size: 1.2rem;" id="viewTeleconsultationInitials">AM</span>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold text-white mb-0" id="viewTeleconsultationPatient">-</h5>
+                        <small class="text-white-50" id="viewTeleconsultationId">ID: -</small>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal"></button>
+                </div>
+            </div>
+            <div style="padding: 24px 30px;">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Patient</p>
+                        <p class="fw-semibold" id="viewTeleconsultationPatientName" style="color: #111827;">-</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Statut</p>
+                        <span class="badge-status" id="viewTeleconsultationStatus" style="padding: 4px 14px; border-radius: 50px; font-size: 0.7rem; font-weight: 600;">-</span>
+                    </div>
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Date</p>
+                        <p class="fw-semibold" id="viewTeleconsultationDate" style="color: #111827;">-</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Heure</p>
+                        <p class="fw-semibold" id="viewTeleconsultationHeure" style="color: #111827;">-</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Type</p>
+                        <p class="fw-semibold" id="viewTeleconsultationType" style="color: #111827;">-</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Durée</p>
+                        <p class="fw-semibold" id="viewTeleconsultationDuree" style="color: #111827;">-</p>
+                    </div>
+                    <div class="col-12">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Motif</p>
+                        <p class="fw-semibold" id="viewTeleconsultationMotif" style="color: #111827; font-size: 0.95rem;">-</p>
+                    </div>
+                    <div class="col-12" id="viewTeleconsultationNotesContainer" style="display: none;">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Notes</p>
+                        <div style="background: #F9FAFB; border-radius: 12px; padding: 12px;">
+                            <p class="fw-semibold" id="viewTeleconsultationNotes" style="color: #111827; margin-bottom: 0;">-</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div style="padding: 16px 30px 24px; border-top: 1px solid #F3F4F6; display: flex; gap: 12px; justify-content: flex-end;">
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 12px; padding: 8px 24px; font-weight: 600;">Fermer</button>
+                <button class="btn btn-afya-primary" id="viewTeleconsultationCallBtn" style="border-radius: 12px; padding: 8px 24px; font-weight: 600; border: none;">
+                    <i class="fas fa-phone me-2"></i> Appeler
+                </button>
+                <button class="btn btn-success" id="viewTeleconsultationNotesBtn" style="border-radius: 12px; padding: 8px 24px; font-weight: 600; border: none; background: #10B981; color: white; display: none;">
+                    <i class="fas fa-notes-medical me-2"></i> Ajouter des notes
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ====== MODAL : AJOUTER NOTES ====== -->
+<div class="modal fade" id="addNotesModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 24px; border: none; box-shadow: 0 25px 60px rgba(0,0,0,0.15); overflow: hidden;">
+            <div style="background: linear-gradient(135deg, #0F766E, #1A8C8C); padding: 20px 30px; position: relative;">
+                <div style="position: absolute; top: -30px; right: -30px; width: 150px; height: 150px; background: rgba(255,255,255,0.05); border-radius: 50%;"></div>
+                <div class="d-flex align-items-center gap-3 position-relative" style="z-index: 1;">
+                    <div style="width: 48px; height: 48px; background: rgba(255,255,255,0.15); border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid rgba(255,255,255,0.2);">
+                        <i class="fas fa-notes-medical" style="color: white; font-size: 1.2rem;"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold text-white mb-0">Notes de consultation</h5>
+                        <small class="text-white-50" id="notesPatientName">-</small>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal"></button>
+                </div>
+            </div>
+            <div style="padding: 24px 30px;">
+                <form id="addNotesForm">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Diagnostic</label>
+                            <input type="text" class="form-control" id="notesDiagnostic" placeholder="Ex: Hypertension artérielle" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB;">
+                        </div>
+                        <div class="col-12">
+                            <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Prescriptions</label>
+                            <textarea class="form-control" id="notesPrescriptions" rows="2" placeholder="Médicaments prescrits..." style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB;"></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Recommandations</label>
+                            <textarea class="form-control" id="notesRecommandations" rows="2" placeholder="Recommandations pour le patient..." style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB;"></textarea>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div style="padding: 16px 30px 24px; border-top: 1px solid #F3F4F6; display: flex; gap: 12px; justify-content: flex-end;">
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 12px; padding: 8px 24px; font-weight: 600;">Annuler</button>
+                <button class="btn btn-afya-primary" onclick="saveNotes()" style="border-radius: 12px; padding: 8px 24px; font-weight: 600; border: none;">
+                    <i class="fas fa-save me-2"></i> Enregistrer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ====== MODAL : CONFIRMATION ====== -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content" style="border-radius: 24px; border: none; box-shadow: 0 25px 60px rgba(0,0,0,0.15); padding: 24px; text-align: center;">
+            <div style="width: 56px; height: 56px; background: #FEF3C7; border-radius: 16px; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
+                <i class="fas fa-exclamation-triangle" style="font-size: 1.5rem; color: #D97706;"></i>
+            </div>
+            <h5 class="fw-bold" id="confirmTitle" style="color: #111827;">Confirmer l'action</h5>
+            <p class="text-muted" id="confirmMessage" style="font-size: 0.9rem;">Êtes-vous sûr de vouloir effectuer cette action ?</p>
+            <div style="display: flex; gap: 12px; justify-content: center; margin-top: 16px;">
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 12px; padding: 8px 24px; font-weight: 600;">Annuler</button>
+                <button class="btn btn-danger" id="confirmActionBtn" style="border-radius: 12px; padding: 8px 24px; font-weight: 600; border: none;">
+                    <i class="fas fa-check me-2"></i> Confirmer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ====== TOAST NOTIFICATION ====== -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 9999;">
+    <div id="liveToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true" style="background: #1a1a2e; border: 1px solid rgba(255,255,255,0.05); border-radius: 16px; box-shadow: 0 25px 60px rgba(0,0,0,0.3);">
+        <div class="toast-header" style="background: transparent; border-bottom: 1px solid rgba(255,255,255,0.05); color: white;">
+            <i class="fas fa-info-circle me-2" style="color: #0F766E;"></i>
+            <strong class="me-auto" style="color: white;">Notification</strong>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+        </div>
+        <div class="toast-body" id="toastMessage" style="color: #D1D5DB;">
+            Message de notification
+        </div>
+    </div>
+</div>
+
+<script>
+// ====== DONNÉES TÉLÉCONSULTATIONS ======
+let teleconsultationsData = [
+    {
+        id: 1,
+        patientId: 1,
+        patientName: 'Ali Mohamed',
+        patientInitials: 'AM',
+        date: '16/07/2026',
+        dateFull: '2026-07-16',
+        heure: '14:30',
+        motif: 'Suivi cardiologique - Résultats d\'analyse',
+        statut: 'en_attente',
+        type: 'video',
+        duree: null,
+        notes: null
+    },
+    {
+        id: 2,
+        patientId: 2,
+        patientName: 'Sofia Ahmed',
+        patientInitials: 'SA',
+        date: '16/07/2026',
+        dateFull: '2026-07-16',
+        heure: '10:00',
+        motif: 'Consultation pédiatrie - Fièvre persistante',
+        statut: 'en_cours',
+        type: 'video',
+        duree: '12:30',
+        notes: null
+    },
+    {
+        id: 3,
+        patientId: 4,
+        patientName: 'Mariam Abdallah',
+        patientInitials: 'MA',
+        date: '15/07/2026',
+        dateFull: '2026-07-15',
+        heure: '16:00',
+        motif: 'Eczéma - Évolution du traitement',
+        statut: 'terminee',
+        type: 'video',
+        duree: '15:20',
+        notes: 'Amélioration observée. Poursuivre le traitement. Rendez-vous dans 2 semaines.'
+    },
+    {
+        id: 4,
+        patientId: 5,
+        patientName: 'Ahmed Soilihi',
+        patientInitials: 'AS',
+        date: '15/07/2026',
+        dateFull: '2026-07-15',
+        heure: '09:30',
+        motif: 'Consultation générale - Douleurs thoraciques',
+        statut: 'terminee',
+        type: 'audio',
+        duree: '08:45',
+        notes: 'Examen clinique normal. Recommandation de repos. Électrocardiogramme à réaliser.'
+    },
+    {
+        id: 5,
+        patientId: 6,
+        patientName: 'Nadia Youssouf',
+        patientInitials: 'NY',
+        date: '14/07/2026',
+        dateFull: '2026-07-14',
+        heure: '11:00',
+        motif: 'Suivi de grossesse - 8ème mois',
+        statut: 'en_attente',
+        type: 'video',
+        duree: null,
+        notes: null
+    },
+    {
+        id: 6,
+        patientId: 7,
+        patientName: 'Karim Abdou',
+        patientInitials: 'KA',
+        date: '14/07/2026',
+        dateFull: '2026-07-14',
+        heure: '15:30',
+        motif: 'Suivi post-AVC - Évolution neurologique',
+        statut: 'terminee',
+        type: 'video',
+        duree: '22:10',
+        notes: 'Amélioration significative. Poursuite de la rééducation. Nouveau contrôle dans 1 mois.'
+    },
+    {
+        id: 7,
+        patientId: 3,
+        patientName: 'Hassan Combo',
+        patientInitials: 'HC',
+        date: '13/07/2026',
+        dateFull: '2026-07-13',
+        heure: '08:45',
+        motif: 'Suivi post-opératoire - 1ère semaine',
+        statut: 'en_attente',
+        type: 'video',
+        duree: null,
+        notes: null
+    },
+    {
+        id: 8,
+        patientId: 8,
+        patientName: 'Fatima Mze',
+        patientInitials: 'FM',
+        date: '13/07/2026',
+        dateFull: '2026-07-13',
+        heure: '14:00',
+        motif: 'Otite chronique - Résultats ORL',
+        statut: 'terminee',
+        type: 'audio',
+        duree: '10:05',
+        notes: 'Traitement antibiotique adapté. Examen ORL à programmer dans 1 mois.'
+    }
+];
+
+let nextTeleconsultationId = 9;
+let currentFilter = 'all';
+let currentSearch = '';
+let currentViewId = null;
+let callTimerInterval = null;
+let callSeconds = 0;
+let isMicMuted = false;
+let isCamOff = false;
+let isRecording = false;
+
+// ====== FONCTIONS DE RENDU ======
+
+function renderStats() {
+    const total = teleconsultationsData.length;
+    const enCours = teleconsultationsData.filter(t => t.statut === 'en_cours').length;
+    const enAttente = teleconsultationsData.filter(t => t.statut === 'en_attente').length;
+    const terminees = teleconsultationsData.filter(t => t.statut === 'terminee').length;
+    
+    document.getElementById('statsTotal').textContent = total;
+    document.getElementById('statsEnCours').textContent = enCours;
+    document.getElementById('statsEnAttente').textContent = enAttente;
+    document.getElementById('statsTerminees').textContent = terminees;
+}
+
+function renderTeleconsultations() {
+    const grid = document.getElementById('teleconsultationsGrid');
+    const filtered = getFilteredData();
+    
+    if (filtered.length === 0) {
+        grid.innerHTML = `
+            <div class="col-12 text-center py-5">
+                <i class="fas fa-video" style="font-size: 3rem; color: #D1D5DB; display: block; margin-bottom: 16px;"></i>
+                <h6 style="color: #6B7280;">Aucune téléconsultation trouvée</h6>
+                <p class="text-muted" style="font-size: 0.9rem;">Ajustez vos filtres ou démarrez un nouvel appel</p>
+                <button class="btn btn-afya-primary mt-2" onclick="openNewTeleconsultationModal()" style="border-radius: 12px; padding: 8px 24px;">
+                    <i class="fas fa-video me-2"></i>Nouvel appel
+                </button>
+            </div>
+        `;
+        document.getElementById('displayCount').textContent = 0;
+        document.getElementById('totalDisplayCount').textContent = teleconsultationsData.length;
+        return;
+    }
+    
+    let html = '';
+    filtered.forEach((tele, index) => {
+        const statusColors = {
+            'en_attente': { bg: '#FEF3C7', color: '#92400E', icon: 'fa-clock', label: 'En attente' },
+            'en_cours': { bg: '#D1FAE5', color: '#065F46', icon: 'fa-video', label: 'En cours' },
+            'terminee': { bg: '#F3F4F6', color: '#6B7280', icon: 'fa-check-circle', label: 'Terminée' }
+        };
+        const status = statusColors[tele.statut] || statusColors['en_attente'];
+        
+        const bgColors = [
+            'linear-gradient(135deg, #E8F5F5, #D4EDED)',
+            'linear-gradient(135deg, #FCE7F3, #F9A8D4)',
+            'linear-gradient(135deg, #E0F2FE, #7DD3FC)',
+            'linear-gradient(135deg, #D1FAE5, #A7F3D0)',
+            'linear-gradient(135deg, #FEF3C7, #FDE68A)',
+            'linear-gradient(135deg, #FCE4EC, #F8BBD0)',
+            'linear-gradient(135deg, #E8EAF6, #C5CAE9)',
+            'linear-gradient(135deg, #E0F7FA, #80DEEA)'
+        ];
+        const textColors = ['#0F766E', '#BE185D', '#0369A1', '#059669', '#92400E', '#BE185D', '#283593', '#00695C'];
+        const bgColor = bgColors[index % bgColors.length];
+        const textColor = textColors[index % textColors.length];
+        
+        const typeIcon = tele.type === 'video' ? 'fa-video' : 'fa-phone';
+        const typeLabel = tele.type === 'video' ? '📹 Vidéo' : '🎤 Audio';
+        
+        html += `
+            <div class="col-xl-3 col-lg-4 col-md-6">
+                <div class="teleconsultation-card" style="background: white; border-radius: 20px; padding: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03); border-top: 4px solid ${status.bg === '#D1FAE5' ? '#10B981' : status.bg === '#FEF3C7' ? '#F59E0B' : '#6B7280'}; transition: all 0.3s ease; cursor: pointer;">
+                    <div class="d-flex align-items-start justify-content-between mb-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div style="width: 48px; height: 48px; background: ${bgColor}; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <span class="fw-bold" style="color: ${textColor}; font-size: 0.9rem;">${tele.patientInitials}</span>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold mb-0" style="color: #111827; font-size: 0.95rem;">${tele.patientName}</h6>
+                                <small style="color: #9CA3AF; font-size: 0.7rem;">TEL-${String(tele.id).padStart(3, '0')}</small>
+                            </div>
+                        </div>
+                        <span class="badge-status" style="background: ${status.bg}; color: ${status.color}; padding: 4px 12px; border-radius: 50px; font-size: 0.65rem; font-weight: 600;">
+                            <i class="fas ${status.icon} me-1"></i> ${status.label}
+                        </span>
+                    </div>
+                    
+                    <div style="border-top: 1px solid #F3F4F6; padding-top: 12px;">
+                        <div class="row g-2">
+                            <div class="col-12">
+                                <p style="color: #9CA3AF; font-size: 0.6rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 2px;">Motif</p>
+                                <p class="fw-semibold mb-0" style="color: #111827; font-size: 0.85rem;">${tele.motif}</p>
+                            </div>
+                            <div class="col-6">
+                                <p style="color: #9CA3AF; font-size: 0.6rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 2px;">Date</p>
+                                <p class="fw-semibold mb-0" style="color: #111827; font-size: 0.8rem;">${tele.date}</p>
+                            </div>
+                            <div class="col-6">
+                                <p style="color: #9CA3AF; font-size: 0.6rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 2px;">Heure</p>
+                                <p class="fw-semibold mb-0" style="color: #111827; font-size: 0.8rem;">${tele.heure}</p>
+                            </div>
+                            <div class="col-12">
+                                <div class="d-flex gap-2">
+                                    <span class="badge" style="background: #E0F2FE; color: #0369A1; font-size: 0.65rem; padding: 2px 10px;">
+                                        <i class="fas ${typeIcon} me-1"></i> ${typeLabel}
+                                    </span>
+                                    ${tele.duree ? `<span class="badge" style="background: #F3F4F6; color: #6B7280; font-size: 0.65rem; padding: 2px 10px;"><i class="fas fa-clock me-1"></i> ${tele.duree}</span>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-3">
+                        ${tele.statut === 'en_attente' ? `
+                            <button class="btn btn-sm btn-afya-primary w-100" onclick="startCall(${tele.id})" style="border-radius: 10px; font-size: 0.8rem;">
+                                <i class="fas fa-phone me-1"></i> Démarrer l'appel
+                            </button>
+                        ` : tele.statut === 'en_cours' ? `
+                            <button class="btn btn-sm btn-success w-100" onclick="joinCall(${tele.id})" style="border-radius: 10px; font-size: 0.8rem; background: #10B981; border: none;">
+                                <i class="fas fa-video me-1"></i> Rejoindre l'appel
+                            </button>
+                        ` : `
+                            <button class="btn btn-sm btn-outline-secondary w-100" onclick="viewTeleconsultation(${tele.id})" style="border-radius: 10px; font-size: 0.8rem;">
+                                <i class="fas fa-eye me-1"></i> Voir les détails
+                            </button>
+                        `}
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+    
+    grid.innerHTML = html;
+    document.getElementById('displayCount').textContent = filtered.length;
+    document.getElementById('totalDisplayCount').textContent = teleconsultationsData.length;
+    renderPagination(filtered.length);
+    
+    document.querySelectorAll('.teleconsultation-card').forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-4px)';
+            this.style.boxShadow = '0 12px 40px rgba(0,0,0,0.08)';
+        });
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+            this.style.boxShadow = '0 4px 20px rgba(0,0,0,0.03)';
+        });
+    });
+}
+
+function renderPagination(count) {
+    const controls = document.getElementById('paginationControls');
+    if (count <= 8) {
+        controls.innerHTML = `
+            <button class="btn-page" style="background: var(--teal-medical); color: white; border: none; padding: 6px 14px; border-radius: 10px; font-size: 0.8rem; font-weight: 600;">1</button>
+        `;
+        return;
+    }
+    
+    const pages = Math.ceil(count / 8);
+    let html = '';
+    for (let i = 1; i <= Math.min(pages, 5); i++) {
+        html += `<button class="btn-page" style="background: ${i === 1 ? 'var(--teal-medical)' : 'transparent'}; color: ${i === 1 ? 'white' : '#6B7280'}; border: none; padding: 6px 14px; border-radius: 10px; font-size: 0.8rem; cursor: pointer;" onclick="changePage(${i})">${i}</button>`;
+    }
+    if (pages > 5) {
+        html += `<button class="btn-page" style="background: transparent; color: #6B7280; border: none; padding: 6px 14px; border-radius: 10px; font-size: 0.8rem; cursor: pointer;" onclick="changePage(${pages})"><i class="fas fa-chevron-right" style="font-size: 0.7rem;"></i></button>`;
+    }
+    controls.innerHTML = html;
+}
+
+function getFilteredData() {
+    let filtered = teleconsultationsData;
+    
+    if (currentFilter !== 'all') {
+        filtered = filtered.filter(t => t.statut === currentFilter);
+    }
+    
+    if (currentSearch.trim() !== '') {
+        const search = currentSearch.toLowerCase().trim();
+        filtered = filtered.filter(t => 
+            t.patientName.toLowerCase().includes(search) || 
+            t.motif.toLowerCase().includes(search)
+        );
+    }
+    
+    return filtered;
+}
+
+// ====== NOUVELLE TÉLÉCONSULTATION ======
+function openNewTeleconsultationModal() {
+    const patientsList = [
+        { id: 1, name: 'Ali Mohamed' },
+        { id: 2, name: 'Sofia Ahmed' },
+        { id: 3, name: 'Hassan Combo' },
+        { id: 4, name: 'Mariam Abdallah' },
+        { id: 5, name: 'Ahmed Soilihi' },
+        { id: 6, name: 'Nadia Youssouf' },
+        { id: 7, name: 'Karim Abdou' },
+        { id: 8, name: 'Fatima Mze' }
+    ];
+    
+    const select = document.getElementById('teleconsultationPatient');
+    select.innerHTML = '<option value="">Sélectionner un patient</option>';
+    patientsList.forEach(p => {
+        select.innerHTML += `<option value="${p.id}">${p.name}</option>`;
+    });
+    
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('teleconsultationDate').value = today;
+    document.getElementById('teleconsultationHeure').value = '09:00';
+    
+    document.getElementById('newTeleconsultationForm').reset();
+    new bootstrap.Modal(document.getElementById('newTeleconsultationModal')).show();
+}
+
+function createTeleconsultation() {
+    const patientId = document.getElementById('teleconsultationPatient').value;
+    const date = document.getElementById('teleconsultationDate').value;
+    const heure = document.getElementById('teleconsultationHeure').value;
+    const motif = document.getElementById('teleconsultationMotif').value.trim();
+    const type = document.getElementById('teleconsultationType').value;
+    
+    if (!patientId || !date || !heure || !motif) {
+        showToast('⚠️ Veuillez remplir tous les champs obligatoires.', 'warning');
+        return;
+    }
+    
+    const patientsList = [
+        { id: 1, name: 'Ali Mohamed', initials: 'AM' },
+        { id: 2, name: 'Sofia Ahmed', initials: 'SA' },
+        { id: 3, name: 'Hassan Combo', initials: 'HC' },
+        { id: 4, name: 'Mariam Abdallah', initials: 'MA' },
+        { id: 5, name: 'Ahmed Soilihi', initials: 'AS' },
+        { id: 6, name: 'Nadia Youssouf', initials: 'NY' },
+        { id: 7, name: 'Karim Abdou', initials: 'KA' },
+        { id: 8, name: 'Fatima Mze', initials: 'FM' }
+    ];
+    
+    const patient = patientsList.find(p => p.id == patientId);
+    if (!patient) {
+        showToast('❌ Patient non trouvé.', 'danger');
+        return;
+    }
+    
+    const newTeleconsultation = {
+        id: nextTeleconsultationId++,
+        patientId: parseInt(patientId),
+        patientName: patient.name,
+        patientInitials: patient.initials,
+        date: new Date(date).toLocaleDateString('fr-FR'),
+        dateFull: date,
+        heure: heure,
+        motif: motif,
+        statut: 'en_attente',
+        type: type || 'video',
+        duree: null,
+        notes: null
+    };
+    
+    teleconsultationsData.push(newTeleconsultation);
+    
+    const modal = bootstrap.Modal.getInstance(document.getElementById('newTeleconsultationModal'));
+    modal.hide();
+    
+    showToast(`✅ Téléconsultation créée pour ${patient.name}`, 'success');
+    
+    renderStats();
+    renderTeleconsultations();
+}
+
+// ====== DÉMARRER APPEL ======
+function startCall(id) {
+    const tele = teleconsultationsData.find(t => t.id === id);
+    if (!tele) return;
+    
+    tele.statut = 'en_cours';
+    renderStats();
+    renderTeleconsultations();
+    
+    openCallModal(tele);
+}
+
+function joinCall(id) {
+    const tele = teleconsultationsData.find(t => t.id === id);
+    if (!tele) return;
+    
+    openCallModal(tele);
+}
+
+function openCallModal(tele) {
+    // Mettre à jour les informations du patient
+    document.getElementById('callPatientInitials').textContent = tele.patientInitials;
+    document.getElementById('callPatientName').textContent = tele.patientName;
+    document.getElementById('callPatientFullName').textContent = tele.patientName;
+    document.getElementById('callPatientMotif').textContent = tele.motif;
+    document.getElementById('callPatientNameOverlay').textContent = tele.patientName;
+    
+    // Réinitialiser le timer
+    callSeconds = 0;
+    updateCallTimer();
+    if (callTimerInterval) clearInterval(callTimerInterval);
+    callTimerInterval = setInterval(updateCallTimer, 1000);
+    
+    // Réinitialiser les contrôles
+    isMicMuted = false;
+    isCamOff = false;
+    isRecording = false;
+    document.getElementById('micIcon').className = 'fas fa-microphone';
+    document.getElementById('micIcon').style.color = 'white';
+    document.getElementById('micBtn').style.background = 'rgba(255,255,255,0.08)';
+    document.getElementById('camIcon').className = 'fas fa-video';
+    document.getElementById('camIcon').style.color = 'white';
+    document.getElementById('camBtn').style.background = 'rgba(255,255,255,0.08)';
+    document.getElementById('recordIcon').style.color = '#EF4444';
+    document.getElementById('micStatusIndicator').style.display = 'none';
+    
+    // Réinitialiser la vue médecin
+    document.getElementById('doctorVideoSimulation').innerHTML = `
+        <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #0F766E, #1A8C8C); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 6px; border: 2px solid rgba(255,255,255,0.1);">
+            <i class="fas fa-user-md" style="color: white; font-size: 1.5rem;"></i>
+        </div>
+        <small style="color: rgba(255,255,255,0.3); font-size: 0.55rem;">Vous</small>
+    `;
+    
+    // Réinitialiser la vue patient
+    document.getElementById('patientVideoSimulation').innerHTML = `
+        <div style="width: 100px; height: 100px; background: linear-gradient(135deg, #0F766E, #1A8C8C); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; border: 3px solid rgba(255,255,255,0.1);">
+            <i class="fas fa-user" style="color: white; font-size: 2.5rem;"></i>
+        </div>
+        <h5 class="text-white" style="font-weight: 600;">${tele.patientName}</h5>
+        <p class="text-white-50" style="font-size: 0.85rem; margin-bottom: 0;">${tele.motif}</p>
+        
+        <div style="position: absolute; bottom: 16px; right: 16px; background: rgba(0,0,0,0.6); border-radius: 8px; padding: 4px 12px; display: flex; align-items: center; gap: 6px;">
+            <span style="display: inline-block; width: 8px; height: 8px; background: #10B981; border-radius: 50%; animation: pulse-dot 1.5s infinite;"></span>
+            <small style="color: #10B981; font-size: 0.7rem;">Connecté</small>
+        </div>
+        
+        <div style="position: absolute; top: 16px; right: 16px; background: rgba(0,0,0,0.5); border-radius: 8px; padding: 4px 10px;">
+            <small style="color: #10B981; font-size: 0.65rem;"><i class="fas fa-signal me-1"></i> HD</small>
+        </div>
+        
+        <div style="position: absolute; bottom: 16px; left: 16px; background: rgba(0,0,0,0.5); border-radius: 8px; padding: 4px 12px;">
+            <small style="color: white; font-size: 0.7rem;">${tele.patientName}</small>
+        </div>
+    `;
+    
+    // Afficher l'overlay de connexion
+    document.getElementById('callOverlay').style.opacity = '1';
+    setTimeout(() => {
+        document.getElementById('callOverlay').style.opacity = '0';
+    }, 2000);
+    
+    // Ouvrir le modal
+    const modal = new bootstrap.Modal(document.getElementById('callModal'));
+    modal.show();
+    
+    showToast(`📞 Appel avec ${tele.patientName} en cours`, 'success');
+}
+
+function updateCallTimer() {
+    callSeconds++;
+    const minutes = Math.floor(callSeconds / 60);
+    const seconds = callSeconds % 60;
+    document.getElementById('callTimer').textContent = 
+        `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+}
+
+// ====== FONCTIONS DE CONTRÔLE APPEL ======
+function toggleMic() {
+    const btn = document.getElementById('micBtn');
+    const icon = document.getElementById('micIcon');
+    const indicator = document.getElementById('micStatusIndicator');
+    isMicMuted = !isMicMuted;
+    
+    if (isMicMuted) {
+        icon.className = 'fas fa-microphone-slash';
+        icon.style.color = '#EF4444';
+        btn.style.background = 'rgba(239,68,68,0.2)';
+        indicator.style.display = 'block';
+        showToast('🎤 Microphone désactivé', 'warning');
+    } else {
+        icon.className = 'fas fa-microphone';
+        icon.style.color = 'white';
+        btn.style.background = 'rgba(255,255,255,0.08)';
+        indicator.style.display = 'none';
+        showToast('🎤 Microphone activé', 'success');
+    }
+}
+
+function toggleCam() {
+    const btn = document.getElementById('camBtn');
+    const icon = document.getElementById('camIcon');
+    isCamOff = !isCamOff;
+    
+    if (isCamOff) {
+        icon.className = 'fas fa-video-slash';
+        icon.style.color = '#EF4444';
+        btn.style.background = 'rgba(239,68,68,0.2)';
+        document.getElementById('doctorVideoSimulation').innerHTML = `
+            <div style="width: 50px; height: 50px; background: rgba(255,255,255,0.05); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 6px; border: 2px solid rgba(255,255,255,0.05);">
+                <i class="fas fa-user-md" style="color: rgba(255,255,255,0.2); font-size: 1.5rem;"></i>
+            </div>
+            <small style="color: rgba(255,255,255,0.15); font-size: 0.55rem;">Caméra désactivée</small>
+        `;
+        showToast('📷 Caméra désactivée', 'warning');
+    } else {
+        icon.className = 'fas fa-video';
+        icon.style.color = 'white';
+        btn.style.background = 'rgba(255,255,255,0.08)';
+        document.getElementById('doctorVideoSimulation').innerHTML = `
+            <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #0F766E, #1A8C8C); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 6px; border: 2px solid rgba(255,255,255,0.1);">
+                <i class="fas fa-user-md" style="color: white; font-size: 1.5rem;"></i>
+            </div>
+            <small style="color: rgba(255,255,255,0.3); font-size: 0.55rem;">Vous</small>
+        `;
+        showToast('📷 Caméra activée', 'success');
+    }
+}
+
+function toggleScreenShare() {
+    showToast('🖥️ Partage d\'écran activé', 'info');
+    setTimeout(() => {
+        showToast('🖥️ Partage d\'écran désactivé', 'info');
+    }, 3000);
+}
+
+function toggleChat() {
+    const modal = new bootstrap.Modal(document.getElementById('chatModal'));
+    modal.show();
+}
+
+function toggleRecord() {
+    isRecording = !isRecording;
+    const icon = document.getElementById('recordIcon');
+    
+    if (isRecording) {
+        icon.style.color = '#10B981';
+        showToast('⏺️ Enregistrement démarré', 'danger');
+    } else {
+        icon.style.color = '#EF4444';
+        showToast('⏹️ Enregistrement arrêté', 'info');
+    }
+}
+
+function sendChatMessage() {
+    const input = document.getElementById('chatInput');
+    const message = input.value.trim();
+    if (!message) return;
+    
+    const container = document.getElementById('chatMessages');
+    container.innerHTML += `
+        <div class="d-flex justify-content-end mb-2">
+            <div style="background: #0F766E; border-radius: 12px; padding: 8px 12px; max-width: 80%; color: white; font-size: 0.85rem;">
+                <span style="font-weight: 600; color: rgba(255,255,255,0.7); font-size: 0.7rem;">Vous</span><br>
+                ${message}
+            </div>
+        </div>
+    `;
+    container.scrollTop = container.scrollHeight;
+    input.value = '';
+    
+    setTimeout(() => {
+        const responses = [
+            'Je comprends, merci.',
+            'D\'accord, je note.',
+            'Oui, je suis d\'accord.',
+            'Très bien, merci docteur.',
+            'Je vais suivre vos recommandations.',
+            'Parfait, merci.',
+            'Je prends note de vos recommandations.'
+        ];
+        const response = responses[Math.floor(Math.random() * responses.length)];
+        container.innerHTML += `
+            <div class="d-flex mb-2">
+                <div style="background: rgba(255,255,255,0.05); border-radius: 12px; padding: 8px 12px; max-width: 80%; color: #D1D5DB; font-size: 0.85rem;">
+                    <span style="font-weight: 600; color: #10B981; font-size: 0.7rem;">Patient</span><br>
+                    ${response}
+                </div>
+            </div>
+        `;
+        container.scrollTop = container.scrollHeight;
+    }, 1000);
+}
+
+function endCall() {
+    if (callTimerInterval) {
+        clearInterval(callTimerInterval);
+        callTimerInterval = null;
+    }
+    
+    const modal = bootstrap.Modal.getInstance(document.getElementById('callModal'));
+    modal.hide();
+    
+    const totalSeconds = callSeconds;
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    const duree = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+    
+    const tele = teleconsultationsData.find(t => t.statut === 'en_cours');
+    if (tele) {
+        tele.statut = 'terminee';
+        tele.duree = duree;
+        renderStats();
+        renderTeleconsultations();
+        showToast(`📱 Appel terminé - Durée: ${duree}`, 'info');
+    }
+}
+
+// ====== TOAST ======
+function showToast(message, type = 'info') {
+    const toast = document.getElementById('liveToast');
+    const body = document.getElementById('toastMessage');
+    const headerIcon = toast.querySelector('.toast-header i');
+    
+    body.textContent = message;
+    
+    const colors = {
+        success: '#10B981',
+        warning: '#F59E0B',
+        danger: '#EF4444',
+        info: '#3B82F6'
+    };
+    headerIcon.style.color = colors[type] || colors.info;
+    
+    const bsToast = new bootstrap.Toast(toast, { delay: 3000 });
+    bsToast.show();
+}
+
+// ====== VOIR TÉLÉCONSULTATION ======
+function viewTeleconsultation(id) {
+    const tele = teleconsultationsData.find(t => t.id === id);
+    if (!tele) return;
+    
+    currentViewId = id;
+    
+    document.getElementById('viewTeleconsultationInitials').textContent = tele.patientInitials;
+    document.getElementById('viewTeleconsultationPatient').textContent = tele.patientName;
+    document.getElementById('viewTeleconsultationId').textContent = `TEL-${String(tele.id).padStart(3, '0')}`;
+    document.getElementById('viewTeleconsultationPatientName').textContent = tele.patientName;
+    document.getElementById('viewTeleconsultationDate').textContent = tele.date;
+    document.getElementById('viewTeleconsultationHeure').textContent = tele.heure;
+    document.getElementById('viewTeleconsultationMotif').textContent = tele.motif;
+    document.getElementById('viewTeleconsultationType').textContent = tele.type === 'video' ? '📹 Vidéo' : '🎤 Audio';
+    document.getElementById('viewTeleconsultationDuree').textContent = tele.duree || 'Non terminée';
+    
+    const statusColors = {
+        'en_attente': { bg: '#FEF3C7', color: '#92400E', label: '🟡 En attente' },
+        'en_cours': { bg: '#D1FAE5', color: '#065F46', label: '🟢 En cours' },
+        'terminee': { bg: '#F3F4F6', color: '#6B7280', label: '⚪ Terminée' }
+    };
+    const status = statusColors[tele.statut] || statusColors['en_attente'];
+    const statusBadge = document.getElementById('viewTeleconsultationStatus');
+    statusBadge.textContent = status.label;
+    statusBadge.style.background = status.bg;
+    statusBadge.style.color = status.color;
+    
+    const notesContainer = document.getElementById('viewTeleconsultationNotesContainer');
+    if (tele.notes) {
+        notesContainer.style.display = 'block';
+        document.getElementById('viewTeleconsultationNotes').textContent = tele.notes;
+    } else {
+        notesContainer.style.display = 'none';
+    }
+    
+    const callBtn = document.getElementById('viewTeleconsultationCallBtn');
+    const notesBtn = document.getElementById('viewTeleconsultationNotesBtn');
+    
+    if (tele.statut === 'en_attente') {
+        callBtn.style.display = 'inline-flex';
+        callBtn.innerHTML = '<i class="fas fa-phone me-2"></i> Appeler';
+        callBtn.className = 'btn btn-afya-primary';
+        callBtn.onclick = function() {
+            document.getElementById('viewTeleconsultationModal').querySelector('.btn-close').click();
+            setTimeout(() => startCall(id), 300);
+        };
+        notesBtn.style.display = 'none';
+    } else if (tele.statut === 'en_cours') {
+        callBtn.style.display = 'inline-flex';
+        callBtn.innerHTML = '<i class="fas fa-video me-2"></i> Rejoindre';
+        callBtn.className = 'btn btn-success';
+        callBtn.style.background = '#10B981';
+        callBtn.onclick = function() {
+            document.getElementById('viewTeleconsultationModal').querySelector('.btn-close').click();
+            setTimeout(() => joinCall(id), 300);
+        };
+        notesBtn.style.display = 'none';
+    } else {
+        callBtn.style.display = 'none';
+        notesBtn.style.display = 'inline-flex';
+        notesBtn.onclick = function() {
+            document.getElementById('viewTeleconsultationModal').querySelector('.btn-close').click();
+            setTimeout(() => {
+                document.getElementById('notesPatientName').textContent = tele.patientName;
+                document.getElementById('notesDiagnostic').value = '';
+                document.getElementById('notesPrescriptions').value = '';
+                document.getElementById('notesRecommandations').value = '';
+                if (tele.notes) {
+                    const parts = tele.notes.split(' | ');
+                    parts.forEach(part => {
+                        if (part.includes('Diagnostic:')) {
+                            document.getElementById('notesDiagnostic').value = part.replace('Diagnostic: ', '');
+                        } else if (part.includes('Prescriptions:')) {
+                            document.getElementById('notesPrescriptions').value = part.replace('Prescriptions: ', '');
+                        } else if (part.includes('Recommandations:')) {
+                            document.getElementById('notesRecommandations').value = part.replace('Recommandations: ', '');
+                        }
+                    });
+                }
+                new bootstrap.Modal(document.getElementById('addNotesModal')).show();
+            }, 300);
+        };
+    }
+    
+    new bootstrap.Modal(document.getElementById('viewTeleconsultationModal')).show();
+}
+
+// ====== SAUVEGARDER NOTES ======
+function saveNotes() {
+    const diagnostic = document.getElementById('notesDiagnostic').value.trim();
+    const prescriptions = document.getElementById('notesPrescriptions').value.trim();
+    const recommandations = document.getElementById('notesRecommandations').value.trim();
+    
+    const tele = teleconsultationsData.find(t => t.id === currentViewId);
+    if (!tele) return;
+    
+    let notes = [];
+    if (diagnostic) notes.push(`Diagnostic: ${diagnostic}`);
+    if (prescriptions) notes.push(`Prescriptions: ${prescriptions}`);
+    if (recommandations) notes.push(`Recommandations: ${recommandations}`);
+    
+    tele.notes = notes.join(' | ');
+    
+    const modal = bootstrap.Modal.getInstance(document.getElementById('addNotesModal'));
+    modal.hide();
+    
+    showToast(`✅ Notes enregistrées pour ${tele.patientName}`, 'success');
+    
+    renderStats();
+    renderTeleconsultations();
+}
+
+// ====== SUPPRIMER ======
+function deleteTeleconsultation(id) {
+    const tele = teleconsultationsData.find(t => t.id === id);
+    if (!tele) return;
+    
+    document.getElementById('confirmTitle').textContent = 'Supprimer la téléconsultation';
+    document.getElementById('confirmMessage').textContent = `Voulez-vous supprimer la téléconsultation de "${tele.patientName}" ? Cette action est irréversible.`;
+    document.getElementById('confirmActionBtn').className = 'btn btn-danger';
+    document.getElementById('confirmActionBtn').innerHTML = '<i class="fas fa-trash me-2"></i> Supprimer';
+    document.getElementById('confirmActionBtn').onclick = function() {
+        const index = teleconsultationsData.findIndex(t => t.id === id);
+        if (index !== -1) {
+            teleconsultationsData.splice(index, 1);
+        }
+        document.getElementById('confirmModal').querySelector('.btn-close').click();
+        showToast(`🗑️ Téléconsultation de "${tele.patientName}" supprimée.`, 'danger');
+        renderStats();
+        renderTeleconsultations();
+    };
+    new bootstrap.Modal(document.getElementById('confirmModal')).show();
+}
+
+function changePage(page) {
+    const buttons = document.querySelectorAll('#paginationControls .btn-page');
+    buttons.forEach((btn, index) => {
+        if (index === page - 1 || (page > 5 && index === buttons.length - 1)) {
+            btn.style.background = 'var(--teal-medical)';
+            btn.style.color = 'white';
+        } else {
+            btn.style.background = 'transparent';
+            btn.style.color = '#6B7280';
+        }
+    });
+}
+
+// ====== ÉVÉNEMENTS ======
+document.getElementById('chatInput').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        sendChatMessage();
+    }
+});
+
+document.querySelectorAll('#filterGroup .btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('#filterGroup .btn').forEach(b => {
+            b.classList.remove('btn-afya-primary', 'active');
+            b.style.background = 'transparent';
+            b.style.color = '#6B7280';
+        });
+        this.classList.add('btn-afya-primary', 'active');
+        this.style.background = 'var(--teal-medical)';
+        this.style.color = 'white';
+        currentFilter = this.dataset.filter;
+        renderTeleconsultations();
+    });
+});
+
+document.getElementById('searchInput').addEventListener('input', function() {
+    currentSearch = this.value;
+    renderTeleconsultations();
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+    renderStats();
+    renderTeleconsultations();
+});
+
+document.getElementById('callModal').addEventListener('hidden.bs.modal', function() {
+    if (callTimerInterval) {
+        clearInterval(callTimerInterval);
+        callTimerInterval = null;
+    }
+});
+
+// ====== STYLES DYNAMIQUES ======
+const styleEl = document.createElement('style');
+styleEl.textContent = `
+    @keyframes pulse-dot {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.5; transform: scale(0.8); }
+    }
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    .call-control:hover {
+        background: rgba(255,255,255,0.15) !important;
+        transform: scale(1.05);
+    }
+    .call-control:active {
+        transform: scale(0.95);
+    }
+    #patientVideoSimulation, #doctorVideoSimulation {
+        transition: all 0.3s ease;
+    }
+`;
+document.head.appendChild(styleEl);
+</script>
+
+<style>
+    .stat-mini {
+        transition: all 0.3s ease;
+    }
+    .stat-mini:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.06) !important;
+    }
+    
+    .btn-afya-primary {
+        background: linear-gradient(135deg, #0F766E, #1A8C8C);
+        color: white;
+        border: none;
+        transition: all 0.3s;
+    }
+    .btn-afya-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(26,140,140,0.3);
+        color: white;
+    }
+    
+    .btn-page {
+        transition: all 0.2s;
+        cursor: pointer;
+        border: none;
+        padding: 6px 14px;
+        border-radius: 10px;
+        font-size: 0.8rem;
+        background: transparent;
+        color: #6B7280;
+    }
+    .btn-page:hover {
+        background: var(--teal-light) !important;
+        color: var(--teal-medical) !important;
+    }
+    
+    .badge-status {
+        padding: 4px 12px;
+        border-radius: 50px;
+        font-size: 0.65rem;
+        font-weight: 600;
+    }
+    
+    .teleconsultation-card {
+        transition: all 0.3s ease;
+        border: 1px solid rgba(0,0,0,0.03);
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #1A8C8C;
+        box-shadow: 0 0 0 4px rgba(26,140,140,0.08);
+    }
+    
+    #callModal .modal-content {
+        background: transparent;
+    }
+    
+    #chatMessages::-webkit-scrollbar {
+        width: 4px;
+    }
+    #chatMessages::-webkit-scrollbar-track {
+        background: rgba(255,255,255,0.05);
+        border-radius: 4px;
+    }
+    #chatMessages::-webkit-scrollbar-thumb {
+        background: #0F766E;
+        border-radius: 4px;
+    }
+    
+    #doctorVideoContainer {
+        transition: all 0.3s ease;
+    }
+    #doctorVideoContainer:hover {
+        transform: scale(1.05);
+        border-color: rgba(255,255,255,0.3);
+    }
+    
+    @media (max-width: 768px) {
+        .stat-mini { padding: 12px 16px !important; }
+        .stat-mini h4 { font-size: 1.2rem !important; }
+        .teleconsultation-card { margin-bottom: 12px; }
+        #searchInput { min-width: 150px; }
+        #callModal .modal-dialog { margin: 10px; }
+        #callModal .modal-content { min-height: 400px; }
+        #doctorVideoContainer { width: 120px !important; height: 90px !important; bottom: 15px !important; right: 15px !important; }
+    }
+    @media (max-width: 576px) {
+        .stat-mini h4 { font-size: 1rem !important; }
+        .modal-content { border-radius: 16px !important; }
+        .btn { font-size: 0.8rem !important; }
+        #callModal .modal-content { min-height: 350px; }
+        #doctorVideoContainer { width: 100px !important; height: 75px !important; bottom: 10px !important; right: 10px !important; }
+        .call-control { width: 40px !important; height: 40px !important; }
+    }
+</style>
+{% endblock %}

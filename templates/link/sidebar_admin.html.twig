@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Super Admin - afya{% endblock %}</title>
+    
+    {# Favicon #}
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon/favicon.ico') }}">
+    <link rel="icon" type="image/png" sizes="96x96" href="{{ asset('favicon/favicon-96x96.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('favicon/apple-touch-icon.png') }}">
+    
+    {# Bootstrap 5 #}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    {# Font Awesome 6 #}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    {# Google Fonts #}
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    {# Chart.js #}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        /* ====== VARIABLES ====== */
+        :root {
+            --sidebar-width: 280px;
+            --topbar-height: 70px;
+            --teal-medical: #1A8C8C;
+            --teal-forest: #105959;
+            --blue-night: #111E25;
+            --gray-mist: #F4F7F6;
+            --white-pure: #FFFFFF;
+            --teal-light: #E8F5F5;
+            --shadow-soft: 0 8px 30px rgba(26, 140, 140, 0.12);
+            --radius: 16px;
+            --radius-sm: 8px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
+            background: var(--gray-mist);
+            color: var(--blue-night);
+            overflow: hidden;
+        }
+
+        /* ====== SIDEBAR ====== */
+        .admin-sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: linear-gradient(180deg, #0A3D3D 0%, #105959 40%, var(--teal-medical) 100%);
+            color: white;
+            z-index: 1050;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow-y: auto;
+            overflow-x: hidden;
+            box-shadow: 4px 0 20px rgba(0,0,0,0.15);
+        }
+
+        .admin-sidebar::-webkit-scrollbar { width: 4px; }
+        .admin-sidebar::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); }
+        .admin-sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 10px; }
+
+        .sidebar-logo {
+            padding: 20px 24px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .sidebar-logo a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .sidebar-logo img {
+            height: 40px;
+            width: auto;
+        }
+
+        .sidebar-logo .brand {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: white;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-logo .brand-sub {
+            font-size: 0.55rem;
+            color: rgba(255,255,255,0.4);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            display: block;
+            margin-top: -2px;
+        }
+
+        .sidebar-nav {
+            padding: 16px 12px;
+        }
+
+        .sidebar-nav ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar-nav .nav-label {
+            padding: 0 16px;
+            margin: 16px 0 8px;
+            color: rgba(255,255,255,0.25);
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 600;
+        }
+
+        .sidebar-nav .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 16px;
+            border-radius: var(--radius-sm);
+            color: rgba(255,255,255,0.6);
+            text-decoration: none;
+            transition: var(--transition);
+            font-weight: 500;
+            font-size: 0.9rem;
+            position: relative;
+            margin-bottom: 2px;
+        }
+
+        .sidebar-nav .nav-link:hover {
+            background: rgba(255,255,255,0.08);
+            color: white;
+        }
+
+        .sidebar-nav .nav-link.active {
+            background: rgba(255,255,255,0.12);
+            color: white;
+        }
+
+        .sidebar-nav .nav-link.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 3px;
+            height: 24px;
+            background: white;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .sidebar-nav .nav-link i {
+            width: 20px;
+            text-align: center;
+            font-size: 1rem;
+        }
+
+        .sidebar-nav .nav-link .badge-count {
+            margin-left: auto;
+            background: rgba(255,255,255,0.12);
+            color: white;
+            font-size: 0.6rem;
+            padding: 2px 10px;
+            border-radius: 50px;
+        }
+
+        .sidebar-nav .nav-link .badge-dot {
+            margin-left: auto;
+            width: 8px;
+            height: 8px;
+            background: #EF4444;
+            border-radius: 50%;
+            animation: pulse-dot 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* ====== TOPBAR ====== */
+        .admin-topbar {
+            position: fixed;
+            top: 0;
+            left: var(--sidebar-width);
+            right: 0;
+            height: var(--topbar-height);
+            background: white;
+            border-bottom: 1px solid rgba(0,0,0,0.04);
+            z-index: 1040;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.02);
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .topbar-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.3rem;
+            color: var(--blue-night);
+            padding: 4px 8px;
+            cursor: pointer;
+        }
+
+        .topbar-toggle:hover { color: var(--teal-medical); }
+
+        .topbar-page-title h5 {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin: 0;
+            color: var(--blue-night);
+        }
+
+        .topbar-page-title small {
+            font-size: 0.75rem;
+            color: #6B7280;
+            display: block;
+            margin-top: -2px;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .topbar-clock {
+            font-size: 0.85rem;
+            color: #6B7280;
+            font-weight: 500;
+        }
+
+        .topbar-clock i { margin-right: 6px; color: var(--teal-medical); }
+
+        /* ====== NOTIFICATIONS ====== */
+        .topbar-notif {
+            position: relative;
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            color: #6B7280;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: var(--radius-sm);
+            transition: var(--transition);
+        }
+
+        .topbar-notif:hover {
+            background: var(--gray-mist);
+            color: var(--teal-medical);
+        }
+
+        .topbar-notif .notif-badge {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            background: #EF4444;
+            color: white;
+            font-size: 0.5rem;
+            padding: 2px 6px;
+            border-radius: 50px;
+            font-weight: 700;
+            min-width: 18px;
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        /* Dropdown Notifications */
+        .notif-dropdown {
+            position: absolute;
+            top: calc(100% + 12px);
+            right: -10px;
+            width: 400px;
+            max-height: 500px;
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-soft);
+            border: 1px solid rgba(0,0,0,0.04);
+            display: none;
+            overflow: hidden;
+            z-index: 1050;
+        }
+
+        .notif-dropdown.show {
+            display: block;
+            animation: slideDown 0.25s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .notif-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 1px solid #F3F4F6;
+        }
+
+        .notif-header h6 {
+            font-weight: 700;
+            margin: 0;
+            font-size: 0.95rem;
+            color: var(--blue-night);
+        }
+
+        .notif-header a {
+            font-size: 0.8rem;
+            color: var(--teal-medical);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .notif-header a:hover {
+            text-decoration: underline;
+        }
+
+        .notif-list {
+            max-height: 350px;
+            overflow-y: auto;
+            padding: 4px 0;
+        }
+
+        .notif-list::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .notif-list::-webkit-scrollbar-track {
+            background: #F1F1F1;
+        }
+
+        .notif-list::-webkit-scrollbar-thumb {
+            background: var(--teal-medical);
+            border-radius: 10px;
+        }
+
+        .notif-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 12px 20px;
+            transition: var(--transition);
+            cursor: pointer;
+            border-bottom: 1px solid #F9FAFB;
+        }
+
+        .notif-item:hover {
+            background: var(--gray-mist);
+        }
+
+        .notif-item.unread {
+            background: var(--teal-light);
+        }
+
+        .notif-item.unread:hover {
+            background: #D4EDED;
+        }
+
+        .notif-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 0.85rem;
+        }
+
+        .notif-icon.primary { background: var(--teal-light); color: var(--teal-medical); }
+        .notif-icon.success { background: #D1FAE5; color: #059669; }
+        .notif-icon.warning { background: #FEF3C7; color: #D97706; }
+        .notif-icon.danger { background: #FEE2E2; color: #DC2626; }
+        .notif-icon.info { background: #EFF6FF; color: #3B82F6; }
+
+        .notif-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .notif-content p {
+            margin: 0;
+            font-size: 0.85rem;
+            color: var(--blue-night);
+            line-height: 1.4;
+        }
+
+        .notif-content .notif-time {
+            font-size: 0.7rem;
+            color: #9CA3AF;
+            display: block;
+            margin-top: 2px;
+        }
+
+        .notif-item .notif-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--teal-medical);
+            border-radius: 50%;
+            flex-shrink: 0;
+            margin-top: 4px;
+        }
+
+        .notif-footer {
+            padding: 12px 20px;
+            border-top: 1px solid #F3F4F6;
+            text-align: center;
+        }
+
+        .notif-footer a {
+            color: var(--teal-medical);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .notif-footer a:hover {
+            text-decoration: underline;
+        }
+
+        .notif-empty {
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .notif-empty i {
+            font-size: 2.5rem;
+            color: #D1D5DB;
+            margin-bottom: 12px;
+        }
+
+        .notif-empty p {
+            color: #6B7280;
+            margin: 0;
+            font-size: 0.9rem;
+        }
+
+        /* ====== PROFIL DROPDOWN ====== */
+        .profile-dropdown {
+            position: relative;
+        }
+
+        .profile-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: var(--radius-sm);
+            transition: var(--transition);
+        }
+
+        .profile-btn:hover { background: var(--gray-mist); }
+
+        .profile-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--teal-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--teal-medical);
+            font-size: 0.9rem;
+            border: 2px solid var(--teal-medical);
+        }
+
+        .profile-info {
+            text-align: left;
+            line-height: 1.2;
+        }
+
+        .profile-info .name {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--blue-night);
+        }
+
+        .profile-info .role {
+            font-size: 0.65rem;
+            color: #6B7280;
+        }
+
+        .profile-dropdown-menu {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            min-width: 220px;
+            background: white;
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow-soft);
+            padding: 8px;
+            display: none;
+            border: 1px solid rgba(0,0,0,0.04);
+            z-index: 1050;
+        }
+
+        .profile-dropdown-menu.show { display: block; }
+
+        .profile-dropdown-menu .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            color: var(--blue-night);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+
+        .profile-dropdown-menu .dropdown-item:hover {
+            background: var(--gray-mist);
+            color: var(--teal-medical);
+        }
+
+        .profile-dropdown-menu .dropdown-item i {
+            width: 18px;
+            color: var(--teal-medical);
+        }
+
+        .profile-dropdown-menu .dropdown-divider {
+            height: 1px;
+            background: #E5E7EB;
+            margin: 6px 0;
+        }
+
+        .profile-dropdown-menu .dropdown-item.text-danger i { color: #EF4444; }
+        .profile-dropdown-menu .dropdown-item.text-danger:hover { color: #EF4444; background: #FEF2F2; }
+
+        /* ====== CONTENU PRINCIPAL ====== */
+        .admin-content {
+            margin-left: var(--sidebar-width);
+            margin-top: var(--topbar-height);
+            padding: 30px;
+            min-height: calc(100vh - var(--topbar-height));
+            overflow-y: auto;
+            height: calc(100vh - var(--topbar-height));
+        }
+
+        .admin-content::-webkit-scrollbar { width: 6px; }
+        .admin-content::-webkit-scrollbar-track { background: #F1F1F1; }
+        .admin-content::-webkit-scrollbar-thumb { background: var(--teal-medical); border-radius: 10px; }
+
+        /* ====== RESPONSIVE ====== */
+        @media (max-width: 992px) {
+            .admin-sidebar {
+                transform: translateX(-100%);
+            }
+
+            .admin-sidebar.open {
+                transform: translateX(0);
+            }
+
+            .admin-topbar {
+                left: 0;
+            }
+
+            .admin-content {
+                margin-left: 0;
+            }
+
+            .topbar-toggle {
+                display: block;
+            }
+
+            .sidebar-overlay {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0,0,0,0.3);
+                z-index: 1045;
+            }
+
+            .sidebar-overlay.show {
+                display: block;
+            }
+
+            .notif-dropdown {
+                width: 360px;
+                right: -60px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .admin-topbar { padding: 0 16px; }
+            .admin-content { padding: 16px; }
+            .topbar-page-title small { display: none; }
+            .topbar-clock { font-size: 0.7rem; }
+            .profile-info .name { font-size: 0.75rem; }
+            .profile-info .role { display: none; }
+            .profile-btn { padding: 4px; }
+            .sidebar-logo { padding: 16px; }
+            .sidebar-logo .brand { font-size: 1rem; }
+            .notif-dropdown {
+                width: 320px;
+                right: -80px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .notif-dropdown {
+                width: 280px;
+                right: -100px;
+            }
+        }
+    </style>
+
+    {% block stylesheets %}{% endblock %}
+</head>
+<body>
+
+    <!-- ====== SIDEBAR ====== -->
+    <aside class="admin-sidebar" id="adminSidebar">
+        <div class="sidebar-logo">
+            <a href="{{ path('app_admin_dashboard') }}">
+                <img src="{{ asset('images/logo/logo.png') }}" alt="afya">
+                <div>
+                    <span class="brand">afya</span>
+                    <span class="brand-sub">Super Admin</span>
+                </div>
+            </a>
+        </div>
+
+        <nav class="sidebar-nav">
+            <ul>
+                <li>
+                    <a href="{{ path('app_admin_dashboard') }}" class="nav-link {% if app.request.attributes.get('_route') == 'app_admin_dashboard' %}active{% endif %}">
+                        <i class="fas fa-th-large"></i>
+                        <span>Tableau de bord</span>
+                    </a>
+                </li>
+
+                <li class="nav-label">Gestion</li>
+
+                <li>
+                    <a href="{{ path('app_admin_clinics') }}" class="nav-link {% if app.request.attributes.get('_route') == 'app_admin_clinics' %}active{% endif %}">
+                        <i class="fas fa-hospital"></i>
+                        <span>Cliniques</span>
+                        <span class="badge-count">12</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a href="{{ path('app_admin_doctors') }}" class="nav-link {% if app.request.attributes.get('_route') == 'app_admin_doctors' %}active{% endif %}">
+                        <i class="fas fa-user-md"></i>
+                        <span>Médecins</span>
+                        <span class="badge-count">48</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a href="{{ path('app_admin_patients') }}" class="nav-link {% if app.request.attributes.get('_route') == 'app_admin_patients' %}active{% endif %}">
+                        <i class="fas fa-users"></i>
+                        <span>Patients</span>
+                        <span class="badge-count">1 024</span>
+                    </a>
+                </li>
+
+              <!-- Demandes -->
+<li>
+    <a href="{{ path('app_admin_requests') }}" class="nav-link {% if app.request.attributes.get('_route') == 'app_admin_requests' %}active{% endif %}">
+        <i class="fas fa-clipboard-list"></i>
+        <span>Demandes</span>
+        <span class="badge-dot"></span>
+    </a>
+</li>
+
+                <li class="nav-label">Configuration</li>
+
+                <li>
+                    <a href="{{ path('app_admin_settings') }}" class="nav-link {% if app.request.attributes.get('_route') == 'app_admin_settings' %}active{% endif %}">
+                        <i class="fas fa-cog"></i>
+                        <span>Paramètres</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-stethoscope"></i>
+                        <span>Spécialités</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Statistiques</span>
+                    </a>
+                </li>
+
+                <li class="nav-label">Support</li>
+
+                <li>
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-headset"></i>
+                        <span>Support</span>
+                        <span class="badge-dot"></span>
+                    </a>
+                </li>
+
+                <li>
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-history"></i>
+                        <span>Logs d'activité</span>
+                    </a>
+                </li>
+
+                <li style="margin-top: 12px; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 12px;">
+                    <a href="{{ path('app_logout') }}" class="nav-link" style="color: rgba(255,255,255,0.4);">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Déconnexion</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- ====== TOPBAR ====== -->
+    <header class="admin-topbar">
+        <div class="topbar-left">
+            <button class="topbar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="topbar-page-title">
+                <h5>{% block page_title %}Tableau de bord{% endblock %}</h5>
+                <small>{% block page_subtitle %}Vue d'ensemble de la plateforme{% endblock %}</small>
+            </div>
+        </div>
+
+        <div class="topbar-right">
+            <div class="topbar-clock">
+                <i class="fas fa-clock"></i>
+                <span id="liveClock"></span>
+            </div>
+
+            <!-- ====== NOTIFICATIONS ====== -->
+            <div style="position: relative;">
+                <button class="topbar-notif" id="notifBtn" aria-label="Notifications">
+                    <i class="fas fa-bell"></i>
+                    <span class="notif-badge">3</span>
+                </button>
+
+                <div class="notif-dropdown" id="notifDropdown">
+                    <div class="notif-header">
+                        <h6><i class="fas fa-bell me-2" style="color: var(--teal-medical);"></i>Notifications</h6>
+                        <a href="{{ path('app_admin_notifications') }}">Voir tout</a>
+                    </div>
+
+                    <div class="notif-list">
+                        <!-- Notification 1 - Non lue -->
+                        <div class="notif-item unread">
+                            <div class="notif-icon primary">
+                                <i class="fas fa-plus"></i>
+                            </div>
+                            <div class="notif-content">
+                                <p><strong>Nouvelle clinique</strong> - Clinique de Mutsamudu a demandé son inscription</p>
+                                <span class="notif-time">Il y a 5 minutes</span>
+                            </div>
+                            <div class="notif-dot"></div>
+                        </div>
+
+                        <!-- Notification 2 - Non lue -->
+                        <div class="notif-item unread">
+                            <div class="notif-icon success">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <div class="notif-content">
+                                <p><strong>Inscription validée</strong> - Dr. Fatima Ali a été approuvé</p>
+                                <span class="notif-time">Il y a 1 heure</span>
+                            </div>
+                            <div class="notif-dot"></div>
+                        </div>
+
+                        <!-- Notification 3 - Non lue -->
+                        <div class="notif-item unread">
+                            <div class="notif-icon warning">
+                                <i class="fas fa-edit"></i>
+                            </div>
+                            <div class="notif-content">
+                                <p><strong>Mise à jour</strong> - Clinique de Moroni a modifié ses horaires</p>
+                                <span class="notif-time">Il y a 3 heures</span>
+                            </div>
+                            <div class="notif-dot"></div>
+                        </div>
+
+                        <!-- Notification 4 - Lue -->
+                        <div class="notif-item">
+                            <div class="notif-icon info">
+                                <i class="fas fa-user-plus"></i>
+                            </div>
+                            <div class="notif-content">
+                                <p><strong>Nouveau patient</strong> - Sofia Ahmed s'est inscrite</p>
+                                <span class="notif-time">Il y a 1 jour</span>
+                            </div>
+                        </div>
+
+                        <!-- Notification 5 - Lue -->
+                        <div class="notif-item">
+                            <div class="notif-icon danger">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <div class="notif-content">
+                                <p><strong>Alerte</strong> - 2 cliniques n'ont pas mis à jour leurs disponibilités</p>
+                                <span class="notif-time">Il y a 2 jours</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="notif-footer">
+                        <a href="{{ path('app_admin_notifications') }}">Voir toutes les notifications</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== PROFIL ====== -->
+            <div class="profile-dropdown">
+                <button class="profile-btn" id="profileBtn" aria-label="Profil">
+                    <div class="profile-avatar">SA</div>
+                    <div class="profile-info d-none d-sm-block">
+                        <div class="name">Super Admin</div>
+                        <div class="role">Administrateur</div>
+                    </div>
+                    <i class="fas fa-chevron-down" style="font-size: 0.7rem; color: #6B7280; margin-left: 4px;"></i>
+                </button>
+
+                <div class="profile-dropdown-menu" id="profileMenu">
+                    <a href="#" class="dropdown-item">
+                        <i class="fas fa-user"></i>
+                        <span>Mon profil</span>
+                    </a>
+                    <a href="#" class="dropdown-item">
+                        <i class="fas fa-cog"></i>
+                        <span>Paramètres</span>
+                    </a>
+                    <div class="dropdown-divider"></div>
+                    <a href="{{ path('app_logout') }}" class="dropdown-item text-danger">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Déconnexion</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ====== CONTENU PRINCIPAL ====== -->
+    <main class="admin-content">
+        {% block body %}{% endblock %}
+    </main>
+
+    <!-- ====== SCRIPTS ====== -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // ====== HORLOGE ======
+            function updateClock() {
+                const now = new Date();
+                const options = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
+                document.getElementById('liveClock').textContent = now.toLocaleTimeString('fr-FR', options);
+            }
+            updateClock();
+            setInterval(updateClock, 1000);
+
+            // ====== SIDEBAR TOGGLE ======
+            const sidebar = document.getElementById('adminSidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            const toggleBtn = document.getElementById('sidebarToggle');
+
+            function toggleSidebar() {
+                sidebar.classList.toggle('open');
+                overlay.classList.toggle('show');
+            }
+
+            toggleBtn.addEventListener('click', toggleSidebar);
+            overlay.addEventListener('click', toggleSidebar);
+
+            window.addEventListener('resize', function() {
+                if (window.innerWidth > 992 && sidebar.classList.contains('open')) {
+                    sidebar.classList.remove('open');
+                    overlay.classList.remove('show');
+                }
+            });
+
+            // ====== PROFIL DROPDOWN ======
+            const profileBtn = document.getElementById('profileBtn');
+            const profileMenu = document.getElementById('profileMenu');
+
+            profileBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                profileMenu.classList.toggle('show');
+            });
+
+            document.addEventListener('click', function() {
+                profileMenu.classList.remove('show');
+            });
+
+            // ====== NOTIFICATIONS DROPDOWN ======
+            const notifBtn = document.getElementById('notifBtn');
+            const notifDropdown = document.getElementById('notifDropdown');
+
+            notifBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                notifDropdown.classList.toggle('show');
+            });
+
+            document.addEventListener('click', function() {
+                notifDropdown.classList.remove('show');
+            });
+
+            // Marquer comme lu au clic sur une notification
+            document.querySelectorAll('.notif-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    this.classList.remove('unread');
+                    const dot = this.querySelector('.notif-dot');
+                    if (dot) dot.remove();
+                    
+                    // Mettre à jour le badge
+                    const badge = document.querySelector('.notif-badge');
+                    const currentCount = parseInt(badge.textContent);
+                    if (currentCount > 0) {
+                        badge.textContent = currentCount - 1;
+                        if (badge.textContent === '0') {
+                            badge.style.display = 'none';
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+
+    {% block javascripts %}{% endblock %}
+</body>
+</html>

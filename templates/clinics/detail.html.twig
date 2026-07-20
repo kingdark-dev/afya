@@ -1,0 +1,217 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ clinic.name }} - afya{% endblock %}
+
+{% block body %}
+<section style="padding: 40px 0; background: var(--gray-mist); min-height: 100vh;">
+    <div class="container">
+        <!-- Fil d'Ariane -->
+        <nav aria-label="Fil d'Ariane" style="font-size: 0.9rem; margin-bottom: 24px;">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ path('app_index') }}" class="text-teal-medical text-decoration-none">Accueil</a></li>
+                <li class="breadcrumb-item"><a href="{{ path('app_clinics') }}" class="text-teal-medical text-decoration-none">Cliniques</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ clinic.name }}</li>
+            </ol>
+        </nav>
+
+        <div class="row g-4">
+            <!-- Colonne principale -->
+            <div class="col-lg-8">
+                <!-- Header avec image -->
+                <div style="background: white; border-radius: var(--radius); overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.04);">
+                    <!-- Image de couverture -->
+                    <div style="height: 200px; background: linear-gradient(135deg, var(--teal-light), #B8E0E0); position: relative; overflow: hidden;">
+                        {% if clinic.image is defined and clinic.image %}
+                            <img src="{{ asset('images/clinics/' ~ clinic.image) }}" alt="{{ clinic.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                        {% else %}
+                            <div style="width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--teal-light), #B8E0E0);">
+                                <i class="fas fa-hospital" style="font-size: 4rem; color: var(--teal-medical); opacity: 0.3;"></i>
+                                <span style="color: var(--teal-medical); font-weight: 600; margin-top: 8px; opacity: 0.5;">{{ clinic.name }}</span>
+                            </div>
+                        {% endif %}
+                        <!-- Badge note sur l'image -->
+                        <div style="position: absolute; bottom: 16px; right: 20px; background: rgba(255,255,255,0.95); padding: 6px 16px; border-radius: 50px; box-shadow: 0 2px 12px rgba(0,0,0,0.1);">
+                            <i class="fas fa-star text-warning me-1"></i> 
+                            <span class="fw-bold">{{ clinic.rating }}</span>
+                            <span class="text-muted" style="font-size: 0.85rem;">({{ clinic.reviews }} avis)</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Infos clinique -->
+                    <div style="padding: 24px 30px;">
+                        <div class="d-flex align-items-start gap-4 flex-wrap">
+                            <div style="width: 80px; height: 80px; background: var(--teal-light); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 3px solid white; margin-top: -50px; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+                                <i class="fas fa-hospital" style="font-size: 2rem; color: var(--teal-medical); opacity: 0.5;"></i>
+                            </div>
+                            <div>
+                                <h1 class="display-6 fw-bold mb-1">{{ clinic.name }}</h1>
+                                <p style="color: #6B7280; font-size: 0.95rem; margin-bottom: 8px;">
+                                    <i class="fas fa-map-marker-alt text-teal-medical me-2"></i> {{ clinic.address }}
+                                </p>
+                                <div style="display: flex; flex-wrap: wrap; gap: 16px;">
+                                    <span style="font-size: 0.9rem; color: #6B7280;">
+                                        <i class="fas fa-phone text-teal-medical me-2"></i> {{ clinic.phone }}
+                                    </span>
+                                    <span style="font-size: 0.9rem; color: #6B7280;">
+                                        <i class="fas fa-envelope text-teal-medical me-2"></i> {{ clinic.email }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div style="background: white; border-radius: var(--radius); padding: 24px 30px; margin-top: 24px; box-shadow: 0 2px 12px rgba(0,0,0,0.04);">
+                    <h5 class="fw-bold mb-3">À propos</h5>
+                    <p style="color: #4B5563; line-height: 1.8;">{{ clinic.description }}</p>
+                </div>
+
+                <!-- Spécialités et services -->
+                <div class="row g-4 mt-0">
+                    <div class="col-md-6">
+                        <div style="background: white; border-radius: var(--radius); padding: 24px 30px; box-shadow: 0 2px 12px rgba(0,0,0,0.04);">
+                            <h5 class="fw-bold mb-3"><i class="fas fa-stethoscope text-teal-medical me-2"></i>Spécialités</h5>
+                            <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                                {% for specialty in clinic.specialties %}
+                                    <span class="badge" style="background: var(--teal-light); color: var(--teal-medical); padding: 6px 16px; font-size: 0.85rem; font-weight: 500;">{{ specialty }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div style="background: white; border-radius: var(--radius); padding: 24px 30px; box-shadow: 0 2px 12px rgba(0,0,0,0.04);">
+                            <h5 class="fw-bold mb-3"><i class="fas fa-concierge-bell text-teal-medical me-2"></i>Services</h5>
+                            <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                                {% for service in clinic.services %}
+                                    <span class="badge" style="background: #F3F4F6; color: #1F2937; padding: 6px 16px; font-size: 0.85rem; font-weight: 500;">{{ service }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Médecins -->
+                <div style="background: white; border-radius: var(--radius); padding: 24px 30px; margin-top: 24px; box-shadow: 0 2px 12px rgba(0,0,0,0.04);">
+                    <h5 class="fw-bold mb-3"><i class="fas fa-user-md text-teal-medical me-2"></i>Médecins</h5>
+                    <div class="row g-3">
+                        {% for doctor in clinic.doctors %}
+                            <div class="col-md-4">
+                                <div style="display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--gray-mist); border-radius: var(--radius-sm);">
+                                    <div style="width: 40px; height: 40px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                        <i class="fas fa-user" style="color: var(--teal-medical);"></i>
+                                    </div>
+                                    <div>
+                                        <p class="fw-bold mb-0" style="font-size: 0.9rem;">{{ doctor.name }}</p>
+                                        <small class="text-muted">{{ doctor.specialty }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Horaires -->
+                <div style="background: white; border-radius: var(--radius); padding: 24px 30px; margin-top: 24px; box-shadow: 0 2px 12px rgba(0,0,0,0.04);">
+                    <h5 class="fw-bold mb-3"><i class="fas fa-clock text-teal-medical me-2"></i>Horaires d'ouverture</h5>
+                    <p style="color: #4B5563;">{{ clinic.opening_hours }}</p>
+                </div>
+            </div>
+
+            <!-- Colonne latérale (sticky avec z-index correct) -->
+            <div class="col-lg-4">
+                <div style="position: sticky; top: 100px; z-index: 5;">
+                    <!-- Prendre rendez-vous -->
+                    <div style="background: white; border-radius: var(--radius); padding: 24px; box-shadow: 0 2px 12px rgba(0,0,0,0.04);">
+                        <h5 class="fw-bold mb-3">Prendre rendez-vous</h5>
+                        <p style="font-size: 0.9rem; color: #6B7280;">Consultez les disponibilités et prenez rendez-vous en ligne.</p>
+                        <a href="#" class="btn btn-afya-primary w-100">
+                            <i class="fas fa-calendar-plus me-2"></i> Voir les disponibilités
+                        </a>
+                        <hr>
+                        <div style="font-size: 0.85rem; color: #6B7280;">
+                            <p class="mb-1"><i class="fas fa-phone text-teal-medical me-2"></i> {{ clinic.phone }}</p>
+                            <p class="mb-0"><i class="fas fa-envelope text-teal-medical me-2"></i> {{ clinic.email }}</p>
+                        </div>
+                    </div>
+
+                    <!-- Carte avec z-index correct -->
+                    <div style="background: white; border-radius: var(--radius); padding: 24px; margin-top: 24px; box-shadow: 0 2px 12px rgba(0,0,0,0.04); position: relative; z-index: 1;">
+                        <h5 class="fw-bold mb-3"><i class="fas fa-map text-teal-medical me-2"></i>Localisation</h5>
+                        <div style="height: 180px; background: var(--gray-mist); border-radius: var(--radius-sm); display: flex; flex-direction: column; align-items: center; justify-content: center; color: #9CA3AF; position: relative; overflow: hidden;">
+                            <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(135deg, var(--teal-light), #B8E0E0); opacity: 0.3;"></div>
+                            <i class="fas fa-map-marked-alt" style="font-size: 2.5rem; position: relative; z-index: 2; color: var(--teal-medical); opacity: 0.6;"></i>
+                            <span style="position: relative; z-index: 2; font-size: 0.9rem; margin-top: 8px; color: var(--teal-medical); font-weight: 500;">Carte interactive</span>
+                            <span style="position: relative; z-index: 2; font-size: 0.75rem; color: #6B7280;">Bientôt disponible</span>
+                        </div>
+                        <p style="font-size: 0.85rem; color: #6B7280; margin-top: 12px;">
+                            <i class="fas fa-map-pin text-teal-medical me-2"></i> {{ clinic.address }}
+                        </p>
+                    </div>
+
+                    <!-- Partager -->
+                    <div style="background: white; border-radius: var(--radius); padding: 20px 24px; margin-top: 24px; box-shadow: 0 2px 12px rgba(0,0,0,0.04);">
+                        <h6 class="fw-bold mb-2" style="font-size: 0.9rem;">Partager cette clinique</h6>
+                        <div class="d-flex gap-2">
+                            <a href="#" class="btn btn-outline-secondary btn-sm" style="border-radius: 50%; width: 36px; height: 36px; padding: 0; display: flex; align-items: center; justify-content: center;">
+                                <i class="fab fa-facebook-f"></i>
+                            </a>
+                            <a href="#" class="btn btn-outline-secondary btn-sm" style="border-radius: 50%; width: 36px; height: 36px; padding: 0; display: flex; align-items: center; justify-content: center;">
+                                <i class="fab fa-twitter"></i>
+                            </a>
+                            <a href="#" class="btn btn-outline-secondary btn-sm" style="border-radius: 50%; width: 36px; height: 36px; padding: 0; display: flex; align-items: center; justify-content: center;">
+                                <i class="fab fa-whatsapp"></i>
+                            </a>
+                            <a href="#" class="btn btn-outline-secondary btn-sm" style="border-radius: 50%; width: 36px; height: 36px; padding: 0; display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-link"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .breadcrumb-item a:hover {
+        text-decoration: underline !important;
+    }
+    
+    /* Correction du z-index pour la colonne sticky */
+    .col-lg-4 {
+        position: relative;
+        z-index: 1;
+    }
+    
+    .col-lg-4 > div {
+        position: sticky;
+        top: 100px;
+        z-index: 5;
+    }
+    
+    @media (max-width: 991px) {
+        .col-lg-4 > div {
+            position: relative;
+            top: 0;
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .page-header { padding: 30px 0; }
+        .page-header .display-6 { font-size: 1.5rem; }
+        .clinic-detail .d-flex.align-items-start { flex-direction: column; align-items: center !important; text-align: center; }
+        .clinic-detail div[style*="height: 200px"] { height: 140px !important; }
+    }
+    
+    @media (max-width: 576px) {
+        .clinic-detail div[style*="height: 200px"] { height: 120px !important; }
+        .clinic-detail .d-flex.align-items-start.gap-4 { gap: 12px !important; }
+        .clinic-detail div[style*="width: 80px"] { width: 60px !important; height: 60px !important; margin-top: -35px !important; }
+        .clinic-detail div[style*="width: 80px"] i { font-size: 1.5rem !important; }
+        .clinic-detail .display-6 { font-size: 1.3rem !important; }
+        .clinic-detail div[style*="padding: 24px 30px"] { padding: 16px !important; }
+        .col-lg-4 > div { position: relative !important; top: 0 !important; }
+    }
+</style>
+{% endblock %}

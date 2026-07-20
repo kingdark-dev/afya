@@ -1,0 +1,173 @@
+{% extends 'link/sidebar_admin.html.twig' %}
+
+{% block title %}Notifications - Super Admin{% endblock %}
+
+{% block page_title %}Notifications{% endblock %}
+{% block page_subtitle %}Toutes vos notifications{% endblock %}
+
+{% block body %}
+<div style="background: white; border-radius: var(--radius); padding: 24px; box-shadow: 0 2px 12px rgba(0,0,0,0.04);">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <h6 class="fw-bold mb-0">
+            <i class="fas fa-bell text-teal-medical me-2"></i>Notifications
+            <span class="badge" style="background: #EF4444; color: white; padding: 2px 10px; font-size: 0.7rem; vertical-align: middle;">3 non lues</span>
+        </h6>
+        <div class="d-flex gap-2">
+            <button class="btn btn-sm btn-outline-secondary" style="border-color: #E5E7EB; color: #6B7280;">
+                <i class="fas fa-check-double me-1"></i> Tout marquer comme lu
+            </button>
+            <button class="btn btn-sm btn-outline-secondary" style="border-color: #E5E7EB; color: #6B7280;">
+                <i class="fas fa-trash me-1"></i> Tout supprimer
+            </button>
+        </div>
+    </div>
+
+    <div class="notif-full-list">
+        <!-- Notification 1 -->
+        <div class="notif-item-full unread" style="display: flex; align-items: flex-start; gap: 16px; padding: 16px; border-bottom: 1px solid #F3F4F6; background: var(--teal-light); border-radius: var(--radius-sm); margin-bottom: 4px;">
+            <div class="notif-icon-full" style="width: 44px; height: 44px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 2px solid var(--teal-medical);">
+                <i class="fas fa-plus" style="color: var(--teal-medical);"></i>
+            </div>
+            <div class="flex-grow-1">
+                <div class="d-flex justify-content-between">
+                    <p class="fw-semibold mb-0" style="font-size: 0.95rem;">Nouvelle clinique inscrite</p>
+                    <span class="badge" style="background: var(--teal-medical); color: white; font-size: 0.6rem;">Non lue</span>
+                </div>
+                <p class="text-muted mb-1" style="font-size: 0.9rem;">Clinique de Mutsamudu a demandé son inscription sur la plateforme. Veuillez valider sa demande.</p>
+                <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+                    <span class="text-muted" style="font-size: 0.75rem;"><i class="fas fa-clock me-1"></i> Il y a 5 minutes</span>
+                    <button class="btn btn-sm btn-afya-primary" style="padding: 2px 14px; font-size: 0.75rem;">Voir la demande</button>
+                    <button class="btn btn-sm btn-outline-secondary" style="padding: 2px 14px; font-size: 0.75rem; border-color: #E5E7EB;">Marquer comme lu</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notification 2 -->
+        <div class="notif-item-full unread" style="display: flex; align-items: flex-start; gap: 16px; padding: 16px; border-bottom: 1px solid #F3F4F6; background: var(--teal-light); border-radius: var(--radius-sm); margin-bottom: 4px;">
+            <div class="notif-icon-full" style="width: 44px; height: 44px; background: #D1FAE5; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 2px solid #059669;">
+                <i class="fas fa-check" style="color: #059669;"></i>
+            </div>
+            <div class="flex-grow-1">
+                <div class="d-flex justify-content-between">
+                    <p class="fw-semibold mb-0" style="font-size: 0.95rem;">Inscription validée</p>
+                    <span class="badge" style="background: var(--teal-medical); color: white; font-size: 0.6rem;">Non lue</span>
+                </div>
+                <p class="text-muted mb-1" style="font-size: 0.9rem;">Dr. Fatima Ali a été approuvé en tant que médecin pédiatre.</p>
+                <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+                    <span class="text-muted" style="font-size: 0.75rem;"><i class="fas fa-clock me-1"></i> Il y a 1 heure</span>
+                    <button class="btn btn-sm btn-afya-primary" style="padding: 2px 14px; font-size: 0.75rem;">Voir le profil</button>
+                    <button class="btn btn-sm btn-outline-secondary" style="padding: 2px 14px; font-size: 0.75rem; border-color: #E5E7EB;">Marquer comme lu</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notification 3 -->
+        <div class="notif-item-full unread" style="display: flex; align-items: flex-start; gap: 16px; padding: 16px; border-bottom: 1px solid #F3F4F6; background: var(--teal-light); border-radius: var(--radius-sm); margin-bottom: 4px;">
+            <div class="notif-icon-full" style="width: 44px; height: 44px; background: #FEF3C7; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 2px solid #D97706;">
+                <i class="fas fa-edit" style="color: #D97706;"></i>
+            </div>
+            <div class="flex-grow-1">
+                <div class="d-flex justify-content-between">
+                    <p class="fw-semibold mb-0" style="font-size: 0.95rem;">Mise à jour des horaires</p>
+                    <span class="badge" style="background: var(--teal-medical); color: white; font-size: 0.6rem;">Non lue</span>
+                </div>
+                <p class="text-muted mb-1" style="font-size: 0.9rem;">La Clinique de Moroni a modifié ses horaires d'ouverture.</p>
+                <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+                    <span class="text-muted" style="font-size: 0.75rem;"><i class="fas fa-clock me-1"></i> Il y a 3 heures</span>
+                    <button class="btn btn-sm btn-afya-primary" style="padding: 2px 14px; font-size: 0.75rem;">Voir les modifications</button>
+                    <button class="btn btn-sm btn-outline-secondary" style="padding: 2px 14px; font-size: 0.75rem; border-color: #E5E7EB;">Marquer comme lu</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notification 4 (lue) -->
+        <div class="notif-item-full" style="display: flex; align-items: flex-start; gap: 16px; padding: 16px; border-bottom: 1px solid #F3F4F6; border-radius: var(--radius-sm); margin-bottom: 4px;">
+            <div class="notif-icon-full" style="width: 44px; height: 44px; background: #EFF6FF; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 2px solid #3B82F6;">
+                <i class="fas fa-user-plus" style="color: #3B82F6;"></i>
+            </div>
+            <div class="flex-grow-1">
+                <div class="d-flex justify-content-between">
+                    <p class="fw-semibold mb-0" style="font-size: 0.95rem;">Nouveau patient</p>
+                </div>
+                <p class="text-muted mb-1" style="font-size: 0.9rem;">Sofia Ahmed s'est inscrite en tant que patiente sur la plateforme.</p>
+                <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+                    <span class="text-muted" style="font-size: 0.75rem;"><i class="fas fa-clock me-1"></i> Il y a 1 jour</span>
+                    <button class="btn btn-sm btn-outline-secondary" style="padding: 2px 14px; font-size: 0.75rem; border-color: #E5E7EB;">Voir le profil</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notification 5 (lue) -->
+        <div class="notif-item-full" style="display: flex; align-items: flex-start; gap: 16px; padding: 16px; border-bottom: 1px solid #F3F4F6; border-radius: var(--radius-sm); margin-bottom: 4px;">
+            <div class="notif-icon-full" style="width: 44px; height: 44px; background: #FEE2E2; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 2px solid #DC2626;">
+                <i class="fas fa-exclamation-triangle" style="color: #DC2626;"></i>
+            </div>
+            <div class="flex-grow-1">
+                <div class="d-flex justify-content-between">
+                    <p class="fw-semibold mb-0" style="font-size: 0.95rem;">Alerte - Disponibilités</p>
+                </div>
+                <p class="text-muted mb-1" style="font-size: 0.9rem;">2 cliniques n'ont pas mis à jour leurs disponibilités depuis plus de 7 jours.</p>
+                <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+                    <span class="text-muted" style="font-size: 0.75rem;"><i class="fas fa-clock me-1"></i> Il y a 2 jours</span>
+                    <button class="btn btn-sm btn-afya-primary" style="padding: 2px 14px; font-size: 0.75rem;">Voir les cliniques</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <nav class="mt-4">
+        <ul class="pagination justify-content-end">
+            <li class="page-item disabled"><span class="page-link" style="border-radius: var(--radius-sm); color: #6B7280;">Précédent</span></li>
+            <li class="page-item active"><span class="page-link" style="background: var(--teal-medical); border-color: var(--teal-medical); border-radius: var(--radius-sm);">1</span></li>
+            <li class="page-item"><a class="page-link" href="#" style="border-radius: var(--radius-sm); color: var(--blue-night);">2</a></li>
+            <li class="page-item"><a class="page-link" href="#" style="border-radius: var(--radius-sm); color: var(--blue-night);">3</a></li>
+            <li class="page-item"><a class="page-link" href="#" style="border-radius: var(--radius-sm); color: var(--blue-night);">Suivant</a></li>
+        </ul>
+    </nav>
+</div>
+
+<style>
+    .notif-item-full:hover {
+        background: var(--gray-mist) !important;
+    }
+    
+    .notif-item-full.unread:hover {
+        background: #D4EDED !important;
+    }
+    
+    .btn-afya-primary {
+        background: var(--teal-medical);
+        color: white;
+        border: none;
+        transition: var(--transition);
+    }
+    
+    .btn-afya-primary:hover {
+        background: var(--teal-forest);
+        color: white;
+    }
+    
+    .btn-outline-secondary:hover {
+        background: var(--gray-mist);
+        border-color: #D1D5DB;
+    }
+    
+    @media (max-width: 576px) {
+        .notif-item-full {
+            flex-direction: column;
+            align-items: flex-start !important;
+        }
+        .notif-item-full .d-flex.justify-content-between {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 4px;
+        }
+        .notif-item-full .d-flex.gap-12 {
+            flex-wrap: wrap;
+        }
+        .notif-item-full .badge {
+            margin-top: 4px;
+        }
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,276 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Connexion - afya{% endblock %}
+
+{% block body %}
+<section style="min-height: 100vh; display: flex; align-items: center; background: var(--gray-mist); padding: 40px 0;">
+    <div class="container">
+        <div class="row g-0">
+            <!-- ====== COLONNE GAUCHE - TEXTE ET ILLUSTRATION ====== -->
+            <div class="col-lg-6 d-none d-lg-flex" style="background: linear-gradient(135deg, var(--teal-medical), var(--teal-forest)); border-radius: var(--radius) 0 0 var(--radius); padding: 50px 40px; min-height: 650px; flex-direction: column; justify-content: center; position: relative; overflow: hidden;">
+                
+                <!-- Décorations de fond -->
+                <div style="position: absolute; top: -20%; right: -10%; width: 300px; height: 300px; background: rgba(255,255,255,0.05); border-radius: 50%;"></div>
+                <div style="position: absolute; bottom: -10%; left: -5%; width: 200px; height: 200px; background: rgba(255,255,255,0.04); border-radius: 50%;"></div>
+                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 400px; height: 400px; background: rgba(255,255,255,0.02); border-radius: 50%;"></div>
+                
+                <div style="position: relative; z-index: 2;">
+                    <!-- Logo plus grand -->
+                    <img src="{{ asset('images/logo/logo-complet.png') }}" alt="afya" height="80" style="height: 80px; width: auto; margin-bottom: 30px; filter: brightness(0) invert(1);">
+                    
+                    <!-- Titre -->
+                    <h2 class="text-white fw-bold" style="font-size: 2.4rem; line-height: 1.2;">
+                        Bienvenue sur <br>
+                        <span style="color: #D4EDED;">afya</span>
+                    </h2>
+                    
+                    <p class="text-white-50 mt-3" style="font-size: 1.1rem; max-width: 400px;">
+                        La plateforme e-santé qui connecte les cliniques, 
+                        médecins et patients aux Comores.
+                    </p>
+                    
+                    <!-- Points forts -->
+                    <div class="mt-4">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div style="width: 40px; height: 40px; background: rgba(255,255,255,0.15); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-calendar-check text-white" style="font-size: 1rem;"></i>
+                            </div>
+                            <span class="text-white-50" style="font-size: 0.95rem;">Prenez rendez-vous en ligne</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div style="width: 40px; height: 40px; background: rgba(255,255,255,0.15); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-folder-open text-white" style="font-size: 1rem;"></i>
+                            </div>
+                            <span class="text-white-50" style="font-size: 0.95rem;">Accédez à votre dossier médical</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-3">
+                            <div style="width: 40px; height: 40px; background: rgba(255,255,255,0.15); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-video text-white" style="font-size: 1rem;"></i>
+                            </div>
+                            <span class="text-white-50" style="font-size: 0.95rem;">Consultez à distance en téléconsultation</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Témoignage -->
+                    <div class="mt-5 pt-3 border-top" style="border-color: rgba(255,255,255,0.1);">
+                        <div style="display: flex; align-items: center; gap: 14px;">
+                            <div style="width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; font-weight: 700; color: white; font-size: 1.1rem;">
+                                DM
+                            </div>
+                            <div>
+                                <p class="text-white-50 mb-0" style="font-size: 0.95rem; font-style: italic;">
+                                    "afya a simplifié mon quotidien et celui de mes patients."
+                                </p>
+                                <small class="text-white-50" style="opacity: 0.6;">Dr. Mohamed, Moroni</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== COLONNE DROITE - FORMULAIRE ====== -->
+            <div class="col-lg-6" style="background: white; border-radius: 0 var(--radius) var(--radius) 0; padding: 50px 45px;">
+                <!-- En-tête mobile -->
+                <div class="text-center d-lg-none mb-4">
+                    <img src="{{ asset('images/logo/logo-complet.png') }}" alt="afya" height="55" style="height: 55px; width: auto;">
+                    <h5 class="fw-bold mt-3">Connectez-vous</h5>
+                    <p class="text-muted" style="font-size: 0.9rem;">Accédez à votre espace afya</p>
+                </div>
+
+                <!-- En-tête desktop -->
+                <div class="d-none d-lg-block">
+                    <h3 class="fw-bold" style="color: var(--blue-night); font-size: 1.8rem;">Connexion</h3>
+                    <p class="text-muted" style="font-size: 0.95rem;">Connectez-vous pour accéder à votre compte</p>
+                </div>
+
+                <!-- Erreur -->
+                {% if error %}
+                    <div class="alert alert-danger mt-3" style="border-radius: var(--radius-sm); border-left: 4px solid #DC2626;">
+                        <i class="fas fa-exclamation-circle me-2"></i> {{ error.messageKey|trans(error.messageData, 'security') }}
+                    </div>
+                {% endif %}
+
+                <!-- Formulaire -->
+                <form method="post" action="{{ path('app_login') }}" class="mt-4">
+                    <!-- Email / Téléphone -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" style="font-size: 0.95rem;">Email ou numéro de téléphone <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0" style="border-radius: var(--radius-sm) 0 0 var(--radius-sm); padding: 12px 16px;">
+                                <i class="fas fa-envelope text-teal-medical"></i>
+                            </span>
+                            <input type="text" 
+                                   name="_username" 
+                                   id="username" 
+                                   class="form-control border-start-0" 
+                                   placeholder="exemple@email.com ou +269 123 45 67" 
+                                   value="{{ last_username }}"
+                                   style="border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: 12px 16px;"
+                                   required autofocus>
+                        </div>
+                        <small class="text-muted" style="font-size: 0.75rem;">
+                            <i class="fas fa-info-circle me-1"></i> Utilisez votre email ou numéro de téléphone
+                        </small>
+                    </div>
+
+                    <!-- Mot de passe -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" style="font-size: 0.95rem;">Mot de passe <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0" style="border-radius: var(--radius-sm) 0 0 var(--radius-sm); padding: 12px 16px;">
+                                <i class="fas fa-lock text-teal-medical"></i>
+                            </span>
+                            <input type="password" 
+                                   name="_password" 
+                                   id="password" 
+                                   class="form-control border-start-0" 
+                                   placeholder="Votre mot de passe"
+                                   style="border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: 12px 16px;"
+                                   required>
+                            <button type="button" id="togglePassword" class="btn btn-outline-secondary border-start-0" style="border-radius: 0 var(--radius-sm) var(--radius-sm) 0; background: white; padding: 12px 16px;">
+                                <i class="fas fa-eye" style="color: #6B7280;"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Options -->
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="_remember_me" id="remember_me" style="border-color: #D1D5DB;">
+                            <label class="form-check-label" for="remember_me" style="font-size: 0.9rem; color: #4B5563;">Se souvenir de moi</label>
+                        </div>
+                        <a href="{{ path('app_forgot_password') }}" class="text-teal-medical text-decoration-none" style="font-size: 0.9rem; font-weight: 500;">
+                            Mot de passe oublié ?
+                        </a>
+                    </div>
+
+                    <!-- Bouton connexion -->
+                    <button type="submit" class="btn btn-afya-primary w-100" style="border-radius: var(--radius-sm); padding: 14px; font-weight: 700; font-size: 1rem;">
+                        <i class="fas fa-sign-in-alt me-2"></i> Se connecter
+                    </button>
+
+                    <!-- Séparateur -->
+                    <div class="d-flex align-items-center my-4">
+                        <hr class="flex-grow-1" style="border-color: #E5E7EB;">
+                        <span class="px-3 text-muted" style="font-size: 0.85rem;">ou</span>
+                        <hr class="flex-grow-1" style="border-color: #E5E7EB;">
+                    </div>
+
+                    <!-- Bouton Google -->
+                    <a href="#" class="btn btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-2" style="border-radius: var(--radius-sm); padding: 14px; border: 2px solid #E5E7EB; font-weight: 600; transition: var(--transition);">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 48 48">
+                            <path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/>
+                            <path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"/>
+                            <path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"/>
+                            <path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"/>
+                        </svg>
+                        <span>Continuer avec Google</span>
+                    </a>
+
+                    <!-- Lien inscription -->
+                    <div class="text-center mt-4">
+                        <p class="text-muted" style="font-size: 0.95rem;">
+                            Pas encore de compte ? 
+                            <a href="{{ path('app_register') }}" class="text-teal-medical fw-semibold text-decoration-none">
+                                S'inscrire gratuitement
+                            </a>
+                        </p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // ====== AFFICHER/MASQUER LE MOT DE PASSE ======
+    const togglePassword = document.getElementById('togglePassword');
+    const password = document.getElementById('password');
+
+    togglePassword.addEventListener('click', function() {
+        const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+        password.setAttribute('type', type);
+        this.querySelector('i').classList.toggle('fa-eye');
+        this.querySelector('i').classList.toggle('fa-eye-slash');
+    });
+
+    // ====== CHANGER L'ICÔNE EN FONCTION DU CHAMP ======
+    const usernameInput = document.getElementById('username');
+    const iconSpan = document.querySelector('.input-group-text i');
+
+    usernameInput.addEventListener('input', function() {
+        const value = this.value.trim();
+        if (value.includes('@')) {
+            iconSpan.className = 'fas fa-envelope text-teal-medical';
+        } else if (value.match(/^[0-9+\-\s]+$/)) {
+            iconSpan.className = 'fas fa-phone text-teal-medical';
+        } else {
+            iconSpan.className = 'fas fa-user text-teal-medical';
+        }
+    });
+});
+</script>
+
+<style>
+    .form-control:focus {
+        border-color: var(--teal-medical);
+        box-shadow: 0 0 0 3px rgba(26, 140, 140, 0.1);
+        z-index: 1;
+    }
+    
+    .input-group-text {
+        background: white;
+        border-right: none;
+    }
+    
+    .input-group .form-control {
+        border-left: none;
+    }
+    
+    .input-group .form-control:focus {
+        border-color: var(--teal-medical);
+        box-shadow: none;
+    }
+    
+    .input-group:focus-within {
+        box-shadow: 0 0 0 3px rgba(26, 140, 140, 0.1);
+        border-radius: var(--radius-sm);
+    }
+    
+    .btn-outline-secondary:hover {
+        background: var(--teal-medical);
+        border-color: var(--teal-medical);
+        color: white;
+    }
+    
+    .btn-outline-secondary:hover svg path {
+        fill: white;
+    }
+    
+    .btn-outline-secondary:hover span {
+        color: white;
+    }
+    
+    .btn-outline-secondary:hover {
+        border-color: var(--teal-medical);
+        background: var(--teal-medical);
+        color: white;
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-soft);
+    }
+    
+    @media (max-width: 991px) {
+        .col-lg-6 {
+            border-radius: var(--radius);
+        }
+    }
+    
+    @media (max-width: 576px) {
+        .col-lg-6 {
+            padding: 24px 20px !important;
+            border-radius: var(--radius);
+        }
+    }
+</style>
+{% endblock %}

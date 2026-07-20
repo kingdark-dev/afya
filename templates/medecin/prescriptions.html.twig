@@ -1,0 +1,938 @@
+{% extends 'link/sidebar_medecin.html.twig' %}
+
+{% block title %}Prescriptions - Médecin{% endblock %}
+
+{% block page_title %}Mes Prescriptions{% endblock %}
+{% block page_subtitle %}Gérez vos prescriptions médicales{% endblock %}
+
+{% block body %}
+<!-- ====== STATS RAPIDES ====== -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: 16px; padding: 16px 20px; border-left: 4px solid var(--teal-medical); box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">Total prescriptions</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem;" id="statsTotal">0</h4>
+            <small class="text-muted" style="font-size: 0.7px;">Générées</small>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: 16px; padding: 16px 20px; border-left: 4px solid #10B981; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">Actives</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem; color: #10B981;" id="statsActives">0</h4>
+            <small class="text-muted" style="font-size: 0.7rem;">En cours</small>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: 16px; padding: 16px 20px; border-left: 4px solid #8B5CF6; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">Expirées</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem; color: #8B5CF6;" id="statsExpirees">0</h4>
+            <small class="text-muted" style="font-size: 0.7rem;">À renouveler</small>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: 16px; padding: 16px 20px; border-left: 4px solid #EF4444; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">Médicaments</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem; color: #EF4444;" id="statsMedicaments">0</h4>
+            <small class="text-muted" style="font-size: 0.7rem;">Prescrits</small>
+        </div>
+    </div>
+</div>
+
+<!-- ====== FILTRES ET RECHERCHE ====== -->
+<div style="background: white; border-radius: 20px; padding: 16px 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03); margin-bottom: 24px;">
+    <div class="d-flex flex-wrap align-items-center gap-3">
+        <div class="btn-group" role="group" id="filterGroup" style="border-radius: 12px; overflow: hidden; border: 1px solid #E5E7EB;">
+            <button type="button" class="btn btn-sm btn-afya-primary active" data-filter="all" style="padding: 6px 16px; font-size: 0.8rem; border: none; font-weight: 500;">Toutes</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-filter="active" style="padding: 6px 16px; font-size: 0.8rem; border: none; background: transparent; color: #6B7280;">Actives</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-filter="expired" style="padding: 6px 16px; font-size: 0.8rem; border: none; background: transparent; color: #6B7280;">Expirées</button>
+        </div>
+        
+        <div style="position: relative; flex: 1; min-width: 200px;">
+            <i class="fas fa-search" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #9CA3AF; font-size: 0.85rem;"></i>
+            <input type="text" id="searchInput" placeholder="Rechercher un patient ou un médicament..." style="width: 100%; padding: 8px 16px 8px 40px; border: 1px solid #E5E7EB; border-radius: 12px; font-size: 0.85rem; transition: all 0.3s; background: #F9FAFB; outline: none;">
+        </div>
+        
+        <button class="btn btn-afya-primary" onclick="openAddPrescriptionModal()" style="border-radius: 12px; padding: 8px 20px; white-space: nowrap;">
+            <i class="fas fa-plus me-2"></i>Nouvelle prescription
+        </button>
+    </div>
+</div>
+
+<!-- ====== GRILLE DES PRESCRIPTIONS ====== -->
+<div class="row g-4" id="prescriptionsGrid">
+    <!-- Les prescriptions seront générées dynamiquement par JavaScript -->
+</div>
+
+<!-- ====== PAGINATION ====== -->
+<div class="d-flex flex-wrap justify-content-between align-items-center mt-4 pt-3" style="border-top: 1px solid #F3F4F6;">
+    <span style="font-size: 0.85rem; color: #6B7280;">
+        <span class="fw-semibold" id="displayCount" style="color: #111827;">0</span> prescriptions affichées sur <span class="fw-semibold" style="color: #111827;" id="totalDisplayCount">0</span>
+    </span>
+    <div style="display: flex; gap: 6px;" id="paginationControls"></div>
+</div>
+
+<!-- ====== MODAL : AJOUTER PRESCRIPTION ====== -->
+<div class="modal fade" id="addPrescriptionModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 24px; border: none; box-shadow: 0 25px 60px rgba(0,0,0,0.15); overflow: hidden;">
+            <div style="background: linear-gradient(135deg, #0F766E, #1A8C8C); padding: 20px 30px; position: relative;">
+                <div style="position: absolute; top: -30px; right: -30px; width: 150px; height: 150px; background: rgba(255,255,255,0.05); border-radius: 50%;"></div>
+                <div class="d-flex align-items-center gap-3 position-relative" style="z-index: 1;">
+                    <div style="width: 48px; height: 48px; background: rgba(255,255,255,0.15); border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid rgba(255,255,255,0.2);">
+                        <i class="fas fa-prescription" style="color: white; font-size: 1.2rem;"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold text-white mb-0">Nouvelle prescription</h5>
+                        <small class="text-white-50">Créez une prescription pour un patient</small>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal"></button>
+                </div>
+            </div>
+            <div style="padding: 24px 30px;">
+                <form id="addPrescriptionForm">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Patient *</label>
+                            <select class="form-select" id="prescriptionPatient" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB;">
+                                <option value="">Sélectionner un patient</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Date de prescription *</label>
+                            <input type="date" class="form-control" id="prescriptionDate" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB;" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Durée de validité (jours)</label>
+                            <input type="number" class="form-control" id="prescriptionValidite" placeholder="Ex: 30" value="30" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB;">
+                        </div>
+                        <div class="col-md-6">
+                            <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Statut</label>
+                            <select class="form-select" id="prescriptionStatut" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB;">
+                                <option value="active">Active</option>
+                                <option value="expired">Expirée</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Diagnostic</label>
+                            <input type="text" class="form-control" id="prescriptionDiagnostic" placeholder="Ex: Hypertension artérielle" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB;">
+                        </div>
+                        <div class="col-12">
+                            <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Médicaments *</label>
+                            <div class="row g-2">
+                                <div class="col-12">
+                                    <div class="input-group">
+                                        <input type="text" class="form-control" id="medicamentInput" placeholder="Nom du médicament..." style="border-radius: 12px 0 0 12px; padding: 8px 12px; border: 2px solid #E5E7EB; font-size: 0.85rem; border-right: none;">
+                                        <button class="btn btn-afya-primary" id="addMedicamentBtn" style="border-radius: 0 12px 12px 0; padding: 8px 16px; border: none;">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <input type="text" class="form-control" id="medicamentPosologie" placeholder="Posologie" style="border-radius: 12px; padding: 8px 12px; border: 2px solid #E5E7EB; font-size: 0.8rem;">
+                                </div>
+                                <div class="col-md-4">
+                                    <input type="text" class="form-control" id="medicamentDuree" placeholder="Durée" style="border-radius: 12px; padding: 8px 12px; border: 2px solid #E5E7EB; font-size: 0.8rem;">
+                                </div>
+                                <div class="col-md-4">
+                                    <input type="text" class="form-control" id="medicamentInstructions" placeholder="Instructions" style="border-radius: 12px; padding: 8px 12px; border: 2px solid #E5E7EB; font-size: 0.8rem;">
+                                </div>
+                            </div>
+                            <div class="mt-3" id="medicamentsList">
+                                <p class="text-muted text-center" style="font-size: 0.8rem;" id="emptyMedicamentMsg">Aucun médicament ajouté</p>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Notes</label>
+                            <textarea class="form-control" id="prescriptionNotes" rows="2" placeholder="Notes supplémentaires..." style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB;"></textarea>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div style="padding: 16px 30px 24px; border-top: 1px solid #F3F4F6; display: flex; gap: 12px; justify-content: flex-end;">
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 12px; padding: 8px 24px; font-weight: 600;">Annuler</button>
+                <button class="btn btn-afya-primary" onclick="addPrescription()" style="border-radius: 12px; padding: 8px 24px; font-weight: 600; border: none;">
+                    <i class="fas fa-save me-2"></i> Créer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ====== MODAL : VOIR PRESCRIPTION ====== -->
+<div class="modal fade" id="viewPrescriptionModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 24px; border: none; box-shadow: 0 25px 60px rgba(0,0,0,0.15); overflow: hidden;">
+            <div style="background: linear-gradient(135deg, #0F766E, #1A8C8C); padding: 20px 30px; position: relative;">
+                <div style="position: absolute; top: -30px; right: -30px; width: 150px; height: 150px; background: rgba(255,255,255,0.05); border-radius: 50%;"></div>
+                <div class="d-flex align-items-center gap-3 position-relative" style="z-index: 1;">
+                    <div style="width: 56px; height: 56px; background: rgba(255,255,255,0.15); border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid rgba(255,255,255,0.2);">
+                        <span class="fw-bold" style="color: white; font-size: 1.2rem;" id="viewPrescInitials">AM</span>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold text-white mb-0" id="viewPrescPatient">-</h5>
+                        <small class="text-white-50" id="viewPrescId">ID: -</small>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal"></button>
+                </div>
+            </div>
+            <div style="padding: 24px 30px;">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Patient</p>
+                        <p class="fw-semibold" id="viewPatientName" style="color: #111827; font-size: 1rem;">-</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Statut</p>
+                        <span class="badge-status" id="viewPrescStatut" style="padding: 4px 16px; border-radius: 50px; font-size: 0.8rem; font-weight: 600;">-</span>
+                    </div>
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Date de prescription</p>
+                        <p class="fw-semibold" id="viewPrescDate" style="color: #111827;">-</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Validité</p>
+                        <p class="fw-semibold" id="viewPrescValidite" style="color: #111827;">-</p>
+                    </div>
+                    <div class="col-12">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Diagnostic</p>
+                        <p class="fw-semibold" id="viewPrescDiagnostic" style="color: #111827;">-</p>
+                    </div>
+                    <div class="col-12">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Médicaments</p>
+                        <div id="viewPrescMedicaments" style="background: #F9FAFB; border-radius: 12px; padding: 12px;">
+                            <p class="text-muted text-center" style="font-size: 0.85rem;">Aucun médicament</p>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Notes</p>
+                        <p class="fw-semibold" id="viewPrescNotes" style="color: #111827;">-</p>
+                    </div>
+                </div>
+            </div>
+            <div style="padding: 16px 30px 24px; border-top: 1px solid #F3F4F6; display: flex; gap: 12px; justify-content: flex-end;">
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 12px; padding: 8px 24px; font-weight: 600;">Fermer</button>
+                <button class="btn btn-afya-primary" onclick="downloadPrescription()" style="border-radius: 12px; padding: 8px 24px; font-weight: 600; border: none;">
+                    <i class="fas fa-file-pdf me-2"></i> Télécharger PDF
+                </button>
+                <button class="btn btn-success" onclick="renewPrescription()" style="border-radius: 12px; padding: 8px 24px; font-weight: 600; border: none; background: #10B981; color: white;">
+                    <i class="fas fa-sync me-2"></i> Renouveler
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ====== MODAL : CONFIRMATION ====== -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content" style="border-radius: 24px; border: none; box-shadow: 0 25px 60px rgba(0,0,0,0.15); padding: 24px; text-align: center;">
+            <div style="width: 56px; height: 56px; background: #FEF3C7; border-radius: 16px; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
+                <i class="fas fa-exclamation-triangle" style="font-size: 1.5rem; color: #D97706;"></i>
+            </div>
+            <h5 class="fw-bold" id="confirmTitle" style="color: #111827;">Confirmer l'action</h5>
+            <p class="text-muted" id="confirmMessage" style="font-size: 0.9rem;">Êtes-vous sûr de vouloir effectuer cette action ?</p>
+            <div style="display: flex; gap: 12px; justify-content: center; margin-top: 16px;">
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 12px; padding: 8px 24px; font-weight: 600;">Annuler</button>
+                <button class="btn btn-danger" id="confirmActionBtn" style="border-radius: 12px; padding: 8px 24px; font-weight: 600; border: none;">
+                    <i class="fas fa-check me-2"></i> Confirmer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// ====== DONNÉES PRESCRIPTIONS ======
+let prescriptionsData = [
+    {
+        id: 1,
+        patientId: 1,
+        patientName: 'Ali Mohamed',
+        patientInitials: 'AM',
+        date: '15/07/2026',
+        dateFull: '2026-07-15',
+        validite: 30,
+        diagnostic: 'Hypertension artérielle sévère',
+        statut: 'active',
+        medicaments: [
+            { nom: 'Lisinopril', posologie: '10mg', duree: '30 jours', instructions: '1 comprimé par jour le matin' },
+            { nom: 'Metformine', posologie: '500mg', duree: '30 jours', instructions: '1 comprimé 2 fois par jour' }
+        ],
+        notes: 'Suivi cardiologique recommandé dans 3 mois'
+    },
+    {
+        id: 2,
+        patientId: 2,
+        patientName: 'Sofia Ahmed',
+        patientInitials: 'SA',
+        date: '14/07/2026',
+        dateFull: '2026-07-14',
+        validite: 15,
+        diagnostic: 'Pneumonie aiguë',
+        statut: 'active',
+        medicaments: [
+            { nom: 'Amoxicilline', posologie: '500mg', duree: '7 jours', instructions: '1 gélule 3 fois par jour' },
+            { nom: 'Paracétamol', posologie: '500mg', duree: '5 jours', instructions: 'Si fièvre, 1 comprimé' }
+        ],
+        notes: 'Repos et hydratation abondante'
+    },
+    {
+        id: 3,
+        patientId: 3,
+        patientName: 'Hassan Combo',
+        patientInitials: 'HC',
+        date: '13/07/2026',
+        dateFull: '2026-07-13',
+        validite: 10,
+        diagnostic: 'Suivi post-opératoire',
+        statut: 'expired',
+        medicaments: [
+            { nom: 'Antibiotique', posologie: '500mg', duree: '7 jours', instructions: '1 gélule 2 fois par jour' }
+        ],
+        notes: 'Antibiotique à prendre avec les repas'
+    },
+    {
+        id: 4,
+        patientId: 4,
+        patientName: 'Mariam Abdallah',
+        patientInitials: 'MA',
+        date: '12/07/2026',
+        dateFull: '2026-07-12',
+        validite: 20,
+        diagnostic: 'Eczéma chronique sévère',
+        statut: 'active',
+        medicaments: [
+            { nom: 'Corticoïde local', posologie: '1 application', duree: '15 jours', instructions: 'Appliquer matin et soir' },
+            { nom: 'Antihistaminique', posologie: '10mg', duree: '30 jours', instructions: '1 comprimé par jour' }
+        ],
+        notes: 'Éviter les facteurs déclenchants'
+    },
+    {
+        id: 5,
+        patientId: 5,
+        patientName: 'Ahmed Soilihi',
+        patientInitials: 'AS',
+        date: '11/07/2026',
+        dateFull: '2026-07-11',
+        validite: 30,
+        diagnostic: 'Hypertension légère',
+        statut: 'active',
+        medicaments: [
+            { nom: 'Amlodipine', posologie: '5mg', duree: '30 jours', instructions: '1 comprimé par jour' }
+        ],
+        notes: 'Contrôle tensionnel dans 1 mois'
+    },
+    {
+        id: 6,
+        patientId: 6,
+        patientName: 'Nadia Youssouf',
+        patientInitials: 'NY',
+        date: '10/07/2026',
+        dateFull: '2026-07-10',
+        validite: 25,
+        diagnostic: 'Grossesse - Vitamines prénatales',
+        statut: 'expired',
+        medicaments: [
+            { nom: 'Vitamines prénatales', posologie: '1 gélule', duree: '25 jours', instructions: '1 gélule par jour' }
+        ],
+        notes: 'Supplémentation en acide folique'
+    },
+    {
+        id: 7,
+        patientId: 7,
+        patientName: 'Karim Abdou',
+        patientInitials: 'KA',
+        date: '10/07/2026',
+        dateFull: '2026-07-10',
+        validite: 30,
+        diagnostic: 'Prévention post-AVC',
+        statut: 'active',
+        medicaments: [
+            { nom: 'Aspirine', posologie: '75mg', duree: '30 jours', instructions: '1 comprimé par jour' },
+            { nom: 'Simvastatine', posologie: '20mg', duree: '30 jours', instructions: '1 comprimé le soir' }
+        ],
+        notes: 'Suivi neurologique recommandé'
+    },
+    {
+        id: 8,
+        patientId: 8,
+        patientName: 'Fatima Mze',
+        patientInitials: 'FM',
+        date: '09/07/2026',
+        dateFull: '2026-07-09',
+        validite: 14,
+        diagnostic: 'Otite chronique',
+        statut: 'expired',
+        medicaments: [
+            { nom: 'Antihistaminique', posologie: '10mg', duree: '14 jours', instructions: '1 comprimé par jour' },
+            { nom: 'Antibiotique', posologie: '500mg', duree: '10 jours', instructions: '1 gélule 2 fois par jour' }
+        ],
+        notes: 'Examen ORL à prévoir'
+    }
+];
+
+let nextPrescriptionId = 9;
+let currentFilter = 'all';
+let currentSearch = '';
+let currentViewId = null;
+let medicaments = [];
+
+// ====== FONCTIONS DE RENDU ======
+
+function renderStats() {
+    const total = prescriptionsData.length;
+    const actives = prescriptionsData.filter(p => p.statut === 'active').length;
+    const expirees = prescriptionsData.filter(p => p.statut === 'expired').length;
+    const nbMedicaments = prescriptionsData.reduce((sum, p) => sum + (p.medicaments ? p.medicaments.length : 0), 0);
+    
+    document.getElementById('statsTotal').textContent = total;
+    document.getElementById('statsActives').textContent = actives;
+    document.getElementById('statsExpirees').textContent = expirees;
+    document.getElementById('statsMedicaments').textContent = nbMedicaments;
+}
+
+function renderPrescriptions() {
+    const grid = document.getElementById('prescriptionsGrid');
+    const filtered = getFilteredData();
+    
+    if (filtered.length === 0) {
+        grid.innerHTML = `
+            <div class="col-12 text-center py-5">
+                <i class="fas fa-prescription" style="font-size: 3rem; color: #D1D5DB; display: block; margin-bottom: 16px;"></i>
+                <h6 style="color: #6B7280;">Aucune prescription trouvée</h6>
+                <p class="text-muted" style="font-size: 0.9rem;">Ajustez vos filtres ou créez une nouvelle prescription</p>
+                <button class="btn btn-afya-primary mt-2" onclick="openAddPrescriptionModal()" style="border-radius: 12px; padding: 8px 24px;">
+                    <i class="fas fa-plus me-2"></i>Nouvelle prescription
+                </button>
+            </div>
+        `;
+        document.getElementById('displayCount').textContent = 0;
+        document.getElementById('totalDisplayCount').textContent = prescriptionsData.length;
+        return;
+    }
+    
+    let html = '';
+    filtered.forEach((presc, index) => {
+        const statusColors = {
+            'active': { bg: '#D1FAE5', color: '#065F46', icon: 'fa-check-circle', label: 'Active' },
+            'expired': { bg: '#FEE2E2', color: '#991B1B', icon: 'fa-clock', label: 'Expirée' }
+        };
+        const status = statusColors[presc.statut] || statusColors['active'];
+        
+        const bgColors = [
+            'linear-gradient(135deg, #E8F5F5, #D4EDED)',
+            'linear-gradient(135deg, #FCE7F3, #F9A8D4)',
+            'linear-gradient(135deg, #E0F2FE, #7DD3FC)',
+            'linear-gradient(135deg, #D1FAE5, #A7F3D0)',
+            'linear-gradient(135deg, #FEF3C7, #FDE68A)',
+            'linear-gradient(135deg, #FCE4EC, #F8BBD0)',
+            'linear-gradient(135deg, #E8EAF6, #C5CAE9)',
+            'linear-gradient(135deg, #E0F7FA, #80DEEA)'
+        ];
+        const textColors = ['#0F766E', '#BE185D', '#0369A1', '#059669', '#92400E', '#BE185D', '#283593', '#00695C'];
+        const bgColor = bgColors[index % bgColors.length];
+        const textColor = textColors[index % textColors.length];
+        
+        const nbMedicaments = presc.medicaments ? presc.medicaments.length : 0;
+        
+        html += `
+            <div class="col-xl-3 col-lg-4 col-md-6">
+                <div class="prescription-card" style="background: white; border-radius: 20px; padding: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03); border-left: 4px solid ${status.bg === '#D1FAE5' ? '#10B981' : '#EF4444'}; transition: all 0.3s ease; cursor: pointer;">
+                    <div class="d-flex align-items-start justify-content-between mb-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div style="width: 48px; height: 48px; background: ${bgColor}; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <span class="fw-bold" style="color: ${textColor}; font-size: 0.9rem;">${presc.patientInitials}</span>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold mb-0" style="color: #111827; font-size: 0.95rem;">${presc.patientName}</h6>
+                                <small style="color: #9CA3AF; font-size: 0.7rem;">PRES-${String(presc.id).padStart(3, '0')}</small>
+                            </div>
+                        </div>
+                        <span class="badge-status" style="background: ${status.bg}; color: ${status.color}; padding: 4px 12px; border-radius: 50px; font-size: 0.65rem; font-weight: 600;">
+                            <i class="fas ${status.icon} me-1"></i> ${status.label}
+                        </span>
+                    </div>
+                    
+                    <div style="border-top: 1px solid #F3F4F6; padding-top: 12px;">
+                        <div class="row g-2">
+                            <div class="col-12">
+                                <p style="color: #9CA3AF; font-size: 0.6rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 2px;">Diagnostic</p>
+                                <p class="fw-semibold mb-0" style="color: #111827; font-size: 0.85rem;">${presc.diagnostic || 'Non spécifié'}</p>
+                            </div>
+                            <div class="col-6">
+                                <p style="color: #9CA3AF; font-size: 0.6rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 2px;">Date</p>
+                                <p class="fw-semibold mb-0" style="color: #111827; font-size: 0.8rem;">${presc.date}</p>
+                            </div>
+                            <div class="col-6">
+                                <p style="color: #9CA3AF; font-size: 0.6rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 2px;">Médicaments</p>
+                                <p class="fw-semibold mb-0" style="color: #111827; font-size: 0.8rem;">${nbMedicaments} produit${nbMedicaments > 1 ? 's' : ''}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <button class="btn btn-sm btn-afya-primary w-100" onclick="viewPrescription(${presc.id})" style="border-radius: 10px; font-size: 0.8rem;">
+                            <i class="fas fa-eye me-1"></i> Voir les détails
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+    
+    grid.innerHTML = html;
+    document.getElementById('displayCount').textContent = filtered.length;
+    document.getElementById('totalDisplayCount').textContent = prescriptionsData.length;
+    renderPagination(filtered.length);
+    
+    document.querySelectorAll('.prescription-card').forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-4px)';
+            this.style.boxShadow = '0 12px 40px rgba(0,0,0,0.08)';
+        });
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+            this.style.boxShadow = '0 4px 20px rgba(0,0,0,0.03)';
+        });
+    });
+}
+
+function renderPagination(count) {
+    const controls = document.getElementById('paginationControls');
+    if (count <= 8) {
+        controls.innerHTML = `
+            <button class="btn-page" style="background: var(--teal-medical); color: white; border: none; padding: 6px 14px; border-radius: 10px; font-size: 0.8rem; font-weight: 600;">1</button>
+        `;
+        return;
+    }
+    
+    const pages = Math.ceil(count / 8);
+    let html = '';
+    for (let i = 1; i <= Math.min(pages, 5); i++) {
+        html += `<button class="btn-page" style="background: ${i === 1 ? 'var(--teal-medical)' : 'transparent'}; color: ${i === 1 ? 'white' : '#6B7280'}; border: none; padding: 6px 14px; border-radius: 10px; font-size: 0.8rem; cursor: pointer;" onclick="changePage(${i})">${i}</button>`;
+    }
+    if (pages > 5) {
+        html += `<button class="btn-page" style="background: transparent; color: #6B7280; border: none; padding: 6px 14px; border-radius: 10px; font-size: 0.8rem; cursor: pointer;" onclick="changePage(${pages})"><i class="fas fa-chevron-right" style="font-size: 0.7rem;"></i></button>`;
+    }
+    controls.innerHTML = html;
+}
+
+function getFilteredData() {
+    let filtered = prescriptionsData;
+    
+    if (currentFilter !== 'all') {
+        filtered = filtered.filter(p => p.statut === currentFilter);
+    }
+    
+    if (currentSearch.trim() !== '') {
+        const search = currentSearch.toLowerCase().trim();
+        filtered = filtered.filter(p => 
+            p.patientName.toLowerCase().includes(search) || 
+            p.medicaments.some(m => m.nom.toLowerCase().includes(search)) ||
+            (p.diagnostic && p.diagnostic.toLowerCase().includes(search))
+        );
+    }
+    
+    return filtered;
+}
+
+// ====== GESTION DES MÉDICAMENTS ======
+function addMedicamentToList() {
+    const nom = document.getElementById('medicamentInput').value.trim();
+    const posologie = document.getElementById('medicamentPosologie').value.trim();
+    const duree = document.getElementById('medicamentDuree').value.trim();
+    const instructions = document.getElementById('medicamentInstructions').value.trim();
+    
+    if (!nom) {
+        alert('⚠️ Veuillez saisir le nom du médicament.');
+        return;
+    }
+    
+    medicaments.push({ nom, posologie, duree, instructions });
+    renderMedicamentsList();
+    
+    document.getElementById('medicamentInput').value = '';
+    document.getElementById('medicamentPosologie').value = '';
+    document.getElementById('medicamentDuree').value = '';
+    document.getElementById('medicamentInstructions').value = '';
+    document.getElementById('medicamentInput').focus();
+}
+
+function removeMedicamentFromList(index) {
+    medicaments.splice(index, 1);
+    renderMedicamentsList();
+}
+
+function renderMedicamentsList() {
+    const container = document.getElementById('medicamentsList');
+    
+    if (medicaments.length === 0) {
+        container.innerHTML = `
+            <p class="text-muted text-center" style="font-size: 0.8rem;" id="emptyMedicamentMsg">Aucun médicament ajouté</p>
+        `;
+        return;
+    }
+    
+    let html = '';
+    medicaments.forEach((med, index) => {
+        const colors = ['#1A8C8C', '#3B82F6', '#10B981', '#8B5CF6', '#F59E0B', '#EF4444'];
+        const color = colors[index % colors.length];
+        html += `
+            <div class="d-flex align-items-center justify-content-between p-2" style="background: white; border-radius: 10px; border-left: 3px solid ${color}; margin-bottom: 6px;">
+                <div>
+                    <p class="fw-semibold mb-0" style="font-size: 0.85rem;">${med.nom}</p>
+                    <small style="color: #9CA3AF; font-size: 0.7rem;">${med.posologie || ''}${med.posologie && med.duree ? ' - ' : ''}${med.duree || ''}${(med.posologie || med.duree) && med.instructions ? ' - ' : ''}${med.instructions || ''}</small>
+                </div>
+                <button class="btn btn-sm btn-danger" onclick="removeMedicamentFromList(${index})" style="border-radius: 50%; width: 24px; height: 24px; padding: 0; font-size: 0.6rem; border: none;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        `;
+    });
+    
+    container.innerHTML = html;
+}
+
+// ====== AJOUTER PRESCRIPTION ======
+function openAddPrescriptionModal() {
+    const patientsList = [
+        { id: 1, name: 'Ali Mohamed' },
+        { id: 2, name: 'Sofia Ahmed' },
+        { id: 3, name: 'Hassan Combo' },
+        { id: 4, name: 'Mariam Abdallah' },
+        { id: 5, name: 'Ahmed Soilihi' },
+        { id: 6, name: 'Nadia Youssouf' },
+        { id: 7, name: 'Karim Abdou' },
+        { id: 8, name: 'Fatima Mze' }
+    ];
+    
+    const select = document.getElementById('prescriptionPatient');
+    select.innerHTML = '<option value="">Sélectionner un patient</option>';
+    patientsList.forEach(p => {
+        select.innerHTML += `<option value="${p.id}">${p.name}</option>`;
+    });
+    
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('prescriptionDate').value = today;
+    document.getElementById('prescriptionValidite').value = 30;
+    
+    medicaments = [];
+    renderMedicamentsList();
+    
+    document.getElementById('addPrescriptionForm').reset();
+    new bootstrap.Modal(document.getElementById('addPrescriptionModal')).show();
+}
+
+function addPrescription() {
+    const patientId = document.getElementById('prescriptionPatient').value;
+    const date = document.getElementById('prescriptionDate').value;
+    const validite = document.getElementById('prescriptionValidite').value;
+    const statut = document.getElementById('prescriptionStatut').value;
+    const diagnostic = document.getElementById('prescriptionDiagnostic').value.trim();
+    const notes = document.getElementById('prescriptionNotes').value.trim();
+    
+    if (!patientId || !date || medicaments.length === 0) {
+        alert('⚠️ Veuillez remplir tous les champs obligatoires (Patient, Date, et au moins un médicament).');
+        return;
+    }
+    
+    const patientsList = [
+        { id: 1, name: 'Ali Mohamed', initials: 'AM' },
+        { id: 2, name: 'Sofia Ahmed', initials: 'SA' },
+        { id: 3, name: 'Hassan Combo', initials: 'HC' },
+        { id: 4, name: 'Mariam Abdallah', initials: 'MA' },
+        { id: 5, name: 'Ahmed Soilihi', initials: 'AS' },
+        { id: 6, name: 'Nadia Youssouf', initials: 'NY' },
+        { id: 7, name: 'Karim Abdou', initials: 'KA' },
+        { id: 8, name: 'Fatima Mze', initials: 'FM' }
+    ];
+    
+    const patient = patientsList.find(p => p.id == patientId);
+    if (!patient) {
+        alert('❌ Patient non trouvé.');
+        return;
+    }
+    
+    const newPrescription = {
+        id: nextPrescriptionId++,
+        patientId: parseInt(patientId),
+        patientName: patient.name,
+        patientInitials: patient.initials,
+        date: new Date(date).toLocaleDateString('fr-FR'),
+        dateFull: date,
+        validite: parseInt(validite) || 30,
+        diagnostic: diagnostic || 'Non spécifié',
+        statut: statut || 'active',
+        medicaments: [...medicaments],
+        notes: notes || 'Aucune note'
+    };
+    
+    prescriptionsData.push(newPrescription);
+    medicaments = [];
+    
+    const modal = bootstrap.Modal.getInstance(document.getElementById('addPrescriptionModal'));
+    modal.hide();
+    
+    alert(`✅ Prescription créée avec succès !\n\n👤 Patient: ${patient.name}\n📋 ID: PRES-${String(newPrescription.id).padStart(3, '0')}\n💊 ${newPrescription.medicaments.length} médicament(s) prescrit(s)`);
+    
+    renderStats();
+    renderPrescriptions();
+}
+
+// ====== VOIR PRESCRIPTION ======
+function viewPrescription(id) {
+    const presc = prescriptionsData.find(p => p.id === id);
+    if (!presc) return;
+    
+    currentViewId = id;
+    
+    document.getElementById('viewPrescInitials').textContent = presc.patientInitials;
+    document.getElementById('viewPrescPatient').textContent = presc.patientName;
+    document.getElementById('viewPrescId').textContent = `PRES-${String(presc.id).padStart(3, '0')}`;
+    document.getElementById('viewPatientName').textContent = presc.patientName;
+    document.getElementById('viewPrescDate').textContent = presc.date;
+    document.getElementById('viewPrescValidite').textContent = `${presc.validite} jours`;
+    document.getElementById('viewPrescDiagnostic').textContent = presc.diagnostic || 'Non spécifié';
+    document.getElementById('viewPrescNotes').textContent = presc.notes || 'Aucune note';
+    
+    const statusColors = {
+        'active': { bg: '#D1FAE5', color: '#065F46', label: '🟢 Active' },
+        'expired': { bg: '#FEE2E2', color: '#991B1B', label: '🔴 Expirée' }
+    };
+    const status = statusColors[presc.statut] || statusColors['active'];
+    const statusBadge = document.getElementById('viewPrescStatut');
+    statusBadge.textContent = status.label;
+    statusBadge.style.background = status.bg;
+    statusBadge.style.color = status.color;
+    
+    const medsContainer = document.getElementById('viewPrescMedicaments');
+    if (presc.medicaments && presc.medicaments.length > 0) {
+        let html = '';
+        presc.medicaments.forEach((med, index) => {
+            const colors = ['#1A8C8C', '#3B82F6', '#10B981', '#8B5CF6', '#F59E0B', '#EF4444'];
+            const color = colors[index % colors.length];
+            html += `
+                <div class="d-flex align-items-center justify-content-between p-2" style="border-bottom: 1px solid #F3F4F6;">
+                    <div>
+                        <p class="fw-semibold mb-0" style="font-size: 0.85rem; color: ${color};">${med.nom}</p>
+                        <small style="color: #6B7280; font-size: 0.75rem;">${med.posologie || ''}${med.posologie && med.duree ? ' - ' : ''}${med.duree || ''}${(med.posologie || med.duree) && med.instructions ? ' - ' : ''}${med.instructions || ''}</small>
+                    </div>
+                </div>
+            `;
+        });
+        medsContainer.innerHTML = html;
+    } else {
+        medsContainer.innerHTML = `
+            <p class="text-muted text-center" style="font-size: 0.85rem;">Aucun médicament</p>
+        `;
+    }
+    
+    new bootstrap.Modal(document.getElementById('viewPrescriptionModal')).show();
+}
+
+// ====== TÉLÉCHARGER PRESCRIPTION ======
+function downloadPrescription() {
+    const presc = prescriptionsData.find(p => p.id === currentViewId);
+    if (!presc) return;
+    
+    let text = '📄 ORDONNANCE MÉDICALE\n';
+    text += '='.repeat(50) + '\n\n';
+    text += `👤 Patient: ${presc.patientName}\n`;
+    text += `📅 Date: ${presc.date}\n`;
+    text += `🆔 ID: PRES-${String(presc.id).padStart(3, '0')}\n\n`;
+    text += '🔬 DIAGNOSTIC:\n';
+    text += '-'.repeat(30) + '\n';
+    text += `${presc.diagnostic || 'Non spécifié'}\n\n`;
+    text += '💊 MÉDICAMENTS:\n';
+    text += '-'.repeat(30) + '\n';
+    presc.medicaments.forEach((med, i) => {
+        text += `${i+1}. ${med.nom}\n`;
+        if (med.posologie) text += `   Posologie: ${med.posologie}\n`;
+        if (med.duree) text += `   Durée: ${med.duree}\n`;
+        if (med.instructions) text += `   Instructions: ${med.instructions}\n`;
+        text += '\n';
+    });
+    text += '-'.repeat(30) + '\n';
+    text += `📋 Notes: ${presc.notes || 'Aucune note'}\n\n`;
+    text += `👨‍⚕️ Médecin: Dr. ${presc.patientName.split(' ')[0]}\n`;
+    text += `📎 Signature: ___________________\n`;
+    text += '\n' + '='.repeat(50) + '\n';
+    text += `📄 Prescription #PRES-${String(presc.id).padStart(3, '0')}`;
+    
+    alert(`📄 Téléchargement de l'ordonnance en cours...\n\n${text}`);
+}
+
+// ====== RENOUVELER PRESCRIPTION ======
+function renewPrescription() {
+    const presc = prescriptionsData.find(p => p.id === currentViewId);
+    if (!presc) return;
+    
+    document.getElementById('confirmTitle').textContent = 'Renouveler la prescription';
+    document.getElementById('confirmMessage').textContent = `Voulez-vous renouveler la prescription de "${presc.patientName}" ? Une nouvelle prescription sera créée.`;
+    document.getElementById('confirmActionBtn').className = 'btn btn-success';
+    document.getElementById('confirmActionBtn').innerHTML = '<i class="fas fa-sync me-2"></i> Renouveler';
+    document.getElementById('confirmActionBtn').onclick = function() {
+        const newPresc = {
+            id: nextPrescriptionId++,
+            patientId: presc.patientId,
+            patientName: presc.patientName,
+            patientInitials: presc.patientInitials,
+            date: new Date().toLocaleDateString('fr-FR'),
+            dateFull: new Date().toISOString().split('T')[0],
+            validite: presc.validite,
+            diagnostic: presc.diagnostic,
+            statut: 'active',
+            medicaments: [...presc.medicaments],
+            notes: `${presc.notes || 'Aucune note'} - Renouvelé le ${new Date().toLocaleDateString('fr-FR')}`
+        };
+        prescriptionsData.push(newPresc);
+        
+        document.getElementById('confirmModal').querySelector('.btn-close').click();
+        const modal = bootstrap.Modal.getInstance(document.getElementById('viewPrescriptionModal'));
+        modal.hide();
+        
+        alert(`✅ Prescription renouvelée avec succès !\n\n👤 Patient: ${presc.patientName}\n📋 Nouveau ID: PRES-${String(newPresc.id).padStart(3, '0')}`);
+        renderStats();
+        renderPrescriptions();
+    };
+    new bootstrap.Modal(document.getElementById('confirmModal')).show();
+}
+
+// ====== SUPPRIMER PRESCRIPTION ======
+function deletePrescription(id) {
+    const presc = prescriptionsData.find(p => p.id === id);
+    if (!presc) return;
+    
+    document.getElementById('confirmTitle').textContent = 'Supprimer la prescription';
+    document.getElementById('confirmMessage').textContent = `Voulez-vous supprimer la prescription de "${presc.patientName}" ? Cette action est irréversible.`;
+    document.getElementById('confirmActionBtn').className = 'btn btn-danger';
+    document.getElementById('confirmActionBtn').innerHTML = '<i class="fas fa-trash me-2"></i> Supprimer';
+    document.getElementById('confirmActionBtn').onclick = function() {
+        const index = prescriptionsData.findIndex(p => p.id === id);
+        if (index !== -1) {
+            prescriptionsData.splice(index, 1);
+        }
+        document.getElementById('confirmModal').querySelector('.btn-close').click();
+        alert(`🗑️ Prescription de "${presc.patientName}" supprimée.`);
+        renderStats();
+        renderPrescriptions();
+    };
+    new bootstrap.Modal(document.getElementById('confirmModal')).show();
+}
+
+function changePage(page) {
+    const buttons = document.querySelectorAll('#paginationControls .btn-page');
+    buttons.forEach((btn, index) => {
+        if (index === page - 1 || (page > 5 && index === buttons.length - 1)) {
+            btn.style.background = 'var(--teal-medical)';
+            btn.style.color = 'white';
+        } else {
+            btn.style.background = 'transparent';
+            btn.style.color = '#6B7280';
+        }
+    });
+}
+
+// ====== ÉVÉNEMENTS ======
+
+document.querySelectorAll('#filterGroup .btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('#filterGroup .btn').forEach(b => {
+            b.classList.remove('btn-afya-primary', 'active');
+            b.style.background = 'transparent';
+            b.style.color = '#6B7280';
+        });
+        this.classList.add('btn-afya-primary', 'active');
+        this.style.background = 'var(--teal-medical)';
+        this.style.color = 'white';
+        currentFilter = this.dataset.filter;
+        renderPrescriptions();
+    });
+});
+
+document.getElementById('searchInput').addEventListener('input', function() {
+    currentSearch = this.value;
+    renderPrescriptions();
+});
+
+document.getElementById('addMedicamentBtn').addEventListener('click', addMedicamentToList);
+document.getElementById('medicamentInput').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        addMedicamentToList();
+    }
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+    renderStats();
+    renderPrescriptions();
+});
+</script>
+
+<style>
+    .stat-mini {
+        transition: all 0.3s ease;
+    }
+    .stat-mini:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.06) !important;
+    }
+    
+    .btn-afya-primary {
+        background: linear-gradient(135deg, #0F766E, #1A8C8C);
+        color: white;
+        border: none;
+        transition: all 0.3s;
+    }
+    .btn-afya-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(26,140,140,0.3);
+        color: white;
+    }
+    
+    .btn-page {
+        transition: all 0.2s;
+        cursor: pointer;
+        border: none;
+        padding: 6px 14px;
+        border-radius: 10px;
+        font-size: 0.8rem;
+        background: transparent;
+        color: #6B7280;
+    }
+    .btn-page:hover {
+        background: var(--teal-light) !important;
+        color: var(--teal-medical) !important;
+    }
+    
+    .badge-status {
+        padding: 4px 12px;
+        border-radius: 50px;
+        font-size: 0.65rem;
+        font-weight: 600;
+    }
+    
+    .prescription-card {
+        transition: all 0.3s ease;
+        cursor: default;
+        border: 1px solid rgba(0,0,0,0.03);
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #1A8C8C;
+        box-shadow: 0 0 0 4px rgba(26,140,140,0.08);
+    }
+    
+    @media (max-width: 768px) {
+        .stat-mini { padding: 12px 16px !important; }
+        .stat-mini h4 { font-size: 1.2rem !important; }
+        .prescription-card { margin-bottom: 12px; }
+        #searchInput { min-width: 150px; }
+    }
+    @media (max-width: 576px) {
+        .stat-mini h4 { font-size: 1rem !important; }
+        .modal-content { border-radius: 16px !important; }
+        .btn { font-size: 0.8rem !important; }
+    }
+</style>
+{% endblock %}

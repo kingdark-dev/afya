@@ -1,0 +1,310 @@
+{% extends 'link/sidebar_medecin.html.twig' %}
+
+{% block title %}Tableau de bord - Médecin{% endblock %}
+
+{% block page_title %}Tableau de bord{% endblock %}
+{% block page_subtitle %}Vue d'ensemble de votre activité{% endblock %}
+
+{% block body %}
+<!-- ====== STATS CARDS ====== -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-lg-6 col-md-6">
+        <div class="stats-card" style="background: white; border-radius: 20px; padding: 20px 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03); border-left: 4px solid var(--teal-medical); position: relative; overflow: hidden;">
+            <div style="position: absolute; top: -30px; right: -30px; width: 100px; height: 100px; background: radial-gradient(circle, rgba(26,140,140,0.04) 0%, transparent 70%); border-radius: 50%;"></div>
+            <div class="d-flex justify-content-between align-items-center" style="position: relative; z-index: 1;">
+                <div>
+                    <p class="text-muted mb-1" style="font-size: 0.7rem; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase;">Patients</p>
+                    <h3 class="fw-bold mb-0" style="font-size: 1.8rem; color: #111827;">42</h3>
+                    <small class="text-success" style="font-size: 0.75rem;"><i class="fas fa-arrow-up me-1"></i> +5 ce mois</small>
+                </div>
+                <div style="width: 48px; height: 48px; background: var(--teal-light); border-radius: 14px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-users" style="font-size: 1.2rem; color: var(--teal-medical);"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-lg-6 col-md-6">
+        <div class="stats-card" style="background: white; border-radius: 20px; padding: 20px 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03); border-left: 4px solid #3B82F6; position: relative; overflow: hidden;">
+            <div style="position: absolute; top: -30px; right: -30px; width: 100px; height: 100px; background: radial-gradient(circle, rgba(59,130,246,0.04) 0%, transparent 70%); border-radius: 50%;"></div>
+            <div class="d-flex justify-content-between align-items-center" style="position: relative; z-index: 1;">
+                <div>
+                    <p class="text-muted mb-1" style="font-size: 0.7rem; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase;">Consultations</p>
+                    <h3 class="fw-bold mb-0" style="font-size: 1.8rem; color: #111827;">56</h3>
+                    <small class="text-success" style="font-size: 0.75rem;"><i class="fas fa-arrow-up me-1"></i> +12% ce mois</small>
+                </div>
+                <div style="width: 48px; height: 48px; background: #EFF6FF; border-radius: 14px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-calendar-check" style="font-size: 1.2rem; color: #3B82F6;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-lg-6 col-md-6">
+        <div class="stats-card" style="background: white; border-radius: 20px; padding: 20px 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03); border-left: 4px solid #10B981; position: relative; overflow: hidden;">
+            <div style="position: absolute; top: -30px; right: -30px; width: 100px; height: 100px; background: radial-gradient(circle, rgba(16,185,129,0.04) 0%, transparent 70%); border-radius: 50%;"></div>
+            <div class="d-flex justify-content-between align-items-center" style="position: relative; z-index: 1;">
+                <div>
+                    <p class="text-muted mb-1" style="font-size: 0.7rem; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase;">Rendez-vous</p>
+                    <h3 class="fw-bold mb-0" style="font-size: 1.8rem; color: #111827;">8</h3>
+                    <small class="text-warning" style="font-size: 0.75rem;"><i class="fas fa-clock me-1"></i> Aujourd'hui</small>
+                </div>
+                <div style="width: 48px; height: 48px; background: #ECFDF5; border-radius: 14px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-clock" style="font-size: 1.2rem; color: #10B981;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-lg-6 col-md-6">
+        <div class="stats-card" style="background: white; border-radius: 20px; padding: 20px 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03); border-left: 4px solid #8B5CF6; position: relative; overflow: hidden;">
+            <div style="position: absolute; top: -30px; right: -30px; width: 100px; height: 100px; background: radial-gradient(circle, rgba(139,92,246,0.04) 0%, transparent 70%); border-radius: 50%;"></div>
+            <div class="d-flex justify-content-between align-items-center" style="position: relative; z-index: 1;">
+                <div>
+                    <p class="text-muted mb-1" style="font-size: 0.7rem; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase;">Hospitalisés</p>
+                    <h3 class="fw-bold mb-0" style="font-size: 1.8rem; color: #111827;">4</h3>
+                    <small class="text-muted" style="font-size: 0.75rem;"><i class="fas fa-bed me-1"></i> En suivi</small>
+                </div>
+                <div style="width: 48px; height: 48px; background: #F5F3FF; border-radius: 14px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-procedures" style="font-size: 1.2rem; color: #8B5CF6;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ====== RENDEZ-VOUS DU JOUR & ACTIVITÉ ====== -->
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div style="background: white; border-radius: 20px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03);">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h6 class="fw-bold mb-0" style="color: #111827;"><i class="fas fa-calendar-day me-2" style="color: var(--teal-medical);"></i>Rendez-vous du jour</h6>
+                    <small class="text-muted" style="font-size: 0.75rem;">Vos consultations du jour</small>
+                </div>
+                <span class="badge" style="background: var(--teal-light); color: var(--teal-medical); padding: 4px 14px; border-radius: 50px; font-weight: 500;">8 RDV</span>
+            </div>
+            
+            <div class="appointments-list">
+                <div class="appointment-item d-flex align-items-center gap-3 p-2" style="border-bottom: 1px solid #F3F4F6; padding: 10px 12px; border-radius: 12px;">
+                    <div style="width: 44px; height: 44px; background: linear-gradient(135deg, #E8F5F5, #D4EDED); border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <span class="fw-bold" style="color: var(--teal-medical); font-size: 0.8rem;">09h</span>
+                    </div>
+                    <div>
+                        <p class="mb-0 fw-semibold" style="font-size: 0.9rem; color: #111827;">Ali Mohamed</p>
+                        <small class="text-muted" style="font-size: 0.75rem;">Consultation cardiologie</small>
+                    </div>
+                    <span class="badge" style="background: #D1FAE5; color: #059669; margin-left: auto; padding: 4px 12px; border-radius: 50px; font-weight: 500;">En cours</span>
+                </div>
+
+                <div class="appointment-item d-flex align-items-center gap-3 p-2" style="border-bottom: 1px solid #F3F4F6; padding: 10px 12px; border-radius: 12px;">
+                    <div style="width: 44px; height: 44px; background: #EFF6FF; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <span class="fw-bold" style="color: #3B82F6; font-size: 0.8rem;">10h</span>
+                    </div>
+                    <div>
+                        <p class="mb-0 fw-semibold" style="font-size: 0.9rem; color: #111827;">Sofia Ahmed</p>
+                        <small class="text-muted" style="font-size: 0.75rem;">Consultation pédiatrie</small>
+                    </div>
+                    <span class="badge" style="background: #FEF3C7; color: #D97706; margin-left: auto; padding: 4px 12px; border-radius: 50px; font-weight: 500;">En attente</span>
+                </div>
+
+                <div class="appointment-item d-flex align-items-center gap-3 p-2" style="border-bottom: 1px solid #F3F4F6; padding: 10px 12px; border-radius: 12px;">
+                    <div style="width: 44px; height: 44px; background: #FCE7F3; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <span class="fw-bold" style="color: #BE185D; font-size: 0.8rem;">11h</span>
+                    </div>
+                    <div>
+                        <p class="mb-0 fw-semibold" style="font-size: 0.9rem; color: #111827;">Hassan Combo</p>
+                        <small class="text-muted" style="font-size: 0.75rem;">Suivi post-opératoire</small>
+                    </div>
+                    <span class="badge" style="background: #F3F4F6; color: #6B7280; margin-left: auto; padding: 4px 12px; border-radius: 50px; font-weight: 500;">À venir</span>
+                </div>
+
+                <div class="appointment-item d-flex align-items-center gap-3 p-2" style="padding: 10px 12px; border-radius: 12px;">
+                    <div style="width: 44px; height: 44px; background: #D1FAE5; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <span class="fw-bold" style="color: #059669; font-size: 0.8rem;">14h</span>
+                    </div>
+                    <div>
+                        <p class="mb-0 fw-semibold" style="font-size: 0.9rem; color: #111827;">Mariam Abdallah</p>
+                        <small class="text-muted" style="font-size: 0.75rem;">Consultation dermatologie</small>
+                    </div>
+                    <span class="badge" style="background: #F3F4F6; color: #6B7280; margin-left: auto; padding: 4px 12px; border-radius: 50px; font-weight: 500;">À venir</span>
+                </div>
+            </div>
+
+            <div class="mt-3">
+                <a href="{{ path('app_medecin_appointments') }}" class="btn btn-afya-primary w-100" style="border-radius: 12px; padding: 10px; font-weight: 600; border: none;">
+                    <i class="fas fa-arrow-right me-2"></i> Voir tous les rendez-vous
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div style="background: white; border-radius: 20px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03);">
+            <h6 class="fw-bold mb-4" style="color: #111827;"><i class="fas fa-bed me-2" style="color: var(--teal-medical);"></i>Mes patients hospitalisés</h6>
+            
+            <div class="hospitalized-list">
+                <div class="d-flex align-items-center gap-3 p-2" style="background: #F9FAFB; border-radius: 12px; margin-bottom: 8px; border-left: 4px solid #1A8C8C;">
+                    <div style="width: 36px; height: 36px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <span class="fw-bold" style="color: var(--teal-medical); font-size: 0.7rem;">AM</span>
+                    </div>
+                    <div class="flex-grow-1">
+                        <p class="fw-semibold mb-0" style="font-size: 0.85rem; color: #111827;">Ali Mohamed</p>
+                        <small class="text-muted" style="font-size: 0.7rem;">Chambre 101 - Depuis 15/07</small>
+                    </div>
+                    <span class="badge" style="background: #D1FAE5; color: #059669; padding: 2px 10px; border-radius: 50px; font-size: 0.6rem;">Stable</span>
+                </div>
+
+                <div class="d-flex align-items-center gap-3 p-2" style="background: #F9FAFB; border-radius: 12px; margin-bottom: 8px; border-left: 4px solid #3B82F6;">
+                    <div style="width: 36px; height: 36px; background: #FCE7F3; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <span class="fw-bold" style="color: #BE185D; font-size: 0.7rem;">SA</span>
+                    </div>
+                    <div class="flex-grow-1">
+                        <p class="fw-semibold mb-0" style="font-size: 0.85rem; color: #111827;">Sofia Ahmed</p>
+                        <small class="text-muted" style="font-size: 0.7rem;">Chambre 102 - Depuis 14/07</small>
+                    </div>
+                    <span class="badge" style="background: #FEF3C7; color: #D97706; padding: 2px 10px; border-radius: 50px; font-size: 0.6rem;">En observation</span>
+                </div>
+
+                <div class="d-flex align-items-center gap-3 p-2" style="background: #F9FAFB; border-radius: 12px; margin-bottom: 8px; border-left: 4px solid #10B981;">
+                    <div style="width: 36px; height: 36px; background: #E0F2FE; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <span class="fw-bold" style="color: #0369A1; font-size: 0.7rem;">HC</span>
+                    </div>
+                    <div class="flex-grow-1">
+                        <p class="fw-semibold mb-0" style="font-size: 0.85rem; color: #111827;">Hassan Combo</p>
+                        <small class="text-muted" style="font-size: 0.7rem;">Chambre 103 - Depuis 13/07</small>
+                    </div>
+                    <span class="badge" style="background: #D1FAE5; color: #059669; padding: 2px 10px; border-radius: 50px; font-size: 0.6rem;">En soins</span>
+                </div>
+
+                <div class="d-flex align-items-center gap-3 p-2" style="background: #F9FAFB; border-radius: 12px; border-left: 4px solid #8B5CF6;">
+                    <div style="width: 36px; height: 36px; background: #D1FAE5; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <span class="fw-bold" style="color: #059669; font-size: 0.7rem;">MA</span>
+                    </div>
+                    <div class="flex-grow-1">
+                        <p class="fw-semibold mb-0" style="font-size: 0.85rem; color: #111827;">Mariam Abdallah</p>
+                        <small class="text-muted" style="font-size: 0.7rem;">Chambre 104 - Depuis 12/07</small>
+                    </div>
+                    <span class="badge" style="background: #FEF3C7; color: #D97706; padding: 2px 10px; border-radius: 50px; font-size: 0.6rem;">En amélioration</span>
+                </div>
+            </div>
+
+            <div class="mt-3">
+                <a href="{{ path('app_medecin_hospitalizations') }}" class="btn btn-outline-secondary w-100" style="border-radius: 12px; padding: 10px; font-weight: 600; border-color: #E5E7EB;">
+                    <i class="fas fa-arrow-right me-2"></i> Voir tous les patients hospitalisés
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ====== STATISTIQUES RAPIDES ====== -->
+<div class="row g-4 mt-2">
+    <div class="col-12">
+        <div style="background: white; border-radius: 20px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03);">
+            <h6 class="fw-bold mb-4" style="color: #111827;"><i class="fas fa-chart-line me-2" style="color: var(--teal-medical);"></i>Vue d'ensemble de l'activité</h6>
+            <div class="row g-3">
+                <div class="col-md-3 col-6">
+                    <div style="text-align: center; padding: 12px; background: #F9FAFB; border-radius: 12px;">
+                        <p class="text-muted mb-0" style="font-size: 0.65rem; text-transform: uppercase;">Consultations totales</p>
+                        <p class="fw-bold mb-0" style="font-size: 1.3rem; color: #111827;">56</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div style="text-align: center; padding: 12px; background: #F9FAFB; border-radius: 12px;">
+                        <p class="text-muted mb-0" style="font-size: 0.65rem; text-transform: uppercase;">Patients uniques</p>
+                        <p class="fw-bold mb-0" style="font-size: 1.3rem; color: #111827;">42</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div style="text-align: center; padding: 12px; background: #F9FAFB; border-radius: 12px;">
+                        <p class="text-muted mb-0" style="font-size: 0.65rem; text-transform: uppercase;">Prescriptions</p>
+                        <p class="fw-bold mb-0" style="font-size: 1.3rem; color: #111827;">34</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div style="text-align: center; padding: 12px; background: #F9FAFB; border-radius: 12px;">
+                        <p class="text-muted mb-0" style="font-size: 0.65rem; text-transform: uppercase;">Taux d'occupation lits</p>
+                        <p class="fw-bold mb-0" style="font-size: 1.3rem; color: #111827;">4/6</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // ====== STYLES DES BOUTONS ======
+    document.querySelectorAll('.appointment-item').forEach(item => {
+        item.addEventListener('mouseenter', function() {
+            this.style.background = '#F9FAFB';
+        });
+        item.addEventListener('mouseleave', function() {
+            this.style.background = 'transparent';
+        });
+    });
+
+    document.querySelectorAll('.hospitalized-list .d-flex').forEach(item => {
+        item.addEventListener('mouseenter', function() {
+            this.style.background = '#F3F4F6';
+        });
+        item.addEventListener('mouseleave', function() {
+            this.style.background = '#F9FAFB';
+        });
+    });
+});
+</script>
+
+<style>
+    .stats-card {
+        transition: all 0.3s ease;
+    }
+    .stats-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 40px rgba(0,0,0,0.06) !important;
+    }
+    
+    .btn-afya-primary {
+        background: linear-gradient(135deg, #1A8C8C, #105959);
+        color: white;
+        border: none;
+        transition: all 0.3s;
+    }
+    .btn-afya-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(26,140,140,0.3);
+        color: white;
+    }
+    
+    .btn-outline-secondary {
+        border-color: #E5E7EB;
+        color: #6B7280;
+        transition: all 0.2s;
+    }
+    .btn-outline-secondary:hover {
+        background: #F9FAFB;
+        border-color: #D1D5DB;
+    }
+    
+    .appointment-item {
+        transition: all 0.2s ease;
+        cursor: default;
+    }
+    
+    .hospitalized-list .d-flex {
+        transition: all 0.2s ease;
+        cursor: default;
+    }
+    
+    @media (max-width: 576px) {
+        .stats-card h3 { font-size: 1.3rem !important; }
+        .stats-card { padding: 16px !important; }
+        .stats-card div[style*="width: 48px"] { width: 40px !important; height: 40px !important; }
+        .stats-card div[style*="width: 48px"] i { font-size: 1rem !important; }
+        .appointment-item { flex-wrap: wrap; gap: 8px; }
+        .appointment-item .badge { margin-left: 0 !important; }
+        .hospitalized-list .d-flex { flex-wrap: wrap; gap: 8px; }
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,846 @@
+{% extends 'link/sidebar_medecin.html.twig' %}
+
+{% block title %}Messages - Médecin{% endblock %}
+
+{% block page_title %}Messagerie{% endblock %}
+{% block page_subtitle %}Gérez vos communications avec les patients et le personnel{% endblock %}
+
+{% block body %}
+<!-- ====== STATS RAPIDES ====== -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: 16px; padding: 16px 20px; border-left: 4px solid var(--teal-medical); box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">Total messages</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem;" id="statsTotal">0</h4>
+            <small class="text-muted" style="font-size: 0.7rem;">Tous confondus</small>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: 16px; padding: 16px 20px; border-left: 4px solid #3B82F6; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">Non lus</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem; color: #3B82F6;" id="statsNonLus">0</h4>
+            <small class="text-muted" style="font-size: 0.7rem;">À lire</small>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: 16px; padding: 16px 20px; border-left: 4px solid #10B981; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">Patients</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem; color: #10B981;" id="statsPatients">0</h4>
+            <small class="text-muted" style="font-size: 0.7rem;">Messages reçus</small>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: 16px; padding: 16px 20px; border-left: 4px solid #8B5CF6; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">Envoyés</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem; color: #8B5CF6;" id="statsEnvoyes">0</h4>
+            <small class="text-muted" style="font-size: 0.7rem;">Ce mois</small>
+        </div>
+    </div>
+</div>
+
+<!-- ====== FILTRES ET RECHERCHE ====== -->
+<div style="background: white; border-radius: 20px; padding: 16px 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03); margin-bottom: 24px;">
+    <div class="d-flex flex-wrap align-items-center gap-3">
+        <div class="btn-group" role="group" id="filterGroup" style="border-radius: 12px; overflow: hidden; border: 1px solid #E5E7EB;">
+            <button type="button" class="btn btn-sm btn-afya-primary active" data-filter="all" style="padding: 6px 16px; font-size: 0.8rem; border: none; font-weight: 500;">Tous</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-filter="non_lu" style="padding: 6px 16px; font-size: 0.8rem; border: none; background: transparent; color: #6B7280;">Non lus</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-filter="patients" style="padding: 6px 16px; font-size: 0.8rem; border: none; background: transparent; color: #6B7280;">Patients</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-filter="personnel" style="padding: 6px 16px; font-size: 0.8rem; border: none; background: transparent; color: #6B7280;">Personnel</button>
+        </div>
+        
+        <div style="position: relative; flex: 1; min-width: 200px;">
+            <i class="fas fa-search" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #9CA3AF; font-size: 0.85rem;"></i>
+            <input type="text" id="searchInput" placeholder="Rechercher un message..." style="width: 100%; padding: 8px 16px 8px 40px; border: 1px solid #E5E7EB; border-radius: 12px; font-size: 0.85rem; transition: all 0.3s; background: #F9FAFB; outline: none;">
+        </div>
+        
+        <button class="btn btn-afya-primary" onclick="openNewMessageModal()" style="border-radius: 12px; padding: 8px 20px; white-space: nowrap;">
+            <i class="fas fa-pen me-2"></i>Nouveau message
+        </button>
+    </div>
+</div>
+
+<!-- ====== LISTE DES MESSAGES ====== -->
+<div style="background: white; border-radius: 20px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03);">
+    <div id="messagesList">
+        <!-- Les messages seront générés dynamiquement par JavaScript -->
+    </div>
+    
+    <!-- ====== PAGINATION ====== -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mt-4 pt-3" style="border-top: 1px solid #F3F4F6;">
+        <span style="font-size: 0.85rem; color: #6B7280;">
+            <span class="fw-semibold" id="displayCount" style="color: #111827;">0</span> messages affichés sur <span class="fw-semibold" style="color: #111827;" id="totalDisplayCount">0</span>
+        </span>
+        <div style="display: flex; gap: 6px;" id="paginationControls"></div>
+    </div>
+</div>
+
+<!-- ====== MODAL : NOUVEAU MESSAGE ====== -->
+<div class="modal fade" id="newMessageModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 24px; border: none; box-shadow: 0 25px 60px rgba(0,0,0,0.15); overflow: hidden;">
+            <div style="background: linear-gradient(135deg, #0F766E, #1A8C8C); padding: 20px 30px; position: relative;">
+                <div style="position: absolute; top: -30px; right: -30px; width: 150px; height: 150px; background: rgba(255,255,255,0.05); border-radius: 50%;"></div>
+                <div class="d-flex align-items-center gap-3 position-relative" style="z-index: 1;">
+                    <div style="width: 48px; height: 48px; background: rgba(255,255,255,0.15); border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid rgba(255,255,255,0.2);">
+                        <i class="fas fa-pen" style="color: white; font-size: 1.2rem;"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold text-white mb-0">Nouveau message</h5>
+                        <small class="text-white-50">Envoyez un message à un patient ou un collègue</small>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal"></button>
+                </div>
+            </div>
+            <div style="padding: 24px 30px;">
+                <form id="newMessageForm">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Destinataire *</label>
+                            <select class="form-select" id="messageDestinataire" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB;">
+                                <option value="">Sélectionner un destinataire</option>
+                                <optgroup label="Patients">
+                                    <option value="Ali Mohamed">Ali Mohamed</option>
+                                    <option value="Sofia Ahmed">Sofia Ahmed</option>
+                                    <option value="Hassan Combo">Hassan Combo</option>
+                                    <option value="Mariam Abdallah">Mariam Abdallah</option>
+                                    <option value="Ahmed Soilihi">Ahmed Soilihi</option>
+                                    <option value="Nadia Youssouf">Nadia Youssouf</option>
+                                    <option value="Karim Abdou">Karim Abdou</option>
+                                    <option value="Fatima Mze">Fatima Mze</option>
+                                </optgroup>
+                                <optgroup label="Personnel">
+                                    <option value="Dr. Fatima Ali">Dr. Fatima Ali</option>
+                                    <option value="Dr. Karim Hassan">Dr. Karim Hassan</option>
+                                    <option value="Dr. Salima Abdou">Dr. Salima Abdou</option>
+                                    <option value="Dr. Rachid Mze">Dr. Rachid Mze</option>
+                                    <option value="Dr. Nadia Youssouf">Dr. Nadia Youssouf</option>
+                                    <option value="Dr. Omar Soilihi">Dr. Omar Soilihi</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Objet *</label>
+                            <input type="text" class="form-control" id="messageObjet" placeholder="Ex: Résultats d'analyse" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB;" required>
+                        </div>
+                        <div class="col-12">
+                            <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Message *</label>
+                            <textarea class="form-control" id="messageContenu" rows="4" placeholder="Rédigez votre message ici..." style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB;" required></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label style="font-size: 0.7rem; color: #6B7280; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Pièce jointe</label>
+                            <input type="file" class="form-control" id="messageFichier" style="border-radius: 12px; padding: 6px 12px; border: 2px solid #E5E7EB;">
+                            <small class="text-muted" style="font-size: 0.65rem;">Formats acceptés : PDF, JPG, PNG, DOC</small>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="messageUrgent" style="border-radius: 4px; border-color: #E5E7EB;">
+                                <label class="form-check-label" for="messageUrgent" style="font-size: 0.85rem; color: #EF4444; font-weight: 600;">
+                                    <i class="fas fa-exclamation-circle me-1"></i> Marquer comme urgent
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div style="padding: 16px 30px 24px; border-top: 1px solid #F3F4F6; display: flex; gap: 12px; justify-content: flex-end;">
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 12px; padding: 8px 24px; font-weight: 600;">Annuler</button>
+                <button class="btn btn-afya-primary" onclick="sendMessage()" style="border-radius: 12px; padding: 8px 24px; font-weight: 600; border: none;">
+                    <i class="fas fa-paper-plane me-2"></i> Envoyer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ====== MODAL : VOIR MESSAGE ====== -->
+<div class="modal fade" id="viewMessageModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 24px; border: none; box-shadow: 0 25px 60px rgba(0,0,0,0.15); overflow: hidden;">
+            <div style="background: linear-gradient(135deg, #0F766E, #1A8C8C); padding: 20px 30px; position: relative;">
+                <div style="position: absolute; top: -30px; right: -30px; width: 150px; height: 150px; background: rgba(255,255,255,0.05); border-radius: 50%;"></div>
+                <div class="d-flex align-items-center gap-3 position-relative" style="z-index: 1;">
+                    <div style="width: 48px; height: 48px; background: rgba(255,255,255,0.15); border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid rgba(255,255,255,0.2);">
+                        <i class="fas fa-envelope" style="color: white; font-size: 1.2rem;"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold text-white mb-0" id="viewMessageObjet">-</h5>
+                        <small class="text-white-50" id="viewMessageMeta">-</small>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal"></button>
+                </div>
+            </div>
+            <div style="padding: 24px 30px;">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">De</p>
+                        <p class="fw-semibold" id="viewMessageFrom" style="color: #111827;">-</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Date</p>
+                        <p class="fw-semibold" id="viewMessageDate" style="color: #111827;">-</p>
+                    </div>
+                    <div class="col-12">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Statut</p>
+                        <span class="badge-status" id="viewMessageStatus" style="padding: 4px 12px; border-radius: 50px; font-size: 0.7rem; font-weight: 600;">-</span>
+                    </div>
+                    <div class="col-12">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Message</p>
+                        <div style="background: #F9FAFB; border-radius: 12px; padding: 16px;">
+                            <p class="mb-0" id="viewMessageContent" style="color: #111827; line-height: 1.8;">-</p>
+                        </div>
+                    </div>
+                    <div class="col-12" id="viewMessageFichierContainer" style="display: none;">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Pièce jointe</p>
+                        <div style="background: #F9FAFB; border-radius: 12px; padding: 12px;">
+                            <a href="#" id="viewMessageFichier" style="color: var(--teal-medical); text-decoration: none; font-weight: 500;">
+                                <i class="fas fa-paperclip me-2"></i> Télécharger la pièce jointe
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div style="padding: 16px 30px 24px; border-top: 1px solid #F3F4F6; display: flex; gap: 12px; justify-content: flex-end;">
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 12px; padding: 8px 24px; font-weight: 600;">Fermer</button>
+                <button class="btn btn-afya-primary" id="replyButton" style="border-radius: 12px; padding: 8px 24px; font-weight: 600; border: none;">
+                    <i class="fas fa-reply me-2"></i> Répondre
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ====== MODAL : CONFIRMATION ====== -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content" style="border-radius: 24px; border: none; box-shadow: 0 25px 60px rgba(0,0,0,0.15); padding: 24px; text-align: center;">
+            <div style="width: 56px; height: 56px; background: #FEF3C7; border-radius: 16px; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
+                <i class="fas fa-exclamation-triangle" style="font-size: 1.5rem; color: #D97706;"></i>
+            </div>
+            <h5 class="fw-bold" id="confirmTitle" style="color: #111827;">Confirmer l'action</h5>
+            <p class="text-muted" id="confirmMessage" style="font-size: 0.9rem;">Êtes-vous sûr de vouloir effectuer cette action ?</p>
+            <div style="display: flex; gap: 12px; justify-content: center; margin-top: 16px;">
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 12px; padding: 8px 24px; font-weight: 600;">Annuler</button>
+                <button class="btn btn-danger" id="confirmActionBtn" style="border-radius: 12px; padding: 8px 24px; font-weight: 600; border: none;">
+                    <i class="fas fa-check me-2"></i> Confirmer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// ====== DONNÉES MESSAGES ======
+let messagesData = [
+    {
+        id: 1,
+        from: 'Ali Mohamed',
+        fromType: 'patient',
+        to: 'Dr. Ahmed',
+        objet: 'Demande de rendez-vous',
+        contenu: 'Bonjour docteur, je souhaiterais prendre un rendez-vous pour un suivi cardiologique. Mes dernières analyses datent de  ️3 mois.',
+        date: '16/07/2026',
+        heure: '14:30',
+        lu: false,
+        urgent: false,
+        fichier: null,
+        type: 'reçu'
+    },
+    {
+        id: 2,
+        from: 'Dr. Fatima Ali',
+        fromType: 'staff',
+        to: 'Dr. Ahmed',
+        objet: 'Résultat d\'analyse - Patient Sofia Ahmed',
+        contenu: 'Bonjour, je vous transmets les résultats d\'analyse du patient Sofia Ahmed. J\'attends votre retour pour la suite du traitement.',
+        date: '16/07/2026',
+        heure: '11:15',
+        lu: false,
+        urgent: true,
+        fichier: 'analyse_sofia.pdf',
+        type: 'reçu'
+    },
+    {
+        id: 3,
+        from: 'Dr. Ahmed',
+        fromType: 'staff',
+        to: 'Dr. Karim Hassan',
+        objet: 'Confirmation rendez-vous',
+        contenu: 'Bonjour, je confirme notre rendez-vous de demain à 9h pour discuter du cas du patient Hassan Combo.',
+        date: '15/07/2026',
+        heure: '17:00',
+        lu: true,
+        urgent: false,
+        fichier: null,
+        type: 'envoyé'
+    },
+    {
+        id: 4,
+        from: 'Mariam Abdallah',
+        fromType: 'patient',
+        to: 'Dr. Ahmed',
+        objet: 'Question sur traitement',
+        contenu: 'Bonjour docteur, j\'ai commencé le traitement que vous m\'avez prescrit mais j\'ai des effets secondaires. Que dois-je faire ?',
+        date: '15/07/2026',
+        heure: '09:45',
+        lu: false,
+        urgent: true,
+        fichier: null,
+        type: 'reçu'
+    },
+    {
+        id: 5,
+        from: 'Dr. Ahmed',
+        fromType: 'staff',
+        to: 'Dr. Salima Abdou',
+        objet: 'Prescription - Hassan Combo',
+        contenu: 'Bonjour, veuillez trouver en pièce jointe la prescription pour le patient Hassan Combo. Merci de me faire un retour.',
+        date: '14/07/2026',
+        heure: '16:20',
+        lu: true,
+        urgent: false,
+        fichier: 'prescription_hassan.pdf',
+        type: 'envoyé'
+    },
+    {
+        id: 6,
+        from: 'Dr. Karim Hassan',
+        fromType: 'staff',
+        to: 'Dr. Ahmed',
+        objet: 'Suivi post-opératoire',
+        contenu: 'Bonjour, je vous informe que le patient Hassan Combo a bien supporté l\'opération. Je vous prie de prendre le relais pour le suivi.',
+        date: '14/07/2026',
+        heure: '10:00',
+        lu: true,
+        urgent: false,
+        fichier: null,
+        type: 'reçu'
+    },
+    {
+        id: 7,
+        from: 'Ahmed Soilihi',
+        fromType: 'patient',
+        to: 'Dr. Ahmed',
+        objet: 'Résultats des examens',
+        contenu: 'Bonjour docteur, je viens de recevoir mes résultats d\'examen. Pouvez-vous me les expliquer lors de notre prochain rendez-vous ?',
+        date: '13/07/2026',
+        heure: '15:30',
+        lu: true,
+        urgent: false,
+        fichier: 'resultats_ahmed.pdf',
+        type: 'reçu'
+    },
+    {
+        id: 8,
+        from: 'Dr. Ahmed',
+        fromType: 'staff',
+        to: 'Nadia Youssouf',
+        objet: 'Rappel de rendez-vous',
+        contenu: 'Madame Youssouf, je vous rappelle votre rendez-vous de suivi de grossesse prévu demain à 14h. Merci de confirmer votre présence.',
+        date: '13/07/2026',
+        heure: '08:30',
+        lu: true,
+        urgent: false,
+        fichier: null,
+        type: 'envoyé'
+    },
+    {
+        id: 9,
+        from: 'Dr. Rachid Mze',
+        fromType: 'staff',
+        to: 'Dr. Ahmed',
+        objet: 'Nouveau patient - Karim Abdou',
+        contenu: 'Bonjour docteur, un nouveau patient, Karim Abdou, a été orienté vers vous pour une consultation cardiologique. Son dossier est disponible.',
+        date: '12/07/2026',
+        heure: '09:15',
+        lu: true,
+        urgent: false,
+        fichier: null,
+        type: 'reçu'
+    },
+    {
+        id: 10,
+        from: 'Dr. Ahmed',
+        fromType: 'staff',
+        to: 'Dr. Nadia Youssouf',
+        objet: 'Demande d\'analyse - Fatima Mze',
+        contenu: 'Bonjour, veuillez réaliser les analyses suivantes pour la patiente Fatima Mze. Les détails sont dans le fichier joint.',
+        date: '12/07/2026',
+        heure: '11:45',
+        lu: true,
+        urgent: true,
+        fichier: 'analyse_fatima.pdf',
+        type: 'envoyé'
+    }
+];
+
+let nextMessageId = 11;
+let currentFilter = 'all';
+let currentSearch = '';
+let currentViewId = null;
+
+// ====== FONCTIONS DE RENDU ======
+
+function renderStats() {
+    const total = messagesData.length;
+    const nonLus = messagesData.filter(m => m.lu === false && m.type === 'reçu').length;
+    const patients = messagesData.filter(m => m.fromType === 'patient' && m.type === 'reçu').length;
+    const envoyes = messagesData.filter(m => m.type === 'envoyé').length;
+    
+    document.getElementById('statsTotal').textContent = total;
+    document.getElementById('statsNonLus').textContent = nonLus;
+    document.getElementById('statsPatients').textContent = patients;
+    document.getElementById('statsEnvoyes').textContent = envoyes;
+}
+
+function renderMessages() {
+    const container = document.getElementById('messagesList');
+    const filtered = getFilteredData();
+    
+    if (filtered.length === 0) {
+        container.innerHTML = `
+            <div class="text-center py-5">
+                <i class="fas fa-inbox" style="font-size: 3rem; color: #D1D5DB; display: block; margin-bottom: 16px;"></i>
+                <h6 style="color: #6B7280;">Aucun message trouvé</h6>
+                <p class="text-muted" style="font-size: 0.9rem;">Ajustez vos filtres ou envoyez un nouveau message</p>
+                <button class="btn btn-afya-primary mt-2" onclick="openNewMessageModal()" style="border-radius: 12px; padding: 8px 24px;">
+                    <i class="fas fa-pen me-2"></i>Nouveau message
+                </button>
+            </div>
+        `;
+        document.getElementById('displayCount').textContent = 0;
+        document.getElementById('totalDisplayCount').textContent = messagesData.length;
+        return;
+    }
+    
+    let html = '';
+    filtered.forEach((msg, index) => {
+        const isNonLu = !msg.lu && msg.type === 'reçu';
+        const isUrgent = msg.urgent;
+        const isPatient = msg.fromType === 'patient';
+        
+        const typeColors = {
+            patient: { bg: '#E0F2FE', color: '#0369A1', icon: 'fa-user' },
+            staff: { bg: '#F3E8FF', color: '#7C3AED', icon: 'fa-user-md' }
+        };
+        const typeColor = typeColors[msg.fromType] || typeColors['staff'];
+        
+        const avatarBg = isPatient ? 'linear-gradient(135deg, #E8F5F5, #D4EDED)' : 'linear-gradient(135deg, #F3E8FF, #E9D5FF)';
+        const avatarColor = isPatient ? '#0F766E' : '#7C3AED';
+        
+        const initials = msg.from.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+        
+        html += `
+            <div class="message-item" style="background: ${isNonLu ? '#F0FDF4' : 'white'}; border-radius: 16px; padding: 16px 20px; border: 1px solid ${isNonLu ? '#D1FAE5' : 'rgba(0,0,0,0.03)'}; margin-bottom: 12px; transition: all 0.3s ease; cursor: pointer; ${isUrgent ? 'border-left: 4px solid #EF4444;' : ''}" onclick="viewMessage(${msg.id})">
+                <div class="d-flex align-items-start gap-3">
+                    <div style="width: 48px; height: 48px; background: ${avatarBg}; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <span class="fw-bold" style="color: ${avatarColor}; font-size: 0.9rem;">${initials}</span>
+                    </div>
+                    <div style="flex: 1; min-width: 0;">
+                        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                            <div>
+                                <p class="fw-semibold mb-0" style="color: #111827; font-size: 0.95rem;">
+                                    ${msg.objet}
+                                    ${isUrgent ? '<span style="color: #EF4444; font-size: 0.7rem;"><i class="fas fa-exclamation-circle ms-1"></i> Urgent</span>' : ''}
+                                    ${isNonLu ? '<span style="background: #3B82F6; color: white; font-size: 0.6rem; padding: 2px 8px; border-radius: 50px; margin-left: 6px;">Nouveau</span>' : ''}
+                                </p>
+                                <div class="d-flex flex-wrap align-items-center gap-2" style="font-size: 0.8rem; color: #6B7280;">
+                                    <span><i class="fas ${typeColor.icon} me-1"></i> ${msg.from}</span>
+                                    <span>•</span>
+                                    <span><i class="fas fa-clock me-1"></i> ${msg.date} ${msg.heure}</span>
+                                    <span>•</span>
+                                    <span class="badge" style="background: ${typeColor.bg}; color: ${typeColor.color}; padding: 2px 10px; border-radius: 50px; font-size: 0.65rem;">
+                                        ${msg.fromType === 'patient' ? 'Patient' : 'Personnel'}
+                                    </span>
+                                    ${msg.type === 'envoyé' ? '<span class="badge" style="background: #D1FAE5; color: #065F46; padding: 2px 10px; border-radius: 50px; font-size: 0.65rem;"><i class="fas fa-check me-1"></i> Envoyé</span>' : ''}
+                                    ${msg.fichier ? '<span class="badge" style="background: #FEF3C7; color: #92400E; padding: 2px 10px; border-radius: 50px; font-size: 0.65rem;"><i class="fas fa-paperclip me-1"></i> Pièce jointe</span>' : ''}
+                                </div>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button class="btn-action" onclick="event.stopPropagation(); viewMessage(${msg.id})" title="Voir" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #6B7280; cursor: pointer;">
+                                    <i class="fas fa-eye" style="font-size: 0.85rem;"></i>
+                                </button>
+                                ${msg.type === 'reçu' ? `
+                                    <button class="btn-action" onclick="event.stopPropagation(); replyToMessage(${msg.id})" title="Répondre" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #10B981; cursor: pointer;">
+                                        <i class="fas fa-reply" style="font-size: 0.85rem;"></i>
+                                    </button>
+                                ` : ''}
+                                <button class="btn-action" onclick="event.stopPropagation(); deleteMessage(${msg.id})" title="Supprimer" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #EF4444; cursor: pointer;">
+                                    <i class="fas fa-trash" style="font-size: 0.85rem;"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <p class="mb-0 mt-2" style="color: #4B5563; font-size: 0.85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                            ${msg.contenu.substring(0, 120)}${msg.contenu.length > 120 ? '...' : ''}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+    
+    container.innerHTML = html;
+    document.getElementById('displayCount').textContent = filtered.length;
+    document.getElementById('totalDisplayCount').textContent = messagesData.length;
+    renderPagination(filtered.length);
+    
+    document.querySelectorAll('.message-item').forEach(item => {
+        item.addEventListener('mouseenter', function() {
+            this.style.boxShadow = '0 4px 12px rgba(0,0,0,0.06)';
+        });
+        item.addEventListener('mouseleave', function() {
+            this.style.boxShadow = 'none';
+        });
+    });
+}
+
+function renderPagination(count) {
+    const controls = document.getElementById('paginationControls');
+    if (count <= 10) {
+        controls.innerHTML = `
+            <button class="btn-page" style="background: var(--teal-medical); color: white; border: none; padding: 6px 14px; border-radius: 10px; font-size: 0.8rem; font-weight: 600;">1</button>
+        `;
+        return;
+    }
+    
+    const pages = Math.ceil(count / 10);
+    let html = '';
+    for (let i = 1; i <= Math.min(pages, 5); i++) {
+        html += `<button class="btn-page" style="background: ${i === 1 ? 'var(--teal-medical)' : 'transparent'}; color: ${i === 1 ? 'white' : '#6B7280'}; border: none; padding: 6px 14px; border-radius: 10px; font-size: 0.8rem; cursor: pointer;" onclick="changePage(${i})">${i}</button>`;
+    }
+    if (pages > 5) {
+        html += `<button class="btn-page" style="background: transparent; color: #6B7280; border: none; padding: 6px 14px; border-radius: 10px; font-size: 0.8rem; cursor: pointer;" onclick="changePage(${pages})"><i class="fas fa-chevron-right" style="font-size: 0.7rem;"></i></button>`;
+    }
+    controls.innerHTML = html;
+}
+
+function getFilteredData() {
+    let filtered = messagesData;
+    
+    if (currentFilter !== 'all') {
+        if (currentFilter === 'non_lu') {
+            filtered = filtered.filter(m => m.lu === false && m.type === 'reçu');
+        } else if (currentFilter === 'patients') {
+            filtered = filtered.filter(m => m.fromType === 'patient');
+        } else if (currentFilter === 'personnel') {
+            filtered = filtered.filter(m => m.fromType === 'staff');
+        }
+    }
+    
+    if (currentSearch.trim() !== '') {
+        const search = currentSearch.toLowerCase().trim();
+        filtered = filtered.filter(m => 
+            m.objet.toLowerCase().includes(search) || 
+            m.from.toLowerCase().includes(search) ||
+            m.contenu.toLowerCase().includes(search)
+        );
+    }
+    
+    return filtered;
+}
+
+// ====== ENVOYER MESSAGE ======
+function openNewMessageModal() {
+    document.getElementById('newMessageForm').reset();
+    document.getElementById('messageFichier').value = '';
+    document.getElementById('messageUrgent').checked = false;
+    new bootstrap.Modal(document.getElementById('newMessageModal')).show();
+}
+
+function sendMessage() {
+    const destinataire = document.getElementById('messageDestinataire').value;
+    const objet = document.getElementById('messageObjet').value.trim();
+    const contenu = document.getElementById('messageContenu').value.trim();
+    const fichier = document.getElementById('messageFichier').files[0];
+    const urgent = document.getElementById('messageUrgent').checked;
+    
+    if (!destinataire || !objet || !contenu) {
+        alert('⚠️ Veuillez remplir tous les champs obligatoires.');
+        return;
+    }
+    
+    // Vérifier si le destinataire existe
+    const destinataireExiste = document.querySelector(`#messageDestinataire option[value="${destinataire}"]`);
+    if (!destinataireExiste) {
+        alert('⚠️ Destinataire non valide.');
+        return;
+    }
+    
+    const newMessage = {
+        id: nextMessageId++,
+        from: 'Dr. Ahmed',
+        fromType: 'staff',
+        to: destinataire,
+        objet: objet,
+        contenu: contenu,
+        date: new Date().toLocaleDateString('fr-FR'),
+        heure: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
+        lu: true,
+        urgent: urgent,
+        fichier: fichier ? fichier.name : null,
+        type: 'envoyé'
+    };
+    
+    messagesData.push(newMessage);
+    
+    const modal = bootstrap.Modal.getInstance(document.getElementById('newMessageModal'));
+    modal.hide();
+    
+    alert(`✅ Message envoyé avec succès !\n\n📧 Destinataire: ${destinataire}\n📝 Objet: ${objet}`);
+    
+    renderStats();
+    renderMessages();
+}
+
+// ====== VOIR MESSAGE ======
+function viewMessage(id) {
+    const msg = messagesData.find(m => m.id === id);
+    if (!msg) return;
+    
+    currentViewId = id;
+    
+    // Marquer comme lu
+    if (!msg.lu && msg.type === 'reçu') {
+        msg.lu = true;
+        renderStats();
+        renderMessages();
+    }
+    
+    document.getElementById('viewMessageObjet').textContent = msg.objet;
+    document.getElementById('viewMessageMeta').textContent = `De: ${msg.from} • ${msg.date} ${msg.heure}`;
+    document.getElementById('viewMessageFrom').textContent = msg.from;
+    document.getElementById('viewMessageDate').textContent = `${msg.date} à ${msg.heure}`;
+    document.getElementById('viewMessageContent').textContent = msg.contenu;
+    
+    // Statut
+    const statusBadge = document.getElementById('viewMessageStatus');
+    if (msg.urgent) {
+        statusBadge.textContent = '🔴 Urgent';
+        statusBadge.style.background = '#FEE2E2';
+        statusBadge.style.color = '#991B1B';
+    } else if (msg.type === 'envoyé') {
+        statusBadge.textContent = '✅ Envoyé';
+        statusBadge.style.background = '#D1FAE5';
+        statusBadge.style.color = '#065F46';
+    } else if (!msg.lu) {
+        statusBadge.textContent = '📩 Non lu';
+        statusBadge.style.background = '#EFF6FF';
+        statusBadge.style.color = '#3B82F6';
+    } else {
+        statusBadge.textContent = '📖 Lu';
+        statusBadge.style.background = '#F3F4F6';
+        statusBadge.style.color = '#6B7280';
+    }
+    
+    // Pièce jointe
+    const fichierContainer = document.getElementById('viewMessageFichierContainer');
+    if (msg.fichier) {
+        fichierContainer.style.display = 'block';
+        document.getElementById('viewMessageFichier').textContent = `📎 ${msg.fichier}`;
+        document.getElementById('viewMessageFichier').href = '#';
+    } else {
+        fichierContainer.style.display = 'none';
+    }
+    
+    // Bouton Répondre
+    const replyBtn = document.getElementById('replyButton');
+    if (msg.type === 'reçu') {
+        replyBtn.style.display = 'inline-flex';
+        replyBtn.onclick = function() {
+            const modal = bootstrap.Modal.getInstance(document.getElementById('viewMessageModal'));
+            modal.hide();
+            setTimeout(() => {
+                openNewMessageModal();
+                document.getElementById('messageObjet').value = `Re: ${msg.objet}`;
+                document.getElementById('messageContenu').value = `Bonjour,\n\nSuite à votre message concernant "${msg.objet}", voici ma réponse :\n\n`;
+                // Sélectionner le destinataire
+                const select = document.getElementById('messageDestinataire');
+                for (let i = 0; i < select.options.length; i++) {
+                    if (select.options[i].value === msg.from) {
+                        select.selectedIndex = i;
+                        break;
+                    }
+                }
+            }, 300);
+        };
+    } else {
+        replyBtn.style.display = 'none';
+    }
+    
+    new bootstrap.Modal(document.getElementById('viewMessageModal')).show();
+}
+
+// ====== RÉPONDRE ======
+function replyToMessage(id) {
+    const msg = messagesData.find(m => m.id === id);
+    if (!msg) return;
+    
+    // Fermer le modal de visualisation s'il est ouvert
+    const viewModal = bootstrap.Modal.getInstance(document.getElementById('viewMessageModal'));
+    if (viewModal) {
+        viewModal.hide();
+    }
+    
+    setTimeout(() => {
+        openNewMessageModal();
+        document.getElementById('messageObjet').value = `Re: ${msg.objet}`;
+        document.getElementById('messageContenu').value = `Bonjour,\n\nSuite à votre message concernant "${msg.objet}", voici ma réponse :\n\n`;
+        // Sélectionner le destinataire
+        const select = document.getElementById('messageDestinataire');
+        for (let i = 0; i < select.options.length; i++) {
+            if (select.options[i].value === msg.from) {
+                select.selectedIndex = i;
+                break;
+            }
+        }
+    }, 300);
+}
+
+// ====== SUPPRIMER MESSAGE ======
+function deleteMessage(id) {
+    const msg = messagesData.find(m => m.id === id);
+    if (!msg) return;
+    
+    document.getElementById('confirmTitle').textContent = 'Supprimer le message';
+    document.getElementById('confirmMessage').textContent = `Voulez-vous supprimer le message "${msg.objet}" ? Cette action est irréversible.`;
+    document.getElementById('confirmActionBtn').className = 'btn btn-danger';
+    document.getElementById('confirmActionBtn').innerHTML = '<i class="fas fa-trash me-2"></i> Supprimer';
+    document.getElementById('confirmActionBtn').onclick = function() {
+        const index = messagesData.findIndex(m => m.id === id);
+        if (index !== -1) {
+            messagesData.splice(index, 1);
+        }
+        document.getElementById('confirmModal').querySelector('.btn-close').click();
+        alert(`🗑️ Message supprimé avec succès.`);
+        renderStats();
+        renderMessages();
+    };
+    new bootstrap.Modal(document.getElementById('confirmModal')).show();
+}
+
+function changePage(page) {
+    const buttons = document.querySelectorAll('#paginationControls .btn-page');
+    buttons.forEach((btn, index) => {
+        if (index === page - 1 || (page > 5 && index === buttons.length - 1)) {
+            btn.style.background = 'var(--teal-medical)';
+            btn.style.color = 'white';
+        } else {
+            btn.style.background = 'transparent';
+            btn.style.color = '#6B7280';
+        }
+    });
+}
+
+// ====== ÉVÉNEMENTS ======
+
+document.querySelectorAll('#filterGroup .btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('#filterGroup .btn').forEach(b => {
+            b.classList.remove('btn-afya-primary', 'active');
+            b.style.background = 'transparent';
+            b.style.color = '#6B7280';
+        });
+        this.classList.add('btn-afya-primary', 'active');
+        this.style.background = 'var(--teal-medical)';
+        this.style.color = 'white';
+        currentFilter = this.dataset.filter;
+        renderMessages();
+    });
+});
+
+document.getElementById('searchInput').addEventListener('input', function() {
+    currentSearch = this.value;
+    renderMessages();
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+    renderStats();
+    renderMessages();
+});
+</script>
+
+<style>
+    .stat-mini {
+        transition: all 0.3s ease;
+    }
+    .stat-mini:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.06) !important;
+    }
+    
+    .btn-afya-primary {
+        background: linear-gradient(135deg, #0F766E, #1A8C8C);
+        color: white;
+        border: none;
+        transition: all 0.3s;
+    }
+    .btn-afya-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(26,140,140,0.3);
+        color: white;
+    }
+    
+    .btn-action {
+        transition: all 0.2s;
+        background: none;
+        border: none;
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        color: #6B7280;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .btn-action:hover {
+        background: #F3F4F6 !important;
+        transform: scale(1.05);
+    }
+    
+    .btn-page {
+        transition: all 0.2s;
+        cursor: pointer;
+        border: none;
+        padding: 6px 14px;
+        border-radius: 10px;
+        font-size: 0.8rem;
+        background: transparent;
+        color: #6B7280;
+    }
+    .btn-page:hover {
+        background: var(--teal-light) !important;
+        color: var(--teal-medical) !important;
+    }
+    
+    .badge-status {
+        padding: 4px 12px;
+        border-radius: 50px;
+        font-size: 0.65rem;
+        font-weight: 600;
+    }
+    
+    .message-item {
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #1A8C8C;
+        box-shadow: 0 0 0 4px rgba(26,140,140,0.08);
+    }
+    
+    @media (max-width: 768px) {
+        .stat-mini { padding: 12px 16px !important; }
+        .stat-mini h4 { font-size: 1.2rem !important; }
+        #searchInput { min-width: 150px; }
+        .message-item { padding: 12px !important; }
+        .message-item .d-flex { flex-wrap: wrap; }
+    }
+    @media (max-width: 576px) {
+        .stat-mini h4 { font-size: 1rem !important; }
+        .modal-content { border-radius: 16px !important; }
+        .btn { font-size: 0.8rem !important; }
+        .message-item .fw-semibold { font-size: 0.85rem !important; }
+    }
+</style>
+{% endblock %}

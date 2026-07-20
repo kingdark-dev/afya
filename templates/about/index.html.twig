@@ -1,0 +1,407 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}À propos - afya | Ma Santé Connectée{% endblock %}
+
+{% block body %}
+<!-- ====== HERO SECTION ====== -->
+<section style="background: linear-gradient(135deg, var(--teal-medical) 0%, var(--teal-forest) 100%); padding: 80px 0 60px; position: relative; overflow: hidden;">
+    <div style="position: absolute; top: -30%; right: -10%; width: 500px; height: 500px; background: rgba(255,255,255,0.05); border-radius: 50%;"></div>
+    <div style="position: absolute; bottom: -20%; left: -5%; width: 400px; height: 400px; background: rgba(255,255,255,0.04); border-radius: 50%;"></div>
+    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 600px; height: 600px; background: rgba(255,255,255,0.02); border-radius: 50%;"></div>
+    
+    <div class="container position-relative" style="z-index: 2;">
+        <div class="row align-items-center">
+            <div class="col-lg-7 text-white">
+                <span class="badge bg-white text-teal-medical mb-3" style="padding: 8px 20px; font-size: 0.8rem; font-weight: 600;">
+                    <i class="fas fa-info-circle me-1"></i> À propos
+                </span>
+                <h1 class="display-3 fw-bold text-white mb-3" style="letter-spacing: -0.02em;">
+                    afya, <br><span style="color: #D4EDED;">Ma Santé Connectée</span>
+                </h1>
+                <p class="lead text-white-50" style="font-size: 1.2rem; max-width: 600px;">
+                    La première plateforme e-santé multi-cliniques des Comores. 
+                    Nous connectons les cliniques, les médecins et les patients 
+                    pour un parcours de soins simplifié.
+                </p>
+                <div class="d-flex flex-wrap gap-3 mt-4">
+                    <a href="{{ path('app_register') }}" class="btn btn-light btn-lg px-4" style="border-radius: var(--radius-sm); font-weight: 600; color: var(--teal-medical);">
+                        <i class="fas fa-user-plus me-2"></i> Rejoindre afya
+                    </a>
+                    <a href="#mission" class="btn btn-outline-light btn-lg px-4" style="border-radius: var(--radius-sm); font-weight: 600;">
+                        <i class="fas fa-arrow-down me-2"></i> Découvrir
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-5 d-none d-lg-block text-center">
+                <div style="background: rgba(255,255,255,0.08); border-radius: 50%; width: 250px; height: 250px; display: flex; align-items: center; justify-content: center; margin: 0 auto; border: 3px solid rgba(255,255,255,0.1);">
+                    <i class="fas fa-heartbeat" style="font-size: 6rem; color: white; opacity: 0.6;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== STATS ====== -->
+<section style="padding: 40px 0; background: white; border-bottom: 1px solid #E5E7EB;">
+    <div class="container">
+        <div class="row g-4 text-center">
+            <div class="col-6 col-lg-3">
+                <div class="stat-item">
+                    <span class="display-5 fw-bold text-teal-medical" style="font-size: 2.5rem;">50+</span>
+                    <p class="text-muted mb-0" style="font-size: 0.95rem;">Cliniques partenaires</p>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="stat-item">
+                    <span class="display-5 fw-bold text-teal-medical" style="font-size: 2.5rem;">200+</span>
+                    <p class="text-muted mb-0" style="font-size: 0.95rem;">Médecins inscrits</p>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="stat-item">
+                    <span class="display-5 fw-bold text-teal-medical" style="font-size: 2.5rem;">1000+</span>
+                    <p class="text-muted mb-0" style="font-size: 0.95rem;">Patients actifs</p>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="stat-item">
+                    <span class="display-5 fw-bold text-teal-medical" style="font-size: 2.5rem;">5000+</span>
+                    <p class="text-muted mb-0" style="font-size: 0.95rem;">Consultations réalisées</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== NOTRE MISSION ====== -->
+<section id="mission" style="padding: 80px 0; background: var(--gray-mist);">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="badge" style="background: var(--teal-light); color: var(--teal-medical); padding: 6px 16px; border-radius: 50px; font-size: 0.8rem;">Notre mission</span>
+            <h2 class="display-5 fw-bold mt-3" style="letter-spacing: -0.02em;">
+                Rendre la santé <span class="text-teal-medical">accessible</span> à tous
+            </h2>
+            <p class="text-muted" style="max-width: 700px; margin: 0 auto; font-size: 1.1rem;">
+                Aux Comores, le parcours de soins reste largement manuel. 
+                afya digitalise la santé pour connecter patients et professionnels.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="mission-card" style="background: white; border-radius: var(--radius); padding: 30px 24px; text-align: center; transition: var(--transition); box-shadow: 0 2px 12px rgba(0,0,0,0.04); height: 100%;">
+                    <div style="width: 72px; height: 72px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                        <i class="fas fa-hand-holding-heart" style="font-size: 2rem; color: var(--teal-medical);"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">Accessibilité</h5>
+                    <p class="text-muted" style="font-size: 0.95rem;">
+                        Permettre à chaque patient, même dans les zones reculées, 
+                        de prendre rendez-vous et de suivre son dossier médical.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mission-card" style="background: white; border-radius: var(--radius); padding: 30px 24px; text-align: center; transition: var(--transition); box-shadow: 0 2px 12px rgba(0,0,0,0.04); height: 100%;">
+                    <div style="width: 72px; height: 72px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                        <i class="fas fa-digital-tiling" style="font-size: 2rem; color: var(--teal-medical);"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">Digitalisation</h5>
+                    <p class="text-muted" style="font-size: 0.95rem;">
+                        Offrir aux établissements de santé un outil de gestion moderne, 
+                        gratuit au lancement, sans développement propre.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mission-card" style="background: white; border-radius: var(--radius); padding: 30px 24px; text-align: center; transition: var(--transition); box-shadow: 0 2px 12px rgba(0,0,0,0.04); height: 100%;">
+                    <div style="width: 72px; height: 72px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                        <i class="fas fa-file-medical-alt" style="font-size: 2rem; color: var(--teal-medical);"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">Continuité des soins</h5>
+                    <p class="text-muted" style="font-size: 0.95rem;">
+                        Un dossier médical numérique partagé entre les cliniques 
+                        fréquentées, avec le consentement du patient.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== NOS VALEURS ====== -->
+<section style="padding: 80px 0; background: white;">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="badge" style="background: var(--teal-light); color: var(--teal-medical); padding: 6px 16px; border-radius: 50px; font-size: 0.8rem;">Nos valeurs</span>
+            <h2 class="display-5 fw-bold mt-3" style="letter-spacing: -0.02em;">
+                Ce qui nous <span class="text-teal-medical">anime</span>
+            </h2>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-3 col-md-6">
+                <div class="value-card" style="text-align: center; padding: 20px;">
+                    <div style="width: 64px; height: 64px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
+                        <i class="fas fa-shield-alt" style="font-size: 1.8rem; color: var(--teal-medical);"></i>
+                    </div>
+                    <h6 class="fw-bold">Confiance</h6>
+                    <p class="text-muted small" style="font-size: 0.85rem;">La sécurité des données médicales est notre priorité absolue.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="value-card" style="text-align: center; padding: 20px;">
+                    <div style="width: 64px; height: 64px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
+                        <i class="fas fa-users" style="font-size: 1.8rem; color: var(--teal-medical);"></i>
+                    </div>
+                    <h6 class="fw-bold">Solidarité</h6>
+                    <p class="text-muted small" style="font-size: 0.85rem;">Connecter les communautés pour une meilleure santé collective.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="value-card" style="text-align: center; padding: 20px;">
+                    <div style="width: 64px; height: 64px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
+                        <i class="fas fa-rocket" style="font-size: 1.8rem; color: var(--teal-medical);"></i>
+                    </div>
+                    <h6 class="fw-bold">Innovation</h6>
+                    <p class="text-muted small" style="font-size: 0.85rem;">Des solutions modernes adaptées au contexte comorien.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="value-card" style="text-align: center; padding: 20px;">
+                    <div style="width: 64px; height: 64px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
+                        <i class="fas fa-heart" style="font-size: 1.8rem; color: var(--teal-medical);"></i>
+                    </div>
+                    <h6 class="fw-bold">Humanité</h6>
+                    <p class="text-muted small" style="font-size: 0.85rem;">La technologie au service de l'humain, toujours.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== NOTRE HISTOIRE ====== -->
+<section style="padding: 80px 0; background: var(--gray-mist);">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <span class="badge" style="background: var(--teal-light); color: var(--teal-medical); padding: 6px 16px; border-radius: 50px; font-size: 0.8rem;">Notre histoire</span>
+                <h2 class="display-5 fw-bold mt-3" style="letter-spacing: -0.02em;">
+                    Une aventure <span class="text-teal-medical">humaine</span>
+                </h2>
+                <p class="text-muted" style="font-size: 1.05rem; line-height: 1.8;">
+                    afya est né d'un constat simple : aux Comores, la gestion de la santé 
+                    reste largement manuelle. Prises de rendez-vous par téléphone, 
+                    dossiers papier dispersés, absence de vision consolidée.
+                </p>
+                <p class="text-muted" style="font-size: 1.05rem; line-height: 1.8;">
+                    Notre mission est de <strong>digitaliser le parcours de soins</strong> 
+                    pour le rendre plus accessible, plus fluide et plus efficace pour tous.
+                </p>
+                <div class="d-flex align-items-center gap-4 mt-4">
+                    <div>
+                        <span class="display-6 fw-bold text-teal-medical" style="font-size: 2rem;">2026</span>
+                        <p class="text-muted small mb-0">Année de lancement</p>
+                    </div>
+                    <div>
+                        <span class="display-6 fw-bold text-teal-medical" style="font-size: 2rem;">100%</span>
+                        <p class="text-muted small mb-0">Gratuit au lancement</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div style="background: white; border-radius: var(--radius); padding: 40px; box-shadow: var(--shadow-soft);">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div style="text-align: center; padding: 20px; background: var(--teal-light); border-radius: var(--radius-sm);">
+                            <i class="fas fa-hospital" style="font-size: 2rem; color: var(--teal-medical);"></i>
+                            <h6 class="fw-bold mt-2">Cliniques</h6>
+                            <small class="text-muted">Gestion simplifiée</small>
+                        </div>
+                        <div style="text-align: center; padding: 20px; background: var(--teal-light); border-radius: var(--radius-sm);">
+                            <i class="fas fa-user-md" style="font-size: 2rem; color: var(--teal-medical);"></i>
+                            <h6 class="fw-bold mt-2">Médecins</h6>
+                            <small class="text-muted">Outils au quotidien</small>
+                        </div>
+                        <div style="text-align: center; padding: 20px; background: var(--teal-light); border-radius: var(--radius-sm);">
+                            <i class="fas fa-user" style="font-size: 2rem; color: var(--teal-medical);"></i>
+                            <h6 class="fw-bold mt-2">Patients</h6>
+                            <small class="text-muted">Santé connectée</small>
+                        </div>
+                        <div style="text-align: center; padding: 20px; background: var(--teal-light); border-radius: var(--radius-sm);">
+                            <i class="fas fa-robot" style="font-size: 2rem; color: var(--teal-medical);"></i>
+                            <h6 class="fw-bold mt-2">Assistant IA</h6>
+                            <small class="text-muted">Aide intelligente</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== L'ÉQUIPE ====== -->
+<section style="padding: 80px 0; background: white;">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="badge" style="background: var(--teal-light); color: var(--teal-medical); padding: 6px 16px; border-radius: 50px; font-size: 0.8rem;">L'équipe</span>
+            <h2 class="display-5 fw-bold mt-3" style="letter-spacing: -0.02em;">
+                Derrière <span class="text-teal-medical">afya</span>
+            </h2>
+            <p class="text-muted" style="max-width: 600px; margin: 0 auto; font-size: 1.1rem;">
+                Une équipe passionnée par la santé et la technologie.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-3 col-6">
+                <div class="team-card text-center">
+                    <div style="width: 100px; height: 100px; background: linear-gradient(135deg, var(--teal-light), #B8E0E0); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto; font-size: 2.5rem; font-weight: 700; color: var(--teal-medical);">
+                        <i class="fas fa-user-circle" style="font-size: 4rem; opacity: 0.5;"></i>
+                    </div>
+                    <h6 class="fw-bold mt-3">Fondateur</h6>
+                    <small class="text-muted">Vision & Stratégie</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="team-card text-center">
+                    <div style="width: 100px; height: 100px; background: linear-gradient(135deg, var(--teal-light), #B8E0E0); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto; font-size: 2.5rem; font-weight: 700; color: var(--teal-medical);">
+                        <i class="fas fa-code" style="font-size: 3.5rem; opacity: 0.5;"></i>
+                    </div>
+                    <h6 class="fw-bold mt-3">Développement</h6>
+                    <small class="text-muted">Technologie & Innovation</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="team-card text-center">
+                    <div style="width: 100px; height: 100px; background: linear-gradient(135deg, var(--teal-light), #B8E0E0); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto; font-size: 2.5rem; font-weight: 700; color: var(--teal-medical);">
+                        <i class="fas fa-heart" style="font-size: 3.5rem; opacity: 0.5;"></i>
+                    </div>
+                    <h6 class="fw-bold mt-3">Santé</h6>
+                    <small class="text-muted">Conseil médical</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="team-card text-center">
+                    <div style="width: 100px; height: 100px; background: linear-gradient(135deg, var(--teal-light), #B8E0E0); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto; font-size: 2.5rem; font-weight: 700; color: var(--teal-medical);">
+                        <i class="fas fa-users" style="font-size: 3.5rem; opacity: 0.5;"></i>
+                    </div>
+                    <h6 class="fw-bold mt-3">Communauté</h6>
+                    <small class="text-muted">Relation & Support</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== CONTACT ====== -->
+<section style="padding: 80px 0; background: var(--gray-mist);">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 text-center">
+                <span class="badge" style="background: var(--teal-light); color: var(--teal-medical); padding: 6px 16px; border-radius: 50px; font-size: 0.8rem;">Contact</span>
+                <h2 class="display-5 fw-bold mt-3" style="letter-spacing: -0.02em;">
+                    Restons <span class="text-teal-medical">connectés</span>
+                </h2>
+                <p class="text-muted" style="font-size: 1.05rem; max-width: 500px; margin: 0 auto;">
+                    Une question ? N'hésitez pas à nous contacter.
+                </p>
+                <div class="row g-4 mt-4 justify-content-center">
+                    <div class="col-md-4">
+                        <div class="contact-card" style="background: white; border-radius: var(--radius-sm); padding: 24px; text-align: center; box-shadow: 0 2px 12px rgba(0,0,0,0.04);">
+                            <div style="width: 56px; height: 56px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
+                                <i class="fas fa-envelope text-teal-medical" style="font-size: 1.4rem;"></i>
+                            </div>
+                            <p class="fw-bold mb-1">Email</p>
+                            <p class="text-muted mb-0" style="font-size: 0.9rem;">contact@afya-comores.com</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="contact-card" style="background: white; border-radius: var(--radius-sm); padding: 24px; text-align: center; box-shadow: 0 2px 12px rgba(0,0,0,0.04);">
+                            <div style="width: 56px; height: 56px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
+                                <i class="fas fa-phone text-teal-medical" style="font-size: 1.4rem;"></i>
+                            </div>
+                            <p class="fw-bold mb-1">Téléphone</p>
+                            <p class="text-muted mb-0" style="font-size: 0.9rem;">+269 123 45 67</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="contact-card" style="background: white; border-radius: var(--radius-sm); padding: 24px; text-align: center; box-shadow: 0 2px 12px rgba(0,0,0,0.04);">
+                            <div style="width: 56px; height: 56px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
+                                <i class="fas fa-map-marker-alt text-teal-medical" style="font-size: 1.4rem;"></i>
+                            </div>
+                            <p class="fw-bold mb-1">Adresse</p>
+                            <p class="text-muted mb-0" style="font-size: 0.9rem;">Moroni, Grande Comore</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ====== CTA ====== -->
+<section style="padding: 60px 0; background: linear-gradient(135deg, var(--teal-medical), var(--teal-forest));">
+    <div class="container text-center">
+        <h2 class="display-5 fw-bold text-white mb-3">Prêt à rejoindre <span style="color: #D4EDED;">afya</span> ?</h2>
+        <p class="text-white-50 mb-4" style="font-size: 1.1rem; max-width: 500px; margin: 0 auto;">Rejoignez la communauté afya et simplifiez votre parcours de soins.</p>
+        <a href="{{ path('app_register') }}" class="btn btn-light btn-lg px-5" style="border-radius: var(--radius-sm); font-weight: 700; color: var(--teal-medical);">
+            <i class="fas fa-user-plus me-2"></i> Créer mon compte
+        </a>
+    </div>
+</section>
+
+<style>
+    .mission-card:hover {
+        transform: translateY(-6px);
+        box-shadow: var(--shadow-soft) !important;
+    }
+    
+    .value-card {
+        transition: var(--transition);
+        border-radius: var(--radius-sm);
+    }
+    
+    .value-card:hover {
+        background: var(--teal-light);
+        transform: translateY(-4px);
+    }
+    
+    .team-card {
+        transition: var(--transition);
+        padding: 16px;
+        border-radius: var(--radius-sm);
+    }
+    
+    .team-card:hover {
+        transform: translateY(-4px);
+        background: var(--teal-light);
+    }
+    
+    .contact-card {
+        transition: var(--transition);
+        height: 100%;
+    }
+    
+    .contact-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-soft) !important;
+    }
+    
+    @media (max-width: 768px) {
+        .hero-section .display-3 { font-size: 2.2rem; }
+        .stat-item .display-5 { font-size: 1.8rem; }
+    }
+    
+    @media (max-width: 576px) {
+        .hero-section { padding: 50px 0 40px; }
+        .hero-section .display-3 { font-size: 1.8rem; }
+        .hero-section .btn { width: 100%; }
+        .hero-section .d-flex.gap-3 { flex-direction: column; }
+        .hero-section .d-flex.gap-3 .btn { width: 100%; }
+        .stat-item .display-5 { font-size: 1.5rem; }
+        .stat-item .col-6 { margin-bottom: 16px; }
+        .about-section { padding: 40px 0; }
+        .about-section .display-5 { font-size: 1.5rem; }
+        .contact-card { padding: 16px !important; }
+    }
+</style>
+{% endblock %}

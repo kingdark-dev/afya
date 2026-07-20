@@ -1,0 +1,1244 @@
+{% extends 'link/sidebar_clinical.html.twig' %}
+
+{% block title %}Gestion des Chambres - Clinique{% endblock %}
+
+{% block page_title %}Chambres & Lits{% endblock %}
+{% block page_subtitle %}Gérez les chambres et lits de votre établissement{% endblock %}
+
+{% block body %}
+<!-- ====== STATS RAPIDES ====== -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: 16px; padding: 16px 20px; border-left: 4px solid var(--teal-medical); box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">Total</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem;">6</h4>
+            <small class="text-muted" style="font-size: 0.7rem;">Chambres</small>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: 16px; padding: 16px 20px; border-left: 4px solid #10B981; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">Lits</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem; color: #10B981;">12</h4>
+            <small class="text-muted" style="font-size: 0.7rem;">Lits disponibles</small>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: 16px; padding: 16px 20px; border-left: 4px solid #F59E0B; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">Occupés</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem; color: #F59E0B;">4</h4>
+            <small class="text-muted" style="font-size: 0.7rem;">Lits occupés</small>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: 16px; padding: 16px 20px; border-left: 4px solid #EF4444; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">Taux occupation</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem; color: #EF4444;">33%</h4>
+            <small class="text-muted" style="font-size: 0.7rem;">6/12 lits occupés</small>
+        </div>
+    </div>
+</div>
+
+<!-- ====== VUE D'ENSEMBLE ====== -->
+<div style="background: white; border-radius: 20px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03); margin-bottom: 24px;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h6 class="fw-bold mb-0" style="color: #111827;">
+                <i class="fas fa-hospital-user me-2" style="color: var(--teal-medical);"></i>
+                Vue d'ensemble
+            </h6>
+            <small class="text-muted" style="font-size: 0.75rem;">État actuel des chambres et lits</small>
+        </div>
+        <button class="btn btn-sm btn-afya-primary" onclick="openAddRoomModal()" style="border-radius: 10px; padding: 6px 18px; font-size: 0.8rem;">
+            <i class="fas fa-plus me-1"></i> Ajouter une chambre
+        </button>
+    </div>
+
+    <!-- ====== CHAMBRES GRID ====== -->
+    <div class="row g-4">
+        <!-- Chambre 101 - Occupée -->
+        <div class="col-md-4 col-lg-3">
+            <div class="room-card" style="background: white; border-radius: 16px; padding: 20px; border: 2px solid #10B981; box-shadow: 0 2px 8px rgba(0,0,0,0.04); transition: all 0.3s;">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6 class="fw-bold mb-0" style="color: #111827; font-size: 1.1rem;">Chambre 101</h6>
+                        <small style="color: #9CA3AF; font-size: 0.7rem;">Cardiologie</small>
+                    </div>
+                    <span style="background: #D1FAE5; color: #065F46; padding: 2px 10px; border-radius: 50px; font-size: 0.6rem; font-weight: 600;">
+                        <i class="fas fa-circle" style="font-size: 0.4rem; margin-right: 4px;"></i> Occupée
+                    </span>
+                </div>
+                <div style="margin-top: 12px;">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: #6B7280;">
+                        <span><i class="fas fa-bed me-1"></i> 2 lits</span>
+                        <span><i class="fas fa-user me-1"></i> 2 patients</span>
+                    </div>
+                    <div style="margin-top: 8px; background: #F9FAFB; border-radius: 8px; padding: 8px 12px;">
+                        <small style="color: #6B7280; font-size: 0.7rem;">Dr. Mohamed - Admis le 15/07</small>
+                    </div>
+                </div>
+                <div style="margin-top: 12px; display: flex; gap: 6px; flex-wrap: wrap;">
+                    <button class="btn btn-sm btn-outline-secondary" onclick="viewRoom(1)" style="border-radius: 8px; padding: 4px 12px; font-size: 0.75rem;">
+                        <i class="fas fa-eye me-1"></i> Détails
+                    </button>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="openEditRoom(1)" style="border-radius: 8px; padding: 4px 12px; font-size: 0.75rem;">
+                        <i class="fas fa-edit me-1"></i> Modifier
+                    </button>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="manageBeds(1)" style="border-radius: 8px; padding: 4px 12px; font-size: 0.75rem; color: #3B82F6;">
+                        <i class="fas fa-bed me-1"></i> Lits
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chambre 102 - Occupée -->
+        <div class="col-md-4 col-lg-3">
+            <div class="room-card" style="background: white; border-radius: 16px; padding: 20px; border: 2px solid #10B981; box-shadow: 0 2px 8px rgba(0,0,0,0.04); transition: all 0.3s;">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6 class="fw-bold mb-0" style="color: #111827; font-size: 1.1rem;">Chambre 102</h6>
+                        <small style="color: #9CA3AF; font-size: 0.7rem;">Pédiatrie</small>
+                    </div>
+                    <span style="background: #D1FAE5; color: #065F46; padding: 2px 10px; border-radius: 50px; font-size: 0.6rem; font-weight: 600;">
+                        <i class="fas fa-circle" style="font-size: 0.4rem; margin-right: 4px;"></i> Occupée
+                    </span>
+                </div>
+                <div style="margin-top: 12px;">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: #6B7280;">
+                        <span><i class="fas fa-bed me-1"></i> 2 lits</span>
+                        <span><i class="fas fa-user me-1"></i> 1 patient</span>
+                    </div>
+                    <div style="margin-top: 8px; background: #F9FAFB; border-radius: 8px; padding: 8px 12px;">
+                        <small style="color: #6B7280; font-size: 0.7rem;">Dr. Fatima - Admis le 14/07</small>
+                    </div>
+                </div>
+                <div style="margin-top: 12px; display: flex; gap: 6px; flex-wrap: wrap;">
+                    <button class="btn btn-sm btn-outline-secondary" onclick="viewRoom(2)" style="border-radius: 8px; padding: 4px 12px; font-size: 0.75rem;">
+                        <i class="fas fa-eye me-1"></i> Détails
+                    </button>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="openEditRoom(2)" style="border-radius: 8px; padding: 4px 12px; font-size: 0.75rem;">
+                        <i class="fas fa-edit me-1"></i> Modifier
+                    </button>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="manageBeds(2)" style="border-radius: 8px; padding: 4px 12px; font-size: 0.75rem; color: #3B82F6;">
+                        <i class="fas fa-bed me-1"></i> Lits
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chambre 103 - Occupée -->
+        <div class="col-md-4 col-lg-3">
+            <div class="room-card" style="background: white; border-radius: 16px; padding: 20px; border: 2px solid #10B981; box-shadow: 0 2px 8px rgba(0,0,0,0.04); transition: all 0.3s;">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6 class="fw-bold mb-0" style="color: #111827; font-size: 1.1rem;">Chambre 103</h6>
+                        <small style="color: #9CA3AF; font-size: 0.7rem;">Gynécologie</small>
+                    </div>
+                    <span style="background: #D1FAE5; color: #065F46; padding: 2px 10px; border-radius: 50px; font-size: 0.6rem; font-weight: 600;">
+                        <i class="fas fa-circle" style="font-size: 0.4rem; margin-right: 4px;"></i> Occupée
+                    </span>
+                </div>
+                <div style="margin-top: 12px;">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: #6B7280;">
+                        <span><i class="fas fa-bed me-1"></i> 2 lits</span>
+                        <span><i class="fas fa-user me-1"></i> 1 patient</span>
+                    </div>
+                    <div style="margin-top: 8px; background: #F9FAFB; border-radius: 8px; padding: 8px 12px;">
+                        <small style="color: #6B7280; font-size: 0.7rem;">Dr. Youssouf - Admis le 13/07</small>
+                    </div>
+                </div>
+                <div style="margin-top: 12px; display: flex; gap: 6px; flex-wrap: wrap;">
+                    <button class="btn btn-sm btn-outline-secondary" onclick="viewRoom(3)" style="border-radius: 8px; padding: 4px 12px; font-size: 0.75rem;">
+                        <i class="fas fa-eye me-1"></i> Détails
+                    </button>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="openEditRoom(3)" style="border-radius: 8px; padding: 4px 12px; font-size: 0.75rem;">
+                        <i class="fas fa-edit me-1"></i> Modifier
+                    </button>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="manageBeds(3)" style="border-radius: 8px; padding: 4px 12px; font-size: 0.75rem; color: #3B82F6;">
+                        <i class="fas fa-bed me-1"></i> Lits
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chambre 104 - Occupée -->
+        <div class="col-md-4 col-lg-3">
+            <div class="room-card" style="background: white; border-radius: 16px; padding: 20px; border: 2px solid #10B981; box-shadow: 0 2px 8px rgba(0,0,0,0.04); transition: all 0.3s;">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6 class="fw-bold mb-0" style="color: #111827; font-size: 1.1rem;">Chambre 104</h6>
+                        <small style="color: #9CA3AF; font-size: 0.7rem;">Dermatologie</small>
+                    </div>
+                    <span style="background: #D1FAE5; color: #065F46; padding: 2px 10px; border-radius: 50px; font-size: 0.6rem; font-weight: 600;">
+                        <i class="fas fa-circle" style="font-size: 0.4rem; margin-right: 4px;"></i> Occupée
+                    </span>
+                </div>
+                <div style="margin-top: 12px;">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: #6B7280;">
+                        <span><i class="fas fa-bed me-1"></i> 2 lits</span>
+                        <span><i class="fas fa-user me-1"></i> 1 patient</span>
+                    </div>
+                    <div style="margin-top: 8px; background: #F9FAFB; border-radius: 8px; padding: 8px 12px;">
+                        <small style="color: #6B7280; font-size: 0.7rem;">Dr. Ahmed - Admis le 12/07</small>
+                    </div>
+                </div>
+                <div style="margin-top: 12px; display: flex; gap: 6px; flex-wrap: wrap;">
+                    <button class="btn btn-sm btn-outline-secondary" onclick="viewRoom(4)" style="border-radius: 8px; padding: 4px 12px; font-size: 0.75rem;">
+                        <i class="fas fa-eye me-1"></i> Détails
+                    </button>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="openEditRoom(4)" style="border-radius: 8px; padding: 4px 12px; font-size: 0.75rem;">
+                        <i class="fas fa-edit me-1"></i> Modifier
+                    </button>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="manageBeds(4)" style="border-radius: 8px; padding: 4px 12px; font-size: 0.75rem; color: #3B82F6;">
+                        <i class="fas fa-bed me-1"></i> Lits
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chambre 105 - Libre -->
+        <div class="col-md-4 col-lg-3">
+            <div class="room-card" style="background: white; border-radius: 16px; padding: 20px; border: 2px dashed #D1D5DB; box-shadow: 0 2px 8px rgba(0,0,0,0.04); transition: all 0.3s; opacity: 0.7;">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6 class="fw-bold mb-0" style="color: #6B7280; font-size: 1.1rem;">Chambre 105</h6>
+                        <small style="color: #9CA3AF; font-size: 0.7rem;">Généraliste</small>
+                    </div>
+                    <span style="background: #F3F4F6; color: #6B7280; padding: 2px 10px; border-radius: 50px; font-size: 0.6rem; font-weight: 600;">
+                        <i class="fas fa-circle" style="font-size: 0.4rem; margin-right: 4px;"></i> Libre
+                    </span>
+                </div>
+                <div style="margin-top: 12px;">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: #9CA3AF;">
+                        <span><i class="fas fa-bed me-1"></i> 2 lits</span>
+                        <span><i class="fas fa-user me-1"></i> Disponible</span>
+                    </div>
+                    <div style="margin-top: 8px; background: #F9FAFB; border-radius: 8px; padding: 8px 12px;">
+                        <small style="color: #9CA3AF; font-size: 0.7rem;">Prêt à accueillir un patient</small>
+                    </div>
+                </div>
+                <div style="margin-top: 12px; display: flex; gap: 6px; flex-wrap: wrap;">
+                    <button class="btn btn-sm btn-outline-secondary" onclick="viewRoom(5)" style="border-radius: 8px; padding: 4px 12px; font-size: 0.75rem;">
+                        <i class="fas fa-eye me-1"></i> Détails
+                    </button>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="openEditRoom(5)" style="border-radius: 8px; padding: 4px 12px; font-size: 0.75rem;">
+                        <i class="fas fa-edit me-1"></i> Modifier
+                    </button>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="manageBeds(5)" style="border-radius: 8px; padding: 4px 12px; font-size: 0.75rem; color: #3B82F6;">
+                        <i class="fas fa-bed me-1"></i> Lits
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chambre 106 - Libre -->
+        <div class="col-md-4 col-lg-3">
+            <div class="room-card" style="background: white; border-radius: 16px; padding: 20px; border: 2px dashed #D1D5DB; box-shadow: 0 2px 8px rgba(0,0,0,0.04); transition: all 0.3s; opacity: 0.7;">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6 class="fw-bold mb-0" style="color: #6B7280; font-size: 1.1rem;">Chambre 106</h6>
+                        <small style="color: #9CA3AF; font-size: 0.7rem;">Généraliste</small>
+                    </div>
+                    <span style="background: #F3F4F6; color: #6B7280; padding: 2px 10px; border-radius: 50px; font-size: 0.6rem; font-weight: 600;">
+                        <i class="fas fa-circle" style="font-size: 0.4rem; margin-right: 4px;"></i> Libre
+                    </span>
+                </div>
+                <div style="margin-top: 12px;">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: #9CA3AF;">
+                        <span><i class="fas fa-bed me-1"></i> 2 lits</span>
+                        <span><i class="fas fa-user me-1"></i> Disponible</span>
+                    </div>
+                    <div style="margin-top: 8px; background: #F9FAFB; border-radius: 8px; padding: 8px 12px;">
+                        <small style="color: #9CA3AF; font-size: 0.7rem;">Prêt à accueillir un patient</small>
+                    </div>
+                </div>
+                <div style="margin-top: 12px; display: flex; gap: 6px; flex-wrap: wrap;">
+                    <button class="btn btn-sm btn-outline-secondary" onclick="viewRoom(6)" style="border-radius: 8px; padding: 4px 12px; font-size: 0.75rem;">
+                        <i class="fas fa-eye me-1"></i> Détails
+                    </button>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="openEditRoom(6)" style="border-radius: 8px; padding: 4px 12px; font-size: 0.75rem;">
+                        <i class="fas fa-edit me-1"></i> Modifier
+                    </button>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="manageBeds(6)" style="border-radius: 8px; padding: 4px 12px; font-size: 0.75rem; color: #3B82F6;">
+                        <i class="fas fa-bed me-1"></i> Lits
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ====== TABLEAU DES LITS ====== -->
+<div style="background: white; border-radius: 20px; padding: 28px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03);">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h6 class="fw-bold mb-0" style="font-size: 1.1rem; color: #111827;">
+                <i class="fas fa-bed me-2" style="color: var(--teal-medical);"></i>
+                Liste des lits
+                <span style="background: #F3F4F6; color: #6B7280; font-weight: 600; padding: 2px 14px; border-radius: 50px; font-size: 0.75rem; margin-left: 8px;">12</span>
+            </h6>
+        </div>
+        <button class="btn btn-sm btn-afya-primary" onclick="openAddBedModal()" style="border-radius: 10px; padding: 6px 18px; font-size: 0.8rem;">
+            <i class="fas fa-plus me-1"></i> Ajouter un lit
+        </button>
+    </div>
+
+    <!-- ====== TABLEAU ====== -->
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: separate; border-spacing: 0 8px; font-size: 0.9rem;">
+            <thead>
+                <tr>
+                    <th style="padding: 12px 16px; text-align: left; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6B7280; border-bottom: 2px solid #F3F4F6;">N° Lit</th>
+                    <th style="padding: 12px 16px; text-align: left; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6B7280; border-bottom: 2px solid #F3F4F6;">Chambre</th>
+                    <th style="padding: 12px 16px; text-align: left; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6B7280; border-bottom: 2px solid #F3F4F6;">Service</th>
+                    <th style="padding: 12px 16px; text-align: left; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6B7280; border-bottom: 2px solid #F3F4F6;">Patient</th>
+                    <th style="padding: 12px 16px; text-align: center; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6B7280; border-bottom: 2px solid #F3F4F6;">Statut</th>
+                    <th style="padding: 12px 16px; text-align: right; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6B7280; border-bottom: 2px solid #F3F4F6;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Lit 1 -->
+                <tr style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); transition: all 0.2s; cursor: default;">
+                    <td style="padding: 14px 16px; border-radius: 12px 0 0 12px; border: none;">
+                        <span class="fw-semibold" style="font-size: 0.95rem; color: #111827;">101A</span>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <span style="font-size: 0.85rem; color: #374151;">Chambre 101</span>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <span style="font-size: 0.85rem; color: #374151;">Cardiologie</span>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <div>
+                            <span style="font-size: 0.85rem; color: #374151;">Ali Mohamed</span>
+                            <br>
+                            <small style="color: #9CA3AF; font-size: 0.65rem;">Admis le 15/07</small>
+                        </div>
+                    </td>
+                    <td style="padding: 14px 16px; text-align: center; border: none;">
+                        <span style="background: #D1FAE5; color: #065F46; padding: 4px 14px; border-radius: 50px; font-size: 0.7rem; font-weight: 600;">
+                            <span style="display: inline-block; width: 6px; height: 6px; background: #10B981; border-radius: 50%; margin-right: 6px;"></span> Occupé
+                        </span>
+                    </td>
+                    <td style="padding: 14px 16px; text-align: right; border-radius: 0 12px 12px 0; border: none;">
+                        <div style="display: flex; gap: 4px; justify-content: flex-end;">
+                            <button class="btn-action" onclick="viewBed(1)" title="Détails" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #6B7280; transition: all 0.2s; cursor: pointer;">
+                                <i class="fas fa-eye" style="font-size: 0.85rem;"></i>
+                            </button>
+                            <button class="btn-action" onclick="openEditBed(1)" title="Modifier" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #6B7280; transition: all 0.2s; cursor: pointer;">
+                                <i class="fas fa-edit" style="font-size: 0.85rem;"></i>
+                            </button>
+                            <button class="btn-action btn-success" onclick="openDischargeBed(1)" title="Sortir" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #10B981; transition: all 0.2s; cursor: pointer;">
+                                <i class="fas fa-check-double" style="font-size: 0.85rem;"></i>
+                            </button>
+                            <button class="btn-action" onclick="deleteBed(1)" title="Supprimer" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #EF4444; transition: all 0.2s; cursor: pointer;">
+                                <i class="fas fa-trash" style="font-size: 0.85rem;"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+
+                <!-- Lit 2 -->
+                <tr style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); transition: all 0.2s; cursor: default;">
+                    <td style="padding: 14px 16px; border-radius: 12px 0 0 12px; border: none;">
+                        <span class="fw-semibold" style="font-size: 0.95rem; color: #111827;">101B</span>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <span style="font-size: 0.85rem; color: #374151;">Chambre 101</span>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <span style="font-size: 0.85rem; color: #374151;">Cardiologie</span>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <span style="color: #9CA3AF; font-size: 0.85rem;">-</span>
+                    </td>
+                    <td style="padding: 14px 16px; text-align: center; border: none;">
+                        <span style="background: #F3F4F6; color: #6B7280; padding: 4px 14px; border-radius: 50px; font-size: 0.7rem; font-weight: 600;">
+                            <span style="display: inline-block; width: 6px; height: 6px; background: #6B7280; border-radius: 50%; margin-right: 6px;"></span> Libre
+                        </span>
+                    </td>
+                    <td style="padding: 14px 16px; text-align: right; border-radius: 0 12px 12px 0; border: none;">
+                        <div style="display: flex; gap: 4px; justify-content: flex-end;">
+                            <button class="btn-action" onclick="viewBed(2)" title="Détails" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #6B7280; transition: all 0.2s; cursor: pointer;">
+                                <i class="fas fa-eye" style="font-size: 0.85rem;"></i>
+                            </button>
+                            <button class="btn-action" onclick="openEditBed(2)" title="Modifier" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #6B7280; transition: all 0.2s; cursor: pointer;">
+                                <i class="fas fa-edit" style="font-size: 0.85rem;"></i>
+                            </button>
+                            <button class="btn-action" onclick="deleteBed(2)" title="Supprimer" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #EF4444; transition: all 0.2s; cursor: pointer;">
+                                <i class="fas fa-trash" style="font-size: 0.85rem;"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+
+                <!-- Lit 3 -->
+                <tr style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); transition: all 0.2s; cursor: default;">
+                    <td style="padding: 14px 16px; border-radius: 12px 0 0 12px; border: none;">
+                        <span class="fw-semibold" style="font-size: 0.95rem; color: #111827;">102A</span>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <span style="font-size: 0.85rem; color: #374151;">Chambre 102</span>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <span style="font-size: 0.85rem; color: #374151;">Pédiatrie</span>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <div>
+                            <span style="font-size: 0.85rem; color: #374151;">Sofia Ahmed</span>
+                            <br>
+                            <small style="color: #9CA3AF; font-size: 0.65rem;">Admise le 14/07</small>
+                        </div>
+                    </td>
+                    <td style="padding: 14px 16px; text-align: center; border: none;">
+                        <span style="background: #D1FAE5; color: #065F46; padding: 4px 14px; border-radius: 50px; font-size: 0.7rem; font-weight: 600;">
+                            <span style="display: inline-block; width: 6px; height: 6px; background: #10B981; border-radius: 50%; margin-right: 6px;"></span> Occupé
+                        </span>
+                    </td>
+                    <td style="padding: 14px 16px; text-align: right; border-radius: 0 12px 12px 0; border: none;">
+                        <div style="display: flex; gap: 4px; justify-content: flex-end;">
+                            <button class="btn-action" onclick="viewBed(3)" title="Détails" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #6B7280; transition: all 0.2s; cursor: pointer;">
+                                <i class="fas fa-eye" style="font-size: 0.85rem;"></i>
+                            </button>
+                            <button class="btn-action" onclick="openEditBed(3)" title="Modifier" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #6B7280; transition: all 0.2s; cursor: pointer;">
+                                <i class="fas fa-edit" style="font-size: 0.85rem;"></i>
+                            </button>
+                            <button class="btn-action btn-success" onclick="openDischargeBed(3)" title="Sortir" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #10B981; transition: all 0.2s; cursor: pointer;">
+                                <i class="fas fa-check-double" style="font-size: 0.85rem;"></i>
+                            </button>
+                            <button class="btn-action" onclick="deleteBed(3)" title="Supprimer" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #EF4444; transition: all 0.2s; cursor: pointer;">
+                                <i class="fas fa-trash" style="font-size: 0.85rem;"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ====== FOOTER ====== -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mt-4 pt-3" style="border-top: 1px solid #F3F4F6;">
+        <span style="font-size: 0.85rem; color: #6B7280;">
+            <span class="fw-semibold" style="color: #111827;">12</span> lits au total
+        </span>
+        <div style="display: flex; gap: 6px;">
+            <button class="btn-page" style="background: var(--teal-medical); color: white; border: none; padding: 6px 14px; border-radius: 10px; font-size: 0.8rem; font-weight: 600;">1</button>
+            <button class="btn-page" style="background: transparent; color: #6B7280; border: none; padding: 6px 14px; border-radius: 10px; font-size: 0.8rem;">2</button>
+            <button class="btn-page" style="background: transparent; color: #6B7280; border: none; padding: 6px 14px; border-radius: 10px; font-size: 0.8rem;">
+                <i class="fas fa-chevron-right" style="font-size: 0.7rem;"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ====== MODAL : AJOUTER/MODIFIER CHAMBRE ====== -->
+<div class="modal fade" id="addEditRoomModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 24px; border: none; box-shadow: 0 25px 60px rgba(0,0,0,0.15); overflow: hidden;">
+            <div style="background: linear-gradient(135deg, #1A8C8C, #105959); padding: 24px 30px; position: relative;">
+                <div style="position: absolute; top: -30px; right: -30px; width: 150px; height: 150px; background: rgba(255,255,255,0.05); border-radius: 50%;"></div>
+                <div class="d-flex justify-content-between align-items-center position-relative" style="z-index: 1;">
+                    <div>
+                        <h5 class="modal-title fw-bold text-white" id="roomModalTitle">
+                            <i class="fas fa-hospital-user me-2"></i>Ajouter une chambre
+                        </h5>
+                        <small class="text-white-50" id="roomModalSubtitle" style="font-size: 0.85rem;">Créez une nouvelle chambre</small>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+            </div>
+            <form id="roomForm" onsubmit="saveRoom(event)" style="padding: 28px 30px 24px;">
+                <input type="hidden" id="editRoomId" value="">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Numéro <span style="color: #EF4444;">*</span></label>
+                        <input type="text" id="formRoomNumber" class="form-control" placeholder="Ex: 101" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Service <span style="color: #EF4444;">*</span></label>
+                        <select id="formRoomService" class="form-select" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;" required>
+                            <option value="">Sélectionnez</option>
+                            <option>Cardiologie</option>
+                            <option>Pédiatrie</option>
+                            <option>Gynécologie</option>
+                            <option>Dermatologie</option>
+                            <option>Neurologie</option>
+                            <option>Médecine générale</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Nombre de lits <span style="color: #EF4444;">*</span></label>
+                        <input type="number" id="formRoomBeds" class="form-control" placeholder="Ex: 2" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;" required min="1">
+                    </div>
+                    <div class="col-md-6">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Statut</label>
+                        <select id="formRoomStatus" class="form-select" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;">
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Description</label>
+                        <textarea id="formRoomDescription" class="form-control" rows="2" placeholder="Informations supplémentaires..." style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;"></textarea>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px; padding-top: 20px; border-top: 1px solid #F3F4F6;">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 12px; padding: 10px 28px; font-weight: 600;">Annuler</button>
+                    <button type="submit" class="btn btn-afya-primary" style="border-radius: 12px; padding: 10px 28px; font-weight: 600; border: none;">
+                        <i class="fas fa-save me-2"></i> <span id="roomSubmitText">Ajouter</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ====== MODAL : AJOUTER/MODIFIER LIT ====== -->
+<div class="modal fade" id="addEditBedModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 24px; border: none; box-shadow: 0 25px 60px rgba(0,0,0,0.15); overflow: hidden;">
+            <div style="background: linear-gradient(135deg, #1A8C8C, #105959); padding: 24px 30px; position: relative;">
+                <div style="position: absolute; top: -30px; right: -30px; width: 150px; height: 150px; background: rgba(255,255,255,0.05); border-radius: 50%;"></div>
+                <div class="d-flex justify-content-between align-items-center position-relative" style="z-index: 1;">
+                    <div>
+                        <h5 class="modal-title fw-bold text-white" id="bedModalTitle">
+                            <i class="fas fa-bed me-2"></i>Ajouter un lit
+                        </h5>
+                        <small class="text-white-50" id="bedModalSubtitle" style="font-size: 0.85rem;">Créez un nouveau lit</small>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+            </div>
+            <form id="bedForm" onsubmit="saveBed(event)" style="padding: 28px 30px 24px;">
+                <input type="hidden" id="editBedId" value="">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Numéro <span style="color: #EF4444;">*</span></label>
+                        <input type="text" id="formBedNumber" class="form-control" placeholder="Ex: 101A" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Chambre <span style="color: #EF4444;">*</span></label>
+                        <select id="formBedRoom" class="form-select" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;" required>
+                            <option value="">Sélectionnez</option>
+                            <option>Chambre 101</option>
+                            <option>Chambre 102</option>
+                            <option>Chambre 103</option>
+                            <option>Chambre 104</option>
+                            <option>Chambre 105</option>
+                            <option>Chambre 106</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Statut</label>
+                        <select id="formBedStatus" class="form-select" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;">
+                            <option value="free">Libre</option>
+                            <option value="occupied">Occupé</option>
+                            <option value="maintenance">En maintenance</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6" id="bedDischargeDateField" style="display: none;">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Date de sortie <span style="color: #EF4444;">*</span></label>
+                        <input type="date" id="formBedDischargeDate" class="form-control" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;">
+                    </div>
+                </div>
+                <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px; padding-top: 20px; border-top: 1px solid #F3F4F6;">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 12px; padding: 10px 28px; font-weight: 600;">Annuler</button>
+                    <button type="submit" class="btn btn-afya-primary" style="border-radius: 12px; padding: 10px 28px; font-weight: 600; border: none;">
+                        <i class="fas fa-save me-2"></i> <span id="bedSubmitText">Ajouter</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ====== MODAL : VOIR CHAMBRE ====== -->
+<div class="modal fade" id="viewRoomModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 24px; border: none; box-shadow: 0 25px 60px rgba(0,0,0,0.15); overflow: hidden;">
+            <div style="background: linear-gradient(135deg, #1A8C8C, #105959); padding: 24px 30px; position: relative;">
+                <div style="position: absolute; top: -30px; right: -30px; width: 150px; height: 150px; background: rgba(255,255,255,0.05); border-radius: 50%;"></div>
+                <div class="d-flex align-items-center gap-3 position-relative" style="z-index: 1;">
+                    <div style="width: 50px; height: 50px; background: rgba(255,255,255,0.15); border-radius: 16px; display: flex; align-items: center; justify-content: center; border: 2px solid rgba(255,255,255,0.2);">
+                        <i class="fas fa-hospital-user" style="color: white; font-size: 1.3rem;"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold text-white mb-0" id="viewRoomNumber">Chambre 101</h5>
+                        <small class="text-white-50" id="viewRoomService">Service: Cardiologie</small>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal"></button>
+                </div>
+            </div>
+            <div style="padding: 24px 30px;">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 2px;">Numéro</p>
+                        <p class="fw-semibold mb-0" id="viewRoomNumberDetail" style="font-size: 0.95rem; color: #111827;">101</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 2px;">Service</p>
+                        <p class="fw-semibold mb-0" id="viewRoomServiceDetail" style="font-size: 0.95rem; color: #111827;">Cardiologie</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 2px;">Lits</p>
+                        <p class="fw-semibold mb-0" id="viewRoomBeds" style="font-size: 0.95rem; color: #111827;">2</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 2px;">Statut</p>
+                        <span class="badge" id="viewRoomStatus" style="background: #D1FAE5; color: #065F46; padding: 6px 16px; border-radius: 50px; font-weight: 600;">Occupée</span>
+                    </div>
+                    <div class="col-md-12">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 2px;">Description</p>
+                        <p class="fw-semibold mb-0" id="viewRoomDescription" style="font-size: 0.95rem; color: #111827; line-height: 1.6;">Chambre standard avec 2 lits, salle de bain privée et climatisation.</p>
+                    </div>
+                </div>
+                <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #F3F4F6;">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 0;">Patients hospitalisés</p>
+                        <span class="badge" style="background: var(--teal-light); color: var(--teal-medical); padding: 2px 12px; font-size: 0.65rem;">2 patients</span>
+                    </div>
+                    <div id="viewRoomPatients">
+                        <div class="d-flex align-items-center gap-3 p-2" style="background: #F9FAFB; border-radius: 12px; margin-bottom: 6px;">
+                            <div style="width: 36px; height: 36px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <span class="fw-bold" style="color: var(--teal-medical); font-size: 0.7rem;">AM</span>
+                            </div>
+                            <div>
+                                <p class="fw-semibold mb-0" style="font-size: 0.85rem; color: #111827;">Ali Mohamed</p>
+                                <small style="color: #9CA3AF; font-size: 0.65rem;">Lit 101A - Dr. Mohamed</small>
+                            </div>
+                            <span style="margin-left: auto; background: #D1FAE5; color: #065F46; padding: 2px 10px; border-radius: 50px; font-size: 0.55rem; font-weight: 600;">En cours</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-3 p-2" style="background: #F9FAFB; border-radius: 12px;">
+                            <div style="width: 36px; height: 36px; background: #FCE7F3; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <span class="fw-bold" style="color: #BE185D; font-size: 0.7rem;">SA</span>
+                            </div>
+                            <div>
+                                <p class="fw-semibold mb-0" style="font-size: 0.85rem; color: #111827;">Sofia Ahmed</p>
+                                <small style="color: #9CA3AF; font-size: 0.65rem;">Lit 101B - Dr. Fatima</small>
+                            </div>
+                            <span style="margin-left: auto; background: #D1FAE5; color: #065F46; padding: 2px 10px; border-radius: 50px; font-size: 0.55rem; font-weight: 600;">En cours</span>
+                        </div>
+                    </div>
+                    <div id="viewRoomNoPatients" style="display: none; text-align: center; padding: 20px;">
+                        <i class="fas fa-bed" style="font-size: 2rem; color: #D1D5DB;"></i>
+                        <p class="text-muted mt-2" style="font-size: 0.9rem;">Aucun patient hospitalisé</p>
+                    </div>
+                </div>
+            </div>
+            <div style="padding: 16px 30px 24px; border-top: 1px solid #F3F4F6; display: flex; gap: 12px; justify-content: flex-end;">
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 12px; padding: 8px 24px; font-weight: 600;">Fermer</button>
+                <button class="btn btn-afya-primary" onclick="editRoomFromView()" style="border-radius: 12px; padding: 8px 24px; font-weight: 600; border: none;">
+                    <i class="fas fa-edit me-2"></i> Modifier
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ====== MODAL : VOIR LIT ====== -->
+<div class="modal fade" id="viewBedModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 24px; border: none; box-shadow: 0 25px 60px rgba(0,0,0,0.15); overflow: hidden;">
+            <div style="background: linear-gradient(135deg, #1A8C8C, #105959); padding: 24px 30px; position: relative;">
+                <div style="position: absolute; top: -30px; right: -30px; width: 150px; height: 150px; background: rgba(255,255,255,0.05); border-radius: 50%;"></div>
+                <div class="d-flex align-items-center gap-3 position-relative" style="z-index: 1;">
+                    <div style="width: 50px; height: 50px; background: rgba(255,255,255,0.15); border-radius: 16px; display: flex; align-items: center; justify-content: center; border: 2px solid rgba(255,255,255,0.2);">
+                        <i class="fas fa-bed" style="color: white; font-size: 1.3rem;"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold text-white mb-0" id="viewBedNumber">Lit 101A</h5>
+                        <small class="text-white-50" id="viewBedRoom">Chambre 101</small>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal"></button>
+                </div>
+            </div>
+            <div style="padding: 24px 30px;">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 2px;">Numéro</p>
+                        <p class="fw-semibold mb-0" id="viewBedNumberDetail" style="font-size: 0.95rem; color: #111827;">101A</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 2px;">Chambre</p>
+                        <p class="fw-semibold mb-0" id="viewBedRoomDetail" style="font-size: 0.95rem; color: #111827;">Chambre 101</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 2px;">Service</p>
+                        <p class="fw-semibold mb-0" id="viewBedService" style="font-size: 0.95rem; color: #111827;">Cardiologie</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 2px;">Statut</p>
+                        <span class="badge" id="viewBedStatus" style="background: #D1FAE5; color: #065F46; padding: 6px 16px; border-radius: 50px; font-weight: 600;">Occupé</span>
+                    </div>
+                </div>
+                <div id="viewBedPatientInfo" style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #F3F4F6;">
+                    <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 12px;">Patient hospitalisé</p>
+                    <div style="background: #F9FAFB; border-radius: 12px; padding: 16px;">
+                        <div class="d-flex align-items-center gap-3">
+                            <div style="width: 44px; height: 44px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <span class="fw-bold" style="color: var(--teal-medical); font-size: 0.85rem;">AM</span>
+                            </div>
+                            <div>
+                                <p class="fw-semibold mb-0" style="font-size: 0.95rem; color: #111827;" id="viewBedPatientName">Ali Mohamed</p>
+                                <small style="color: #9CA3AF; font-size: 0.75rem;" id="viewBedPatientId">ID: PAT-001</small>
+                            </div>
+                        </div>
+                        <div style="margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                            <div>
+                                <small style="color: #9CA3AF; font-size: 0.65rem;">Médecin</small>
+                                <p class="fw-semibold mb-0" style="font-size: 0.85rem; color: #111827;" id="viewBedDoctor">Dr. Mohamed</p>
+                            </div>
+                            <div>
+                                <small style="color: #9CA3AF; font-size: 0.65rem;">Admission</small>
+                                <p class="fw-semibold mb-0" style="font-size: 0.85rem; color: #111827;" id="viewBedAdmission">15/07/2026</p>
+                            </div>
+                        </div>
+                        <div style="margin-top: 8px;">
+                            <small style="color: #9CA3AF; font-size: 0.65rem;">Motif</small>
+                            <p class="fw-semibold mb-0" style="font-size: 0.85rem; color: #111827;" id="viewBedReason">Douleurs thoraciques - Observation</p>
+                        </div>
+                    </div>
+                </div>
+                <div id="viewBedNoPatient" style="display: none; margin-top: 20px; padding-top: 16px; border-top: 1px solid #F3F4F6; text-align: center; padding: 20px;">
+                    <i class="fas fa-bed" style="font-size: 2rem; color: #D1D5DB;"></i>
+                    <p class="text-muted mt-2" style="font-size: 0.9rem;">Ce lit est libre</p>
+                </div>
+            </div>
+            <div style="padding: 16px 30px 24px; border-top: 1px solid #F3F4F6; display: flex; gap: 12px; justify-content: flex-end;">
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 12px; padding: 8px 24px; font-weight: 600;">Fermer</button>
+                <button class="btn btn-afya-primary" onclick="openEditBedFromView()" style="border-radius: 12px; padding: 8px 24px; font-weight: 600; border: none;">
+                    <i class="fas fa-edit me-2"></i> Modifier
+                </button>
+                <button class="btn btn-danger" onclick="openDischargeBedFromView()" style="border-radius: 12px; padding: 8px 24px; font-weight: 600; border: none;">
+                    <i class="fas fa-check-double me-2"></i> Sortir le patient
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ====== MODAL : GÉRER LES LITS ====== -->
+<div class="modal fade" id="manageBedsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 24px; border: none; box-shadow: 0 25px 60px rgba(0,0,0,0.15); overflow: hidden;">
+            <div style="background: linear-gradient(135deg, #1A8C8C, #105959); padding: 24px 30px; position: relative;">
+                <div style="position: absolute; top: -30px; right: -30px; width: 150px; height: 150px; background: rgba(255,255,255,0.05); border-radius: 50%;"></div>
+                <div class="d-flex align-items-center gap-3 position-relative" style="z-index: 1;">
+                    <div style="width: 50px; height: 50px; background: rgba(255,255,255,0.15); border-radius: 16px; display: flex; align-items: center; justify-content: center; border: 2px solid rgba(255,255,255,0.2);">
+                        <i class="fas fa-bed" style="color: white; font-size: 1.3rem;"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold text-white mb-0" id="manageBedsRoom">Chambre 101</h5>
+                        <small class="text-white-50" id="manageBedsService">Service: Cardiologie</small>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal"></button>
+                </div>
+            </div>
+            <div style="padding: 24px 30px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                    <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 0;">Liste des lits</p>
+                    <button class="btn btn-sm btn-afya-primary" onclick="addBedToRoom()" style="border-radius: 10px; padding: 4px 16px; font-size: 0.75rem;">
+                        <i class="fas fa-plus me-1"></i> Ajouter
+                    </button>
+                </div>
+                <div id="bedsListContainer">
+                    <div class="d-flex align-items-center justify-content-between p-3" style="background: #F9FAFB; border-radius: 12px; border-left: 4px solid #10B981; margin-bottom: 8px;">
+                        <div>
+                            <span class="fw-semibold" style="font-size: 0.95rem; color: #111827;">101A</span>
+                            <span class="badge" style="background: #D1FAE5; color: #065F46; padding: 2px 12px; border-radius: 50px; font-size: 0.6rem; font-weight: 600; margin-left: 8px;">Occupé</span>
+                            <br>
+                            <small style="color: #9CA3AF; font-size: 0.7rem;">Patient: Ali Mohamed - Dr. Mohamed</small>
+                        </div>
+                        <div style="display: flex; gap: 4px;">
+                            <button class="btn btn-sm btn-outline-secondary" onclick="openEditBedFromRoom(1)" style="border-radius: 8px; padding: 2px 10px; font-size: 0.7rem;">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-success" onclick="openDischargeBedFromRoom(1)" style="border-radius: 8px; padding: 2px 10px; font-size: 0.7rem; background: #10B981; border: none; color: white;">
+                                <i class="fas fa-check-double"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteBedFromRoom(1)" style="border-radius: 8px; padding: 2px 10px; font-size: 0.7rem; background: #EF4444; border: none; color: white;">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center justify-content-between p-3" style="background: #F9FAFB; border-radius: 12px; border-left: 4px solid #6B7280; margin-bottom: 8px;">
+                        <div>
+                            <span class="fw-semibold" style="font-size: 0.95rem; color: #111827;">101B</span>
+                            <span class="badge" style="background: #F3F4F6; color: #6B7280; padding: 2px 12px; border-radius: 50px; font-size: 0.6rem; font-weight: 600; margin-left: 8px;">Libre</span>
+                            <br>
+                            <small style="color: #9CA3AF; font-size: 0.7rem;">Disponible</small>
+                        </div>
+                        <div style="display: flex; gap: 4px;">
+                            <button class="btn btn-sm btn-outline-secondary" onclick="openEditBedFromRoom(2)" style="border-radius: 8px; padding: 2px 10px; font-size: 0.7rem;">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteBedFromRoom(2)" style="border-radius: 8px; padding: 2px 10px; font-size: 0.7rem; background: #EF4444; border: none; color: white;">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div style="padding: 16px 30px 24px; border-top: 1px solid #F3F4F6; display: flex; gap: 12px; justify-content: flex-end;">
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 12px; padding: 8px 24px; font-weight: 600;">Fermer</button>
+                <button class="btn btn-afya-primary" onclick="openAdmitPatient()" style="border-radius: 12px; padding: 8px 24px; font-weight: 600; border: none;">
+                    <i class="fas fa-user-plus me-2"></i> Admettre un patient
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ====== MODAL : ADMETTRE UN PATIENT ====== -->
+<div class="modal fade" id="admitPatientModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 24px; border: none; box-shadow: 0 25px 60px rgba(0,0,0,0.15); overflow: hidden;">
+            <div style="background: linear-gradient(135deg, #1A8C8C, #105959); padding: 24px 30px; position: relative;">
+                <div style="position: absolute; top: -30px; right: -30px; width: 150px; height: 150px; background: rgba(255,255,255,0.05); border-radius: 50%;"></div>
+                <div class="d-flex justify-content-between align-items-center position-relative" style="z-index: 1;">
+                    <div>
+                        <h5 class="modal-title fw-bold text-white">
+                            <i class="fas fa-user-plus me-2"></i>Admettre un patient
+                        </h5>
+                        <small class="text-white-50" style="font-size: 0.85rem;">Hospitalisez un nouveau patient</small>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+            </div>
+            <form id="admitForm" onsubmit="saveAdmit(event)" style="padding: 28px 30px 24px;">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Patient <span style="color: #EF4444;">*</span></label>
+                        <select id="formAdmitPatient" class="form-select" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;" required>
+                            <option value="">Sélectionnez</option>
+                            <option>Ali Mohamed</option>
+                            <option>Sofia Ahmed</option>
+                            <option>Ahmed Saïd</option>
+                            <option>Mariam Abdallah</option>
+                            <option>Hassan Combo</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Médecin référent <span style="color: #EF4444;">*</span></label>
+                        <select id="formAdmitDoctor" class="form-select" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;" required>
+                            <option value="">Sélectionnez</option>
+                            <option>Dr. Mohamed</option>
+                            <option>Dr. Fatima</option>
+                            <option>Dr. Youssouf</option>
+                            <option>Dr. Ahmed</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Lit <span style="color: #EF4444;">*</span></label>
+                        <select id="formAdmitBed" class="form-select" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;" required>
+                            <option value="">Sélectionnez</option>
+                            <option>101A - Libre</option>
+                            <option>101B - Libre</option>
+                            <option>105A - Libre</option>
+                            <option>105B - Libre</option>
+                            <option>106A - Libre</option>
+                            <option>106B - Libre</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Date d'admission <span style="color: #EF4444;">*</span></label>
+                        <input type="date" id="formAdmitDate" class="form-control" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;" required>
+                    </div>
+                    <div class="col-12">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Motif d'hospitalisation <span style="color: #EF4444;">*</span></label>
+                        <textarea id="formAdmitReason" class="form-control" rows="2" placeholder="Ex: Douleurs thoraciques, observation..." style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;" required></textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Date de sortie prévisionnelle</label>
+                        <input type="date" id="formAdmitDischargeDate" class="form-control" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;">
+                    </div>
+                </div>
+                <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px; padding-top: 20px; border-top: 1px solid #F3F4F6;">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 12px; padding: 10px 28px; font-weight: 600;">Annuler</button>
+                    <button type="submit" class="btn btn-afya-primary" style="border-radius: 12px; padding: 10px 28px; font-weight: 600; border: none;">
+                        <i class="fas fa-save me-2"></i> Admettre
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+// ====== DONNÉES ======
+const roomData = {
+    1: { number: '101', service: 'Cardiologie', beds: 2, status: 'occupied', description: 'Chambre standard avec 2 lits, salle de bain privée et climatisation.' },
+    2: { number: '102', service: 'Pédiatrie', beds: 2, status: 'occupied', description: 'Chambre adaptée aux enfants avec équipement pédiatrique.' },
+    3: { number: '103', service: 'Gynécologie', beds: 2, status: 'occupied', description: 'Chambre avec équipement gynécologique et salle de bain privée.' },
+    4: { number: '104', service: 'Dermatologie', beds: 2, status: 'occupied', description: 'Chambre avec équipement dermatologique et lumière adaptée.' },
+    5: { number: '105', service: 'Généraliste', beds: 2, status: 'free', description: 'Chambre standard, prête à accueillir des patients.' },
+    6: { number: '106', service: 'Généraliste', beds: 2, status: 'free', description: 'Chambre standard, prête à accueillir des patients.' }
+};
+
+let currentRoomId = null;
+let currentBedId = null;
+
+// ====== AJOUTER CHAMBRE ======
+function openAddRoomModal() {
+    document.getElementById('editRoomId').value = '';
+    document.getElementById('roomModalTitle').innerHTML = '<i class="fas fa-hospital-user me-2"></i>Ajouter une chambre';
+    document.getElementById('roomModalSubtitle').textContent = 'Créez une nouvelle chambre';
+    document.getElementById('roomSubmitText').textContent = 'Ajouter';
+    document.getElementById('roomForm').reset();
+    new bootstrap.Modal(document.getElementById('addEditRoomModal')).show();
+}
+
+// ====== MODIFIER CHAMBRE ======
+function openEditRoom(id) {
+    currentRoomId = id;
+    const data = roomData[id];
+    if (!data) return;
+    
+    document.getElementById('editRoomId').value = id;
+    document.getElementById('roomModalTitle').innerHTML = '<i class="fas fa-edit me-2"></i>Modifier la chambre';
+    document.getElementById('roomModalSubtitle').textContent = 'Modifiez les informations de la chambre';
+    document.getElementById('roomSubmitText').textContent = 'Modifier';
+    
+    document.getElementById('formRoomNumber').value = data.number;
+    document.getElementById('formRoomService').value = data.service;
+    document.getElementById('formRoomBeds').value = data.beds;
+    document.getElementById('formRoomStatus').value = data.status === 'occupied' ? 'active' : 'inactive';
+    document.getElementById('formRoomDescription').value = data.description;
+    
+    new bootstrap.Modal(document.getElementById('addEditRoomModal')).show();
+}
+
+function editRoomFromView() {
+    document.getElementById('viewRoomModal').querySelector('.btn-close').click();
+    setTimeout(() => openEditRoom(currentRoomId), 300);
+}
+
+function saveRoom(e) {
+    e.preventDefault();
+    const id = document.getElementById('editRoomId').value;
+    const action = id ? 'modifiée' : 'ajoutée';
+    alert(`Chambre ${action} avec succès !`);
+    const modal = bootstrap.Modal.getInstance(document.getElementById('addEditRoomModal'));
+    modal.hide();
+    location.reload();
+}
+
+// ====== VOIR CHAMBRE ======
+function viewRoom(id) {
+    currentRoomId = id;
+    const data = roomData[id];
+    if (!data) return;
+    
+    document.getElementById('viewRoomNumber').textContent = `Chambre ${data.number}`;
+    document.getElementById('viewRoomService').textContent = `Service: ${data.service}`;
+    document.getElementById('viewRoomNumberDetail').textContent = data.number;
+    document.getElementById('viewRoomServiceDetail').textContent = data.service;
+    document.getElementById('viewRoomBeds').textContent = data.beds;
+    document.getElementById('viewRoomDescription').textContent = data.description;
+    
+    const statusColors = {
+        'occupied': { bg: '#D1FAE5', color: '#065F46', text: 'Occupée' },
+        'free': { bg: '#F3F4F6', color: '#6B7280', text: 'Libre' }
+    };
+    const status = statusColors[data.status] || statusColors.free;
+    const statusBadge = document.getElementById('viewRoomStatus');
+    statusBadge.textContent = status.text;
+    statusBadge.style.background = status.bg;
+    statusBadge.style.color = status.color;
+    
+    if (data.status === 'occupied') {
+        document.getElementById('viewRoomPatients').style.display = 'block';
+        document.getElementById('viewRoomNoPatients').style.display = 'none';
+    } else {
+        document.getElementById('viewRoomPatients').style.display = 'none';
+        document.getElementById('viewRoomNoPatients').style.display = 'block';
+    }
+    
+    new bootstrap.Modal(document.getElementById('viewRoomModal')).show();
+}
+
+// ====== GÉRER LES LITS ======
+function manageBeds(id) {
+    currentRoomId = id;
+    const data = roomData[id];
+    if (!data) return;
+    
+    document.getElementById('manageBedsRoom').textContent = `Chambre ${data.number}`;
+    document.getElementById('manageBedsService').textContent = `Service: ${data.service}`;
+    
+    new bootstrap.Modal(document.getElementById('manageBedsModal')).show();
+}
+
+function addBedToRoom() {
+    document.getElementById('bedModalTitle').innerHTML = '<i class="fas fa-bed me-2"></i>Ajouter un lit';
+    document.getElementById('bedModalSubtitle').textContent = 'Créez un nouveau lit';
+    document.getElementById('bedSubmitText').textContent = 'Ajouter';
+    document.getElementById('editBedId').value = '';
+    document.getElementById('bedForm').reset();
+    document.getElementById('bedDischargeDateField').style.display = 'none';
+    new bootstrap.Modal(document.getElementById('addEditBedModal')).show();
+}
+
+// ====== AJOUTER LIT ======
+function openAddBedModal() {
+    document.getElementById('bedModalTitle').innerHTML = '<i class="fas fa-bed me-2"></i>Ajouter un lit';
+    document.getElementById('bedModalSubtitle').textContent = 'Créez un nouveau lit';
+    document.getElementById('bedSubmitText').textContent = 'Ajouter';
+    document.getElementById('editBedId').value = '';
+    document.getElementById('bedForm').reset();
+    document.getElementById('bedDischargeDateField').style.display = 'none';
+    new bootstrap.Modal(document.getElementById('addEditBedModal')).show();
+}
+
+// ====== MODIFIER LIT ======
+function openEditBed(id) {
+    currentBedId = id;
+    document.getElementById('bedModalTitle').innerHTML = '<i class="fas fa-edit me-2"></i>Modifier le lit';
+    document.getElementById('bedModalSubtitle').textContent = 'Modifiez les informations du lit';
+    document.getElementById('bedSubmitText').textContent = 'Modifier';
+    document.getElementById('editBedId').value = id;
+    document.getElementById('bedForm').reset();
+    document.getElementById('bedDischargeDateField').style.display = 'none';
+    new bootstrap.Modal(document.getElementById('addEditBedModal')).show();
+}
+
+function openEditBedFromView() {
+    document.getElementById('viewBedModal').querySelector('.btn-close').click();
+    setTimeout(() => openEditBed(currentBedId), 300);
+}
+
+function openEditBedFromRoom(id) {
+    openEditBed(id);
+}
+
+function saveBed(e) {
+    e.preventDefault();
+    const id = document.getElementById('editBedId').value;
+    const action = id ? 'modifié' : 'ajouté';
+    const status = document.getElementById('formBedStatus').value;
+    
+    if (status === 'free') {
+        const dischargeDate = document.getElementById('formBedDischargeDate').value;
+        if (!dischargeDate) {
+            alert('Veuillez saisir la date de sortie.');
+            return;
+        }
+        alert(`Patient sorti avec succès ! Date de sortie: ${dischargeDate}`);
+    } else {
+        alert(`Lit ${action} avec succès !`);
+    }
+    const modal = bootstrap.Modal.getInstance(document.getElementById('addEditBedModal'));
+    modal.hide();
+    location.reload();
+}
+
+// ====== SORTIR PATIENT ======
+function openDischargeBed(id) {
+    currentBedId = id;
+    document.getElementById('bedModalTitle').innerHTML = '<i class="fas fa-check-double me-2"></i>Valider la sortie';
+    document.getElementById('bedModalSubtitle').textContent = 'Confirmez la sortie du patient';
+    document.getElementById('bedSubmitText').textContent = 'Sortir';
+    document.getElementById('editBedId').value = id;
+    document.getElementById('bedForm').reset();
+    document.getElementById('bedDischargeDateField').style.display = 'block';
+    document.getElementById('formBedStatus').value = 'free';
+    new bootstrap.Modal(document.getElementById('addEditBedModal')).show();
+}
+
+function openDischargeBedFromView() {
+    document.getElementById('viewBedModal').querySelector('.btn-close').click();
+    setTimeout(() => openDischargeBed(currentBedId), 300);
+}
+
+function openDischargeBedFromRoom(id) {
+    openDischargeBed(id);
+}
+
+// ====== ADMETTRE UN PATIENT ======
+function openAdmitPatient() {
+    document.getElementById('admitForm').reset();
+    // Remplir la date du jour par défaut
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('formAdmitDate').value = today;
+    new bootstrap.Modal(document.getElementById('admitPatientModal')).show();
+}
+
+function saveAdmit(e) {
+    e.preventDefault();
+    const patient = document.getElementById('formAdmitPatient').value;
+    const doctor = document.getElementById('formAdmitDoctor').value;
+    const bed = document.getElementById('formAdmitBed').value;
+    const date = document.getElementById('formAdmitDate').value;
+    const reason = document.getElementById('formAdmitReason').value;
+    
+    if (!patient || !doctor || !bed || !date || !reason) {
+        alert('Veuillez remplir tous les champs obligatoires.');
+        return;
+    }
+    
+    alert(`Patient ${patient} admis avec succès dans le lit ${bed} !`);
+    const modal = bootstrap.Modal.getInstance(document.getElementById('admitPatientModal'));
+    modal.hide();
+    location.reload();
+}
+
+// ====== VOIR LIT ======
+function viewBed(id) {
+    currentBedId = id;
+    const bedData = {
+        1: { number: '101A', room: 'Chambre 101', service: 'Cardiologie', status: 'occupied', patient: 'Ali Mohamed', patientId: 'PAT-001', doctor: 'Dr. Mohamed', admission: '15/07/2026', reason: 'Douleurs thoraciques - Observation' },
+        2: { number: '101B', room: 'Chambre 101', service: 'Cardiologie', status: 'free', patient: null, patientId: null, doctor: null, admission: null, reason: null },
+        3: { number: '102A', room: 'Chambre 102', service: 'Pédiatrie', status: 'occupied', patient: 'Sofia Ahmed', patientId: 'PAT-002', doctor: 'Dr. Fatima', admission: '14/07/2026', reason: 'Fièvre persistante - Surveillance' }
+    };
+    
+    const data = bedData[id] || bedData[1];
+    
+    document.getElementById('viewBedNumber').textContent = `Lit ${data.number}`;
+    document.getElementById('viewBedRoom').textContent = data.room;
+    document.getElementById('viewBedNumberDetail').textContent = data.number;
+    document.getElementById('viewBedRoomDetail').textContent = data.room;
+    document.getElementById('viewBedService').textContent = data.service;
+    
+    const statusColors = {
+        'occupied': { bg: '#D1FAE5', color: '#065F46', text: 'Occupé' },
+        'free': { bg: '#F3F4F6', color: '#6B7280', text: 'Libre' }
+    };
+    const status = statusColors[data.status] || statusColors.free;
+    const statusBadge = document.getElementById('viewBedStatus');
+    statusBadge.textContent = status.text;
+    statusBadge.style.background = status.bg;
+    statusBadge.style.color = status.color;
+    
+    if (data.status === 'occupied') {
+        document.getElementById('viewBedPatientInfo').style.display = 'block';
+        document.getElementById('viewBedNoPatient').style.display = 'none';
+        document.getElementById('viewBedPatientName').textContent = data.patient;
+        document.getElementById('viewBedPatientId').textContent = `ID: ${data.patientId}`;
+        document.getElementById('viewBedDoctor').textContent = data.doctor;
+        document.getElementById('viewBedAdmission').textContent = data.admission;
+        document.getElementById('viewBedReason').textContent = data.reason;
+    } else {
+        document.getElementById('viewBedPatientInfo').style.display = 'none';
+        document.getElementById('viewBedNoPatient').style.display = 'block';
+    }
+    
+    new bootstrap.Modal(document.getElementById('viewBedModal')).show();
+}
+
+// ====== SUPPRIMER ======
+function deleteBed(id) {
+    if (confirm('Voulez-vous supprimer ce lit ? Cette action est irréversible.')) {
+        alert('Lit supprimé avec succès !');
+        location.reload();
+    }
+}
+
+function deleteBedFromRoom(id) {
+    deleteBed(id);
+}
+
+// ====== GESTION DATE DE SORTIE ======
+document.getElementById('formBedStatus')?.addEventListener('change', function() {
+    const dateField = document.getElementById('bedDischargeDateField');
+    if (this.value === 'free') {
+        dateField.style.display = 'block';
+    } else {
+        dateField.style.display = 'none';
+    }
+});
+
+// ====== STYLES ======
+document.querySelectorAll('.btn-action').forEach(btn => {
+    btn.addEventListener('mouseenter', function() {
+        this.style.background = '#F3F4F6';
+        this.style.transform = 'scale(1.05)';
+    });
+    btn.addEventListener('mouseleave', function() {
+        this.style.background = 'none';
+        this.style.transform = 'scale(1)';
+    });
+});
+
+document.querySelectorAll('.room-card').forEach(card => {
+    card.addEventListener('mouseenter', function() {
+        this.style.transform = 'translateY(-4px)';
+        this.style.boxShadow = '0 8px 24px rgba(0,0,0,0.08)';
+    });
+    card.addEventListener('mouseleave', function() {
+        this.style.transform = 'translateY(0)';
+        this.style.boxShadow = '0 2px 8px rgba(0,0,0,0.04)';
+    });
+});
+</script>
+
+<style>
+    .stat-mini {
+        transition: all 0.3s ease;
+    }
+    .stat-mini:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.06) !important;
+    }
+    
+    .btn-afya-primary {
+        background: linear-gradient(135deg, #1A8C8C, #105959);
+        color: white;
+        border: none;
+        transition: all 0.3s;
+    }
+    .btn-afya-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(26,140,140,0.3);
+        color: white;
+    }
+    
+    .btn-action {
+        transition: all 0.2s;
+    }
+    .btn-action:hover {
+        transform: scale(1.1);
+    }
+    
+    .btn-success {
+        transition: all 0.2s;
+    }
+    .btn-success:hover {
+        background: #059669 !important;
+        transform: scale(1.1);
+    }
+    
+    .btn-page {
+        transition: all 0.2s;
+        cursor: pointer;
+    }
+    .btn-page:hover {
+        background: var(--teal-light) !important;
+        color: var(--teal-medical) !important;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #1A8C8C;
+        box-shadow: 0 0 0 4px rgba(26,140,140,0.08);
+    }
+    
+    .room-card {
+        transition: all 0.3s ease;
+    }
+    
+    @media (max-width: 768px) {
+        .stat-mini { padding: 12px 16px !important; }
+        .stat-mini h4 { font-size: 1.2rem !important; }
+        .room-card { padding: 16px !important; }
+        .room-card .btn { font-size: 0.65rem !important; padding: 2px 8px !important; }
+        .manage-beds-list .d-flex { flex-direction: column; align-items: flex-start !important; gap: 8px; }
+        .manage-beds-list .d-flex .btn { margin-left: 0 !important; }
+    }
+    @media (max-width: 576px) {
+        .stat-mini h4 { font-size: 1rem !important; }
+        .stat-mini p { font-size: 0.6rem !important; }
+        .modal-content { border-radius: 16px !important; }
+        .modal-body { padding: 16px !important; }
+        .table td, .table th { padding: 8px !important; }
+        .room-grid .col-4 { flex: 0 0 50%; max-width: 50%; }
+    }
+</style>
+{% endblock %}

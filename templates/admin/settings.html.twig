@@ -1,0 +1,534 @@
+{% extends 'link/sidebar_admin.html.twig' %}
+
+{% block title %}Paramètres - Super Admin{% endblock %}
+
+{% block page_title %}Paramètres{% endblock %}
+{% block page_subtitle %}Configurez les paramètres généraux de la plateforme{% endblock %}
+
+{% block body %}
+<div class="row g-4">
+    <!-- ====== COLONNE GAUCHE - MENU ====== -->
+    <div class="col-lg-3">
+        <div style="background: white; border-radius: var(--radius); padding: 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.04); position: sticky; top: 90px;">
+            <div class="settings-menu">
+                <div class="settings-menu-item active" data-section="general" onclick="showSection('general')" style="display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: var(--radius-sm); cursor: pointer; transition: var(--transition); background: var(--teal-light); color: var(--teal-medical);">
+                    <i class="fas fa-cog" style="width: 20px; text-align: center;"></i>
+                    <span style="font-weight: 600; font-size: 0.9rem;">Général</span>
+                </div>
+                <div class="settings-menu-item" data-section="appearance" onclick="showSection('appearance')" style="display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: var(--radius-sm); cursor: pointer; transition: var(--transition); color: #6B7280;">
+                    <i class="fas fa-palette" style="width: 20px; text-align: center;"></i>
+                    <span style="font-weight: 500; font-size: 0.9rem;">Apparence</span>
+                </div>
+                <div class="settings-menu-item" data-section="notifications" onclick="showSection('notifications')" style="display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: var(--radius-sm); cursor: pointer; transition: var(--transition); color: #6B7280;">
+                    <i class="fas fa-bell" style="width: 20px; text-align: center;"></i>
+                    <span style="font-weight: 500; font-size: 0.9rem;">Notifications</span>
+                </div>
+                <div class="settings-menu-item" data-section="security" onclick="showSection('security')" style="display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: var(--radius-sm); cursor: pointer; transition: var(--transition); color: #6B7280;">
+                    <i class="fas fa-shield-alt" style="width: 20px; text-align: center;"></i>
+                    <span style="font-weight: 500; font-size: 0.9rem;">Sécurité</span>
+                </div>
+                <div class="settings-menu-item" data-section="ai" onclick="showSection('ai')" style="display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: var(--radius-sm); cursor: pointer; transition: var(--transition); color: #6B7280;">
+                    <i class="fas fa-robot" style="width: 20px; text-align: center;"></i>
+                    <span style="font-weight: 500; font-size: 0.9rem;">Assistant IA</span>
+                </div>
+                <div class="settings-menu-item" data-section="payment" onclick="showSection('payment')" style="display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: var(--radius-sm); cursor: pointer; transition: var(--transition); color: #6B7280;">
+                    <i class="fas fa-credit-card" style="width: 20px; text-align: center;"></i>
+                    <span style="font-weight: 500; font-size: 0.9rem;">Paiement</span>
+                </div>
+                <hr style="margin: 8px 0; border-color: #F3F4F6;">
+                <div class="settings-menu-item" data-section="system" onclick="showSection('system')" style="display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: var(--radius-sm); cursor: pointer; transition: var(--transition); color: #6B7280;">
+                    <i class="fas fa-server" style="width: 20px; text-align: center;"></i>
+                    <span style="font-weight: 500; font-size: 0.9rem;">Système</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== COLONNE DROITE - CONTENU ====== -->
+    <div class="col-lg-9">
+        <div style="background: white; border-radius: var(--radius); padding: 30px; box-shadow: 0 2px 12px rgba(0,0,0,0.04); min-height: 500px;">
+
+            <!-- ====== SECTION GÉNÉRAL ====== -->
+            <div id="section-general" class="settings-section">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div style="width: 44px; height: 44px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-cog" style="color: var(--teal-medical); font-size: 1.2rem;"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold mb-0">Paramètres généraux</h5>
+                        <small class="text-muted">Configurez les informations générales de la plateforme</small>
+                    </div>
+                </div>
+
+                <form>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Nom de la plateforme</label>
+                            <input type="text" class="form-control" value="afya - Ma Santé Connectée" style="border-radius: var(--radius-sm); padding: 10px 14px;">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Slogan</label>
+                            <input type="text" class="form-control" value="Ma Santé Connectée" style="border-radius: var(--radius-sm); padding: 10px 14px;">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Description de la plateforme</label>
+                            <textarea class="form-control" rows="3" style="border-radius: var(--radius-sm); padding: 10px 14px;">La plateforme e-santé qui connecte les cliniques, médecins et patients aux Comores.</textarea>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Devise</label>
+                            <select class="form-select" style="border-radius: var(--radius-sm); padding: 10px 14px;">
+                                <option>KMF - Franc comorien</option>
+                                <option>EUR - Euro</option>
+                                <option>USD - Dollar</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Fuseau horaire</label>
+                            <select class="form-select" style="border-radius: var(--radius-sm); padding: 10px 14px;">
+                                <option>Indian/Comoro</option>
+                                <option>UTC+3</option>
+                                <option>UTC+1</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Langue par défaut</label>
+                            <select class="form-select" style="border-radius: var(--radius-sm); padding: 10px 14px;">
+                                <option>Français</option>
+                                <option>Anglais</option>
+                                <option>Arabe</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-afya-primary" style="border-radius: var(--radius-sm); padding: 10px 30px;">
+                                <i class="fas fa-save me-2"></i> Enregistrer
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- ====== SECTION APPAREANCE ====== -->
+            <div id="section-appearance" class="settings-section" style="display: none;">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div style="width: 44px; height: 44px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-palette" style="color: var(--teal-medical); font-size: 1.2rem;"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold mb-0">Apparence</h5>
+                        <small class="text-muted">Personnalisez l'apparence de la plateforme</small>
+                    </div>
+                </div>
+
+                <form>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Couleur principale</label>
+                            <div class="d-flex gap-3 flex-wrap">
+                                <div style="width: 40px; height: 40px; border-radius: 50%; background: #1A8C8C; border: 3px solid var(--teal-medical); cursor: pointer;"></div>
+                                <div style="width: 40px; height: 40px; border-radius: 50%; background: #3B82F6; border: 3px solid transparent; cursor: pointer;"></div>
+                                <div style="width: 40px; height: 40px; border-radius: 50%; background: #10B981; border: 3px solid transparent; cursor: pointer;"></div>
+                                <div style="width: 40px; height: 40px; border-radius: 50%; background: #8B5CF6; border: 3px solid transparent; cursor: pointer;"></div>
+                                <div style="width: 40px; height: 40px; border-radius: 50%; background: #EF4444; border: 3px solid transparent; cursor: pointer;"></div>
+                                <div style="width: 40px; height: 40px; border-radius: 50%; background: #F59E0B; border: 3px solid transparent; cursor: pointer;"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Logo de la plateforme</label>
+                            <input type="file" class="form-control" style="border-radius: var(--radius-sm); padding: 8px;">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Favicon</label>
+                            <input type="file" class="form-control" style="border-radius: var(--radius-sm); padding: 8px;">
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-afya-primary" style="border-radius: var(--radius-sm); padding: 10px 30px;">
+                                <i class="fas fa-save me-2"></i> Enregistrer
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- ====== SECTION NOTIFICATIONS ====== -->
+            <div id="section-notifications" class="settings-section" style="display: none;">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div style="width: 44px; height: 44px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-bell" style="color: var(--teal-medical); font-size: 1.2rem;"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold mb-0">Notifications</h5>
+                        <small class="text-muted">Configurez les notifications de la plateforme</small>
+                    </div>
+                </div>
+
+                <form>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" role="switch" id="notifEmail" checked>
+                                <label class="form-check-label fw-semibold" for="notifEmail">Notifications par email</label>
+                            </div>
+                            <p class="text-muted" style="font-size: 0.85rem; padding-left: 40px;">Envoyer des notifications par email aux utilisateurs</p>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" role="switch" id="notifSMS" checked>
+                                <label class="form-check-label fw-semibold" for="notifSMS">Notifications par SMS</label>
+                            </div>
+                            <p class="text-muted" style="font-size: 0.85rem; padding-left: 40px;">Envoyer des notifications par SMS aux utilisateurs</p>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" role="switch" id="notifPush" checked>
+                                <label class="form-check-label fw-semibold" for="notifPush">Notifications push</label>
+                            </div>
+                            <p class="text-muted" style="font-size: 0.85rem; padding-left: 40px;">Notifications push sur l'application mobile</p>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-afya-primary" style="border-radius: var(--radius-sm); padding: 10px 30px;">
+                                <i class="fas fa-save me-2"></i> Enregistrer
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- ====== SECTION SÉCURITÉ ====== -->
+            <div id="section-security" class="settings-section" style="display: none;">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div style="width: 44px; height: 44px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-shield-alt" style="color: var(--teal-medical); font-size: 1.2rem;"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold mb-0">Sécurité</h5>
+                        <small class="text-muted">Configurez les paramètres de sécurité</small>
+                    </div>
+                </div>
+
+                <form>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" role="switch" id="security2fa" checked>
+                                <label class="form-check-label fw-semibold" for="security2fa">Authentification à deux facteurs (2FA)</label>
+                            </div>
+                            <p class="text-muted" style="font-size: 0.85rem; padding-left: 40px;">Obliger les administrateurs à utiliser l'authentification à deux facteurs</p>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" role="switch" id="securityCaptcha" checked>
+                                <label class="form-check-label fw-semibold" for="securityCaptcha">CAPTCHA sur le formulaire d'inscription</label>
+                            </div>
+                            <p class="text-muted" style="font-size: 0.85rem; padding-left: 40px;">Protéger les formulaires d'inscription contre les bots</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Longueur minimale du mot de passe</label>
+                            <select class="form-select" style="border-radius: var(--radius-sm); padding: 10px 14px;">
+                                <option>6 caractères</option>
+                                <option selected>8 caractères</option>
+                                <option>10 caractères</option>
+                                <option>12 caractères</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Expiration des sessions</label>
+                            <select class="form-select" style="border-radius: var(--radius-sm); padding: 10px 14px;">
+                                <option>1 heure</option>
+                                <option selected>4 heures</option>
+                                <option>8 heures</option>
+                                <option>24 heures</option>
+                                <option>Jamais</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-afya-primary" style="border-radius: var(--radius-sm); padding: 10px 30px;">
+                                <i class="fas fa-save me-2"></i> Enregistrer
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- ====== SECTION ASSISTANT IA ====== -->
+            <div id="section-ai" class="settings-section" style="display: none;">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div style="width: 44px; height: 44px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-robot" style="color: var(--teal-medical); font-size: 1.2rem;"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold mb-0">Assistant IA</h5>
+                        <small class="text-muted">Configurez l'assistant IA de la plateforme</small>
+                    </div>
+                </div>
+
+                <form>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" role="switch" id="aiEnabled" checked>
+                                <label class="form-check-label fw-semibold" for="aiEnabled">Activer l'assistant IA</label>
+                            </div>
+                            <p class="text-muted" style="font-size: 0.85rem; padding-left: 40px;">L'assistant IA sera disponible sur toute la plateforme</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Ton de l'assistant</label>
+                            <select class="form-select" style="border-radius: var(--radius-sm); padding: 10px 14px;">
+                                <option selected>Professionnel</option>
+                                <option>Amical</option>
+                                <option>Formel</option>
+                                <option>Décontracté</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Langue</label>
+                            <select class="form-select" style="border-radius: var(--radius-sm); padding: 10px 14px;">
+                                <option selected>Français</option>
+                                <option>Anglais</option>
+                                <option>Arabe</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Message de bienvenue</label>
+                            <textarea class="form-control" rows="2" style="border-radius: var(--radius-sm); padding: 10px 14px;">Bonjour ! Je suis l'assistant afya. Je peux vous aider à trouver un médecin, prendre rendez-vous ou comprendre la téléconsultation.</textarea>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-afya-primary" style="border-radius: var(--radius-sm); padding: 10px 30px;">
+                                <i class="fas fa-save me-2"></i> Enregistrer
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- ====== SECTION PAIEMENT ====== -->
+            <div id="section-payment" class="settings-section" style="display: none;">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div style="width: 44px; height: 44px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-credit-card" style="color: var(--teal-medical); font-size: 1.2rem;"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold mb-0">Paiement</h5>
+                        <small class="text-muted">Configurez les options de paiement</small>
+                    </div>
+                </div>
+
+                <form>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" role="switch" id="paymentOnline" checked>
+                                <label class="form-check-label fw-semibold" for="paymentOnline">Paiement en ligne (Mobile Money)</label>
+                            </div>
+                            <p class="text-muted" style="font-size: 0.85rem; padding-left: 40px;">Permettre le paiement en ligne via Mobile Money</p>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" role="switch" id="paymentCash" checked>
+                                <label class="form-check-label fw-semibold" for="paymentCash">Paiement en espèces</label>
+                            </div>
+                            <p class="text-muted" style="font-size: 0.85rem; padding-left: 40px;">Permettre le paiement en espèces à la clinique</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Commission sur téléconsultation (%)</label>
+                            <input type="number" class="form-control" value="0" style="border-radius: var(--radius-sm); padding: 10px 14px;">
+                            <small class="text-muted" style="font-size: 0.75rem;">Actuellement 0% (gratuit au lancement)</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Commission sur paiement en ligne (%)</label>
+                            <input type="number" class="form-control" value="0" style="border-radius: var(--radius-sm); padding: 10px 14px;">
+                            <small class="text-muted" style="font-size: 0.75rem;">Actuellement 0% (gratuit au lancement)</small>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-afya-primary" style="border-radius: var(--radius-sm); padding: 10px 30px;">
+                                <i class="fas fa-save me-2"></i> Enregistrer
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- ====== SECTION SYSTÈME ====== -->
+            <div id="section-system" class="settings-section" style="display: none;">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div style="width: 44px; height: 44px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-server" style="color: var(--teal-medical); font-size: 1.2rem;"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold mb-0">Système</h5>
+                        <small class="text-muted">Informations système et maintenance</small>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div style="background: var(--gray-mist); border-radius: var(--radius-sm); padding: 16px;">
+                            <p class="text-muted mb-1" style="font-size: 0.75rem;">Version de la plateforme</p>
+                            <p class="fw-bold mb-0" style="font-size: 1.1rem;">v2.1.0</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div style="background: var(--gray-mist); border-radius: var(--radius-sm); padding: 16px;">
+                            <p class="text-muted mb-1" style="font-size: 0.75rem;">Dernière mise à jour</p>
+                            <p class="fw-bold mb-0" style="font-size: 1.1rem;">17 Juillet 2026</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div style="background: var(--gray-mist); border-radius: var(--radius-sm); padding: 16px;">
+                            <p class="text-muted mb-1" style="font-size: 0.75rem;">Base de données</p>
+                            <p class="fw-bold mb-0" style="font-size: 1.1rem;">MySQL 8.0</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div style="background: var(--gray-mist); border-radius: var(--radius-sm); padding: 16px;">
+                            <p class="text-muted mb-1" style="font-size: 0.75rem;">Cache</p>
+                            <p class="fw-bold mb-0" style="font-size: 1.1rem;">Actif</p>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div style="background: #FEF3C7; border-radius: var(--radius-sm); padding: 16px; border-left: 4px solid #F59E0B;">
+                            <p class="fw-semibold mb-1" style="color: #D97706;"><i class="fas fa-info-circle me-2"></i>Maintenance</p>
+                            <p class="text-muted mb-0" style="font-size: 0.9rem;">Aucune maintenance planifiée.</p>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <button class="btn btn-outline-danger" style="border-radius: var(--radius-sm); padding: 10px 30px;">
+                            <i class="fas fa-rotate me-2"></i> Vider le cache
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+function showSection(sectionId) {
+    // Masquer toutes les sections
+    document.querySelectorAll('.settings-section').forEach(s => {
+        s.style.display = 'none';
+    });
+    
+    // Afficher la section sélectionnée
+    document.getElementById(`section-${sectionId}`).style.display = 'block';
+    
+    // Mettre à jour le menu
+    document.querySelectorAll('.settings-menu-item').forEach(item => {
+        item.classList.remove('active');
+        item.style.background = 'transparent';
+        item.style.color = '#6B7280';
+    });
+    
+    const activeItem = document.querySelector(`.settings-menu-item[data-section="${sectionId}"]`);
+    if (activeItem) {
+        activeItem.classList.add('active');
+        activeItem.style.background = 'var(--teal-light)';
+        activeItem.style.color = 'var(--teal-medical)';
+    }
+}
+
+// Sélection des couleurs
+document.querySelectorAll('#section-appearance .d-flex.gap-3 > div').forEach(color => {
+    color.addEventListener('click', function() {
+        document.querySelectorAll('#section-appearance .d-flex.gap-3 > div').forEach(c => {
+            c.style.borderColor = 'transparent';
+        });
+        this.style.borderColor = 'var(--teal-medical)';
+    });
+});
+
+// Enregistrement des formulaires
+document.querySelectorAll('.settings-section form').forEach(form => {
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        alert('✅ Paramètres enregistrés avec succès !');
+    });
+});
+
+// Vider le cache
+document.querySelector('.btn-outline-danger')?.addEventListener('click', function() {
+    if (confirm('Voulez-vous vider le cache de la plateforme ?')) {
+        alert('✅ Cache vidé avec succès !');
+    }
+});
+</script>
+
+<style>
+    .settings-menu-item {
+        transition: var(--transition);
+    }
+    
+    .settings-menu-item:hover {
+        background: var(--gray-mist) !important;
+        color: var(--blue-night) !important;
+    }
+    
+    .settings-menu-item.active {
+        background: var(--teal-light) !important;
+        color: var(--teal-medical) !important;
+    }
+    
+    .form-check-input:checked {
+        background-color: var(--teal-medical);
+        border-color: var(--teal-medical);
+    }
+    
+    .form-check-input:focus {
+        border-color: var(--teal-medical);
+        box-shadow: 0 0 0 3px rgba(26, 140, 140, 0.1);
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: var(--teal-medical);
+        box-shadow: 0 0 0 3px rgba(26, 140, 140, 0.1);
+    }
+    
+    .btn-afya-primary {
+        background: var(--teal-medical);
+        color: white;
+        border: none;
+        transition: var(--transition);
+    }
+    
+    .btn-afya-primary:hover {
+        background: var(--teal-forest);
+        color: white;
+    }
+    
+    @media (max-width: 991px) {
+        .col-lg-3 {
+            position: relative !important;
+        }
+        .col-lg-3 > div {
+            position: relative !important;
+            top: 0 !important;
+            margin-bottom: 20px;
+        }
+        .settings-menu {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+        .settings-menu-item {
+            flex: 1;
+            min-width: 100px;
+            justify-content: center;
+        }
+    }
+    
+    @media (max-width: 576px) {
+        .settings-menu-item {
+            flex: 1 1 100%;
+            justify-content: center;
+            padding: 8px 12px !important;
+            font-size: 0.8rem !important;
+        }
+        .settings-section .row.g-3 {
+            gap: 12px;
+        }
+        .settings-section .btn {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}

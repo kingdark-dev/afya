@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Médecin - afya{% endblock %}</title>
+    
+    {# Favicon #}
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon/favicon.ico') }}">
+    <link rel="icon" type="image/png" sizes="96x96" href="{{ asset('favicon/favicon-96x96.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('favicon/apple-touch-icon.png') }}">
+    
+    {# Bootstrap 5 #}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    {# Font Awesome 6 #}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    {# Google Fonts #}
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    {# Chart.js #}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        /* ====== VARIABLES ====== */
+        :root {
+            --sidebar-width: 270px;
+            --topbar-height: 68px;
+            --teal-medical: #1A8C8C;
+            --teal-forest: #105959;
+            --blue-night: #111E25;
+            --gray-mist: #F4F7F6;
+            --white-pure: #FFFFFF;
+            --teal-light: #E8F5F5;
+            --shadow-soft: 0 8px 30px rgba(26, 140, 140, 0.12);
+            --radius: 16px;
+            --radius-sm: 8px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --primary-gradient: linear-gradient(135deg, #0F766E, #1A8C8C);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
+            background: var(--gray-mist);
+            color: var(--blue-night);
+            overflow: hidden;
+        }
+
+        /* ====== SIDEBAR ====== */
+        .medecin-sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: linear-gradient(180deg, #0F766E 0%, #1A8C8C 60%, #1A8C8C 100%);
+            color: white;
+            z-index: 1050;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow-y: auto;
+            overflow-x: hidden;
+            box-shadow: 4px 0 20px rgba(0,0,0,0.15);
+        }
+
+        .medecin-sidebar::-webkit-scrollbar { width: 4px; }
+        .medecin-sidebar::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); }
+        .medecin-sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 10px; }
+
+        .sidebar-logo {
+            padding: 20px 24px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .sidebar-logo a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .sidebar-logo img {
+            height: 36px;
+            width: auto;
+        }
+
+        .sidebar-logo .brand {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: white;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-logo .brand-sub {
+            font-size: 0.5rem;
+            color: rgba(255,255,255,0.4);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            display: block;
+            margin-top: -2px;
+        }
+
+        /* ====== PROFIL SIDEBAR ====== */
+        .sidebar-profile {
+            padding: 20px 24px 16px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .sidebar-profile .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: white;
+            border: 2px solid rgba(255,255,255,0.2);
+            flex-shrink: 0;
+        }
+
+        .sidebar-profile .info .name {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: white;
+        }
+
+        .sidebar-profile .info .role {
+            font-size: 0.65rem;
+            color: rgba(255,255,255,0.5);
+        }
+
+        .sidebar-profile .info .specialty {
+            font-size: 0.6rem;
+            color: rgba(255,255,255,0.4);
+            background: rgba(255,255,255,0.08);
+            padding: 1px 10px;
+            border-radius: 50px;
+            display: inline-block;
+            margin-top: 2px;
+        }
+
+        /* ====== NAVIGATION ====== */
+        .sidebar-nav {
+            padding: 12px 12px;
+        }
+
+        .sidebar-nav ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar-nav .nav-label {
+            padding: 0 16px;
+            margin: 12px 0 6px;
+            color: rgba(255,255,255,0.2);
+            font-size: 0.55rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 600;
+        }
+
+        .sidebar-nav .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 9px 16px;
+            border-radius: var(--radius-sm);
+            color: rgba(255,255,255,0.55);
+            text-decoration: none;
+            transition: var(--transition);
+            font-weight: 500;
+            font-size: 0.85rem;
+            position: relative;
+            margin-bottom: 2px;
+        }
+
+        .sidebar-nav .nav-link:hover {
+            background: rgba(255,255,255,0.08);
+            color: white;
+        }
+
+        .sidebar-nav .nav-link.active {
+            background: rgba(255,255,255,0.12);
+            color: white;
+        }
+
+        .sidebar-nav .nav-link.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 3px;
+            height: 20px;
+            background: #34D399;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .sidebar-nav .nav-link i {
+            width: 18px;
+            text-align: center;
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        .sidebar-nav .nav-link.active i {
+            opacity: 1;
+        }
+
+        .sidebar-nav .nav-link .badge-count {
+            margin-left: auto;
+            background: rgba(255,255,255,0.12);
+            color: white;
+            font-size: 0.55rem;
+            padding: 2px 10px;
+            border-radius: 50px;
+        }
+
+        .sidebar-nav .nav-link .badge-dot {
+            margin-left: auto;
+            width: 8px;
+            height: 8px;
+            background: #EF4444;
+            border-radius: 50%;
+            animation: pulse-dot 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* ====== TOPBAR ====== */
+        .medecin-topbar {
+            position: fixed;
+            top: 0;
+            left: var(--sidebar-width);
+            right: 0;
+            height: var(--topbar-height);
+            background: white;
+            border-bottom: 1px solid rgba(0,0,0,0.04);
+            z-index: 1040;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 28px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.02);
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .topbar-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            color: var(--blue-night);
+            padding: 4px 8px;
+            cursor: pointer;
+        }
+
+        .topbar-toggle:hover { color: var(--teal-medical); }
+
+        .topbar-page-title h5 {
+            font-weight: 600;
+            font-size: 1rem;
+            margin: 0;
+            color: var(--blue-night);
+        }
+
+        .topbar-page-title small {
+            font-size: 0.7rem;
+            color: #6B7280;
+            display: block;
+            margin-top: -2px;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .topbar-clock {
+            font-size: 0.8rem;
+            color: #6B7280;
+            font-weight: 500;
+        }
+
+        .topbar-clock i { margin-right: 6px; color: var(--teal-medical); }
+
+        .topbar-notif {
+            position: relative;
+            background: none;
+            border: none;
+            font-size: 1.1rem;
+            color: #6B7280;
+            cursor: pointer;
+            padding: 6px;
+            border-radius: var(--radius-sm);
+            transition: var(--transition);
+        }
+
+        .topbar-notif:hover {
+            background: var(--gray-mist);
+            color: var(--teal-medical);
+        }
+
+        .topbar-notif .notif-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: #EF4444;
+            color: white;
+            font-size: 0.5rem;
+            padding: 1px 6px;
+            border-radius: 50px;
+            font-weight: 700;
+            min-width: 18px;
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        .profile-dropdown {
+            position: relative;
+        }
+
+        .profile-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: var(--radius-sm);
+            transition: var(--transition);
+        }
+
+        .profile-btn:hover { background: var(--gray-mist); }
+
+        .profile-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--teal-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--teal-medical);
+            font-size: 0.85rem;
+            border: 2px solid var(--teal-medical);
+        }
+
+        .profile-info {
+            text-align: left;
+            line-height: 1.2;
+        }
+
+        .profile-info .name {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--blue-night);
+        }
+
+        .profile-info .role {
+            font-size: 0.6rem;
+            color: #6B7280;
+        }
+
+        .profile-dropdown-menu {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            min-width: 200px;
+            background: white;
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow-soft);
+            padding: 8px;
+            display: none;
+            border: 1px solid rgba(0,0,0,0.04);
+            z-index: 1050;
+        }
+
+        .profile-dropdown-menu.show { display: block; }
+
+        .profile-dropdown-menu .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 14px;
+            border-radius: var(--radius-sm);
+            color: var(--blue-night);
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: var(--transition);
+        }
+
+        .profile-dropdown-menu .dropdown-item:hover {
+            background: var(--gray-mist);
+            color: var(--teal-medical);
+        }
+
+        .profile-dropdown-menu .dropdown-item i {
+            width: 16px;
+            color: var(--teal-medical);
+        }
+
+        .profile-dropdown-menu .dropdown-divider {
+            height: 1px;
+            background: #E5E7EB;
+            margin: 4px 0;
+        }
+
+        .profile-dropdown-menu .dropdown-item.text-danger i { color: #EF4444; }
+        .profile-dropdown-menu .dropdown-item.text-danger:hover { color: #EF4444; background: #FEF2F2; }
+
+        /* ====== CONTENU PRINCIPAL ====== */
+        .medecin-content {
+            margin-left: var(--sidebar-width);
+            margin-top: var(--topbar-height);
+            padding: 28px;
+            min-height: calc(100vh - var(--topbar-height));
+            overflow-y: auto;
+            height: calc(100vh - var(--topbar-height));
+        }
+
+        .medecin-content::-webkit-scrollbar { width: 6px; }
+        .medecin-content::-webkit-scrollbar-track { background: #F1F1F1; }
+        .medecin-content::-webkit-scrollbar-thumb { background: var(--teal-medical); border-radius: 10px; }
+
+        /* ====== RESPONSIVE ====== */
+        @media (max-width: 992px) {
+            .medecin-sidebar {
+                transform: translateX(-100%);
+            }
+
+            .medecin-sidebar.open {
+                transform: translateX(0);
+            }
+
+            .medecin-topbar {
+                left: 0;
+            }
+
+            .medecin-content {
+                margin-left: 0;
+            }
+
+            .topbar-toggle {
+                display: block;
+            }
+
+            .sidebar-overlay {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0,0,0,0.3);
+                z-index: 1045;
+            }
+
+            .sidebar-overlay.show {
+                display: block;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .medecin-topbar { padding: 0 16px; }
+            .medecin-content { padding: 16px; }
+            .topbar-page-title small { display: none; }
+            .topbar-clock { font-size: 0.65rem; }
+            .profile-info .name { font-size: 0.7rem; }
+            .profile-info .role { display: none; }
+            .profile-btn { padding: 4px; }
+            .sidebar-logo { padding: 14px 16px; }
+            .sidebar-logo .brand { font-size: 0.95rem; }
+            .sidebar-profile { padding: 14px 16px; }
+            .sidebar-profile .avatar { width: 40px; height: 40px; font-size: 0.9rem; }
+        }
+    </style>
+
+    {% block stylesheets %}{% endblock %}
+</head>
+<body>
+
+    <!-- ====== SIDEBAR ====== -->
+    <aside class="medecin-sidebar" id="medecinSidebar">
+        <div class="sidebar-logo">
+            <a href="{{ path('app_medecin_dashboard') }}">
+                <img src="{{ asset('images/logo/logo.png') }}" alt="afya">
+                <div>
+                    <span class="brand">afya</span>
+                    <span class="brand-sub">Espace Médecin</span>
+                </div>
+            </a>
+        </div>
+
+        <div class="sidebar-profile">
+            <div class="avatar">DM</div>
+            <div class="info">
+                <div class="name">Dr. Mohamed</div>
+                <div class="role">Médecin</div>
+                <span class="specialty">Cardiologie</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <ul>
+                <!-- Tableau de bord -->
+                <li>
+                    <a href="{{ path('app_medecin_dashboard') }}" class="nav-link {% if app.request.attributes.get('_route') == 'app_medecin_dashboard' %}active{% endif %}">
+                        <i class="fas fa-th-large"></i>
+                        <span>Tableau de bord</span>
+                    </a>
+                </li>
+
+                <li class="nav-label">Gestion</li>
+
+                <!-- Créneaux -->
+                <li>
+                    <a href="{{ path('app_medecin_slots') }}" class="nav-link {% if app.request.attributes.get('_route') == 'app_medecin_slots' %}active{% endif %}">
+                        <i class="fas fa-clock"></i>
+                        <span>Mes créneaux</span>
+                        <span class="badge-dot"></span>
+                    </a>
+                </li>
+
+                <!-- Rendez-vous -->
+                <li>
+                    <a href="{{ path('app_medecin_appointments') }}" class="nav-link {% if app.request.attributes.get('_route') == 'app_medecin_appointments' %}active{% endif %}">
+                        <i class="fas fa-calendar-check"></i>
+                        <span>Rendez-vous</span>
+                        <span class="badge-count">8</span>
+                    </a>
+                </li>
+
+                <!-- Patients -->
+                <li>
+                    <a href="{{ path('app_medecin_patients') }}" class="nav-link {% if app.request.attributes.get('_route') == 'app_medecin_patients' %}active{% endif %}">
+                        <i class="fas fa-users"></i>
+                        <span>Mes patients</span>
+                        <span class="badge-count">42</span>
+                    </a>
+                </li>
+
+                <!-- Hospitalisations -->
+                <li>
+                    <a href="{{ path('app_medecin_hospitalizations') }}" class="nav-link {% if app.request.attributes.get('_route') == 'app_medecin_hospitalizations' %}active{% endif %}">
+                        <i class="fas fa-procedures"></i>
+                        <span>Hospitalisations</span>
+                        <span class="badge-count">4</span>
+                    </a>
+                </li>
+
+                <!-- Dossiers médicaux -->
+                <li>
+                    <a href="{{ path('app_medecin_records') }}" class="nav-link {% if app.request.attributes.get('_route') == 'app_medecin_records' %}active{% endif %}">
+                        <i class="fas fa-folder-medical"></i>
+                        <span>Dossiers médicaux</span>
+                    </a>
+                </li>
+
+                <!-- Prescriptions -->
+                <li>
+                    <a href="{{ path('app_medecin_prescriptions') }}" class="nav-link {% if app.request.attributes.get('_route') == 'app_medecin_prescriptions' %}active{% endif %}">
+                        <i class="fas fa-prescription"></i>
+                        <span>Prescriptions</span>
+                    </a>
+                </li>
+
+                <li class="nav-label">Communication</li>
+
+                <!-- Messages -->
+                <li>
+                    <a href="{{ path('app_medecin_messages') }}" class="nav-link">
+                        <i class="fas fa-envelope"></i>
+                        <span>Messages</span>
+                        <span class="badge-dot"></span>
+                    </a>
+                </li>
+
+                <!-- Téléconsultation -->
+                <li>
+                    <a href="{{ path('app_medecin_teleconsultations') }}" class="nav-link">
+                        <i class="fas fa-video"></i>
+                        <span>Téléconsultation</span>
+                        <span class="badge" style="background: rgba(16,185,129,0.2); color: #34D399; font-size: 0.5rem; padding: 2px 8px; margin-left: auto; border-radius: 50px;">En ligne</span>
+                    </a>
+                </li>
+
+                <li class="nav-label">Paramètres</li>
+
+                <!-- Paramètres -->
+                <li>
+                    <a href="{{ path('app_medecin_settings') }}" class="nav-link {% if app.request.attributes.get('_route') == 'app_medecin_settings' %}active{% endif %}">
+                        <i class="fas fa-cog"></i>
+                        <span>Paramètres</span>
+                    </a>
+                </li>
+
+                <!-- Statistiques -->
+                <li>
+                    <a href="{{ path('app_medecin_stats') }}" class="nav-link {% if app.request.attributes.get('_route') == 'app_medecin_stats' %}active{% endif %}">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Statistiques</span>
+                    </a>
+                </li>
+
+                <!-- Déconnexion -->
+                <li style="margin-top: 12px; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 12px;">
+                    <a href="{{ path('app_logout') }}" class="nav-link" style="color: rgba(255,255,255,0.35);">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Déconnexion</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- Overlay mobile -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- ====== TOPBAR ====== -->
+    <header class="medecin-topbar">
+        <div class="topbar-left">
+            <button class="topbar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="topbar-page-title">
+                <h5>{% block page_title %}Tableau de bord{% endblock %}</h5>
+                <small>{% block page_subtitle %}Vue d'ensemble de votre activité{% endblock %}</small>
+            </div>
+        </div>
+
+        <div class="topbar-right">
+            <div class="topbar-clock">
+                <i class="fas fa-clock"></i>
+                <span id="liveClock"></span>
+            </div>
+
+            <button class="topbar-notif" aria-label="Notifications">
+                <i class="fas fa-bell"></i>
+                <span class="notif-badge">3</span>
+            </button>
+
+            <div class="profile-dropdown">
+                <button class="profile-btn" id="profileBtn" aria-label="Profil">
+                    <div class="profile-avatar">DM</div>
+                    <div class="profile-info d-none d-sm-block">
+                        <div class="name">Dr. Mohamed</div>
+                        <div class="role">Cardiologue</div>
+                    </div>
+                    <i class="fas fa-chevron-down" style="font-size: 0.65rem; color: #6B7280; margin-left: 4px;"></i>
+                </button>
+
+                <div class="profile-dropdown-menu" id="profileMenu">
+                    <a href="#" class="dropdown-item">
+                        <i class="fas fa-user"></i>
+                        <span>Mon profil</span>
+                    </a>
+                    <a href="#" class="dropdown-item">
+                        <i class="fas fa-cog"></i>
+                        <span>Paramètres</span>
+                    </a>
+                    <div class="dropdown-divider"></div>
+                    <a href="{{ path('app_logout') }}" class="dropdown-item text-danger">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Déconnexion</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ====== CONTENU PRINCIPAL ====== -->
+    <main class="medecin-content">
+        {% block body %}{% endblock %}
+    </main>
+
+    <!-- ====== SCRIPTS ====== -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // ====== HORLOGE ======
+            function updateClock() {
+                const now = new Date();
+                const options = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
+                document.getElementById('liveClock').textContent = now.toLocaleTimeString('fr-FR', options);
+            }
+            updateClock();
+            setInterval(updateClock, 1000);
+
+            // ====== SIDEBAR TOGGLE ======
+            const sidebar = document.getElementById('medecinSidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            const toggleBtn = document.getElementById('sidebarToggle');
+
+            function toggleSidebar() {
+                sidebar.classList.toggle('open');
+                overlay.classList.toggle('show');
+            }
+
+            toggleBtn.addEventListener('click', toggleSidebar);
+            overlay.addEventListener('click', toggleSidebar);
+
+            window.addEventListener('resize', function() {
+                if (window.innerWidth > 992 && sidebar.classList.contains('open')) {
+                    sidebar.classList.remove('open');
+                    overlay.classList.remove('show');
+                }
+            });
+
+            // ====== PROFIL DROPDOWN ======
+            const profileBtn = document.getElementById('profileBtn');
+            const profileMenu = document.getElementById('profileMenu');
+
+            profileBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                profileMenu.classList.toggle('show');
+            });
+
+            document.addEventListener('click', function() {
+                profileMenu.classList.remove('show');
+            });
+        });
+    </script>
+
+    {% block javascripts %}{% endblock %}
+</body>
+</html>

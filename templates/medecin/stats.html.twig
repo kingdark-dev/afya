@@ -1,0 +1,639 @@
+{% extends 'link/sidebar_medecin.html.twig' %}
+
+{% block title %}Statistiques - Médecin{% endblock %}
+
+{% block page_title %}Statistiques{% endblock %}
+{% block page_subtitle %}Analysez votre activité et vos performances{% endblock %}
+
+{% block body %}
+<!-- ====== STATS GLOBALES ====== -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: 16px; padding: 16px 20px; border-left: 4px solid var(--teal-medical); box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">Total patients</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem;" id="statTotalPatients">0</h4>
+            <small class="text-success" style="font-size: 0.75rem;"><i class="fas fa-arrow-up me-1"></i> +12% ce mois</small>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: 16px; padding: 16px 20px; border-left: 4px solid #3B82F6; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">Consultations</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem; color: #3B82F6;" id="statConsultations">0</h4>
+            <small class="text-success" style="font-size: 0.75rem;"><i class="fas fa-arrow-up me-1"></i> +8% ce mois</small>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: 16px; padding: 16px 20px; border-left: 4px solid #10B981; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">Téléconsultations</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem; color: #10B981;" id="statTeleconsultations">0</h4>
+            <small class="text-success" style="font-size: 0.75rem;"><i class="fas fa-arrow-up me-1"></i> +24% ce mois</small>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: 16px; padding: 16px 20px; border-left: 4px solid #8B5CF6; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">Taux satisfaction</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem; color: #8B5CF6;" id="statSatisfaction">0%</h4>
+            <small class="text-success" style="font-size: 0.75rem;"><i class="fas fa-arrow-up me-1"></i> +5%</small>
+        </div>
+    </div>
+</div>
+
+<!-- ====== FILTRES ====== -->
+<div style="background: white; border-radius: 20px; padding: 16px 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03); margin-bottom: 24px;">
+    <div class="d-flex flex-wrap align-items-center gap-3">
+        <div class="btn-group" role="group" id="periodeGroup" style="border-radius: 12px; overflow: hidden; border: 1px solid #E5E7EB;">
+            <button type="button" class="btn btn-sm btn-afya-primary active" data-periode="7" style="padding: 6px 16px; font-size: 0.8rem; border: none; font-weight: 500;">7 jours</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-periode="30" style="padding: 6px 16px; font-size: 0.8rem; border: none; background: transparent; color: #6B7280;">30 jours</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-periode="90" style="padding: 6px 16px; font-size: 0.8rem; border: none; background: transparent; color: #6B7280;">90 jours</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-periode="365" style="padding: 6px 16px; font-size: 0.8rem; border: none; background: transparent; color: #6B7280;">1 an</button>
+        </div>
+        <div style="position: relative;">
+            <i class="fas fa-calendar-alt" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #9CA3AF; font-size: 0.85rem;"></i>
+            <input type="date" id="dateDebut" style="padding: 8px 16px 8px 40px; border: 1px solid #E5E7EB; border-radius: 12px; font-size: 0.85rem; width: 160px; transition: all 0.3s; background: #F9FAFB; outline: none;">
+        </div>
+        <div style="position: relative;">
+            <i class="fas fa-calendar-alt" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #9CA3AF; font-size: 0.85rem;"></i>
+            <input type="date" id="dateFin" style="padding: 8px 16px 8px 40px; border: 1px solid #E5E7EB; border-radius: 12px; font-size: 0.85rem; width: 160px; transition: all 0.3s; background: #F9FAFB; outline: none;">
+        </div>
+        <button class="btn btn-afya-primary" onclick="updateStats()" style="border-radius: 12px; padding: 8px 20px; white-space: nowrap;">
+            <i class="fas fa-sync me-2"></i>Appliquer
+        </button>
+    </div>
+</div>
+
+<!-- ====== GRAPHIQUES ====== -->
+<div class="row g-4">
+    <!-- Graphique Consultations -->
+    <div class="col-lg-8">
+        <div style="background: white; border-radius: 20px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03);">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h6 class="fw-bold mb-0" style="color: #111827;">
+                        <i class="fas fa-chart-line me-2" style="color: var(--teal-medical);"></i>Évolution des consultations
+                    </h6>
+                    <small class="text-muted" style="font-size: 0.75rem;">Nombre de consultations par jour</small>
+                </div>
+                <div class="d-flex gap-2">
+                    <span class="badge" style="background: var(--teal-light); color: var(--teal-medical); padding: 4px 12px;">
+                        <i class="fas fa-circle me-1" style="font-size: 0.5rem;"></i> Total
+                    </span>
+                    <span class="badge" style="background: #EFF6FF; color: #3B82F6; padding: 4px 12px;">
+                        <i class="fas fa-circle me-1" style="font-size: 0.5rem;"></i> Téléconsultations
+                    </span>
+                </div>
+            </div>
+            <div style="position: relative; height: 300px;">
+                <canvas id="consultationsChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Graphique Répartition -->
+    <div class="col-lg-4">
+        <div style="background: white; border-radius: 20px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03);">
+            <h6 class="fw-bold mb-4" style="color: #111827;">
+                <i class="fas fa-pie-chart me-2" style="color: var(--teal-medical);"></i>Répartition
+            </h6>
+            <div style="position: relative; height: 200px;">
+                <canvas id="repartitionChart"></canvas>
+            </div>
+            <div class="mt-3">
+                <div class="d-flex justify-content-between align-items-center p-2" style="border-bottom: 1px solid #F3F4F6;">
+                    <span><i class="fas fa-circle me-2" style="color: var(--teal-medical);"></i>Présentiel</span>
+                    <span class="fw-bold" id="repartitionPresentiel">0%</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center p-2" style="border-bottom: 1px solid #F3F4F6;">
+                    <span><i class="fas fa-circle me-2" style="color: #3B82F6;"></i>Téléconsultation</span>
+                    <span class="fw-bold" id="repartitionTele">0%</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center p-2">
+                    <span><i class="fas fa-circle me-2" style="color: #8B5CF6;"></i>Hospitalisation</span>
+                    <span class="fw-bold" id="repartitionHospitalisation">0%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Graphique Satisfaction -->
+    <div class="col-lg-6">
+        <div style="background: white; border-radius: 20px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03);">
+            <h6 class="fw-bold mb-4" style="color: #111827;">
+                <i class="fas fa-star me-2" style="color: #F59E0B;"></i>Satisfaction patient
+            </h6>
+            <div class="row g-3">
+                <div class="col-md-4 text-center">
+                    <div style="position: relative; display: inline-block;">
+                        <div style="width: 80px; height: 80px; border-radius: 50%; background: conic-gradient(#10B981 0% 92%, #F3F4F6 92% 100%); display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                            <span class="fw-bold" style="font-size: 1.5rem; color: #111827;">92%</span>
+                        </div>
+                    </div>
+                    <p class="fw-semibold mt-2 mb-0" style="color: #111827;">Très satisfait</p>
+                    <small class="text-muted">Basé sur 156 avis</small>
+                </div>
+                <div class="col-md-8">
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span style="font-size: 0.85rem;">⭐ 5 étoiles</span>
+                            <span style="font-size: 0.85rem; color: #6B7280;">78%</span>
+                        </div>
+                        <div style="height: 6px; background: #F3F4F6; border-radius: 3px; overflow: hidden;">
+                            <div style="width: 78%; height: 100%; background: #10B981; border-radius: 3px;"></div>
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span style="font-size: 0.85rem;">⭐ 4 étoiles</span>
+                            <span style="font-size: 0.85rem; color: #6B7280;">14%</span>
+                        </div>
+                        <div style="height: 6px; background: #F3F4F6; border-radius: 3px; overflow: hidden;">
+                            <div style="width: 14%; height: 100%; background: #3B82F6; border-radius: 3px;"></div>
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span style="font-size: 0.85rem;">⭐ 3 étoiles</span>
+                            <span style="font-size: 0.85rem; color: #6B7280;">5%</span>
+                        </div>
+                        <div style="height: 6px; background: #F3F4F6; border-radius: 3px; overflow: hidden;">
+                            <div style="width: 5%; height: 100%; background: #F59E0B; border-radius: 3px;"></div>
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span style="font-size: 0.85rem;">⭐ 2 étoiles</span>
+                            <span style="font-size: 0.85rem; color: #6B7280;">2%</span>
+                        </div>
+                        <div style="height: 6px; background: #F3F4F6; border-radius: 3px; overflow: hidden;">
+                            <div style="width: 2%; height: 100%; background: #F59E0B; border-radius: 3px;"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span style="font-size: 0.85rem;">⭐ 1 étoile</span>
+                            <span style="font-size: 0.85rem; color: #6B7280;">1%</span>
+                        </div>
+                        <div style="height: 6px; background: #F3F4F6; border-radius: 3px; overflow: hidden;">
+                            <div style="width: 1%; height: 100%; background: #EF4444; border-radius: 3px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Patients -->
+    <div class="col-lg-6">
+        <div style="background: white; border-radius: 20px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03);">
+            <h6 class="fw-bold mb-4" style="color: #111827;">
+                <i class="fas fa-users me-2" style="color: var(--teal-medical);"></i>Mes patients les plus fidèles
+            </h6>
+            <div id="topPatientsList">
+                <div class="d-flex align-items-center justify-content-between p-2" style="border-bottom: 1px solid #F3F4F6;">
+                    <div class="d-flex align-items-center gap-3">
+                        <div style="width: 36px; height: 36px; background: linear-gradient(135deg, #E8F5F5, #D4EDED); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                            <span class="fw-bold" style="color: var(--teal-medical); font-size: 0.7rem;">AM</span>
+                        </div>
+                        <div>
+                            <p class="fw-semibold mb-0" style="font-size: 0.85rem; color: #111827;">Ali Mohamed</p>
+                            <small class="text-muted" style="font-size: 0.7rem;">12 consultations</small>
+                        </div>
+                    </div>
+                    <span class="badge" style="background: var(--teal-light); color: var(--teal-medical);">Fidèle</span>
+                </div>
+                <div class="d-flex align-items-center justify-content-between p-2" style="border-bottom: 1px solid #F3F4F6;">
+                    <div class="d-flex align-items-center gap-3">
+                        <div style="width: 36px; height: 36px; background: linear-gradient(135deg, #FCE7F3, #F9A8D4); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                            <span class="fw-bold" style="color: #BE185D; font-size: 0.7rem;">SA</span>
+                        </div>
+                        <div>
+                            <p class="fw-semibold mb-0" style="font-size: 0.85rem; color: #111827;">Sofia Ahmed</p>
+                            <small class="text-muted" style="font-size: 0.7rem;">9 consultations</small>
+                        </div>
+                    </div>
+                    <span class="badge" style="background: #EFF6FF; color: #3B82F6;">Régulier</span>
+                </div>
+                <div class="d-flex align-items-center justify-content-between p-2" style="border-bottom: 1px solid #F3F4F6;">
+                    <div class="d-flex align-items-center gap-3">
+                        <div style="width: 36px; height: 36px; background: linear-gradient(135deg, #E0F2FE, #7DD3FC); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                            <span class="fw-bold" style="color: #0369A1; font-size: 0.7rem;">HC</span>
+                        </div>
+                        <div>
+                            <p class="fw-semibold mb-0" style="font-size: 0.85rem; color: #111827;">Hassan Combo</p>
+                            <small class="text-muted" style="font-size: 0.7rem;">7 consultations</small>
+                        </div>
+                    </div>
+                    <span class="badge" style="background: #FEF3C7; color: #92400E;">Actif</span>
+                </div>
+                <div class="d-flex align-items-center justify-content-between p-2" style="border-bottom: 1px solid #F3F4F6;">
+                    <div class="d-flex align-items-center gap-3">
+                        <div style="width: 36px; height: 36px; background: linear-gradient(135deg, #D1FAE5, #A7F3D0); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                            <span class="fw-bold" style="color: #059669; font-size: 0.7rem;">MA</span>
+                        </div>
+                        <div>
+                            <p class="fw-semibold mb-0" style="font-size: 0.85rem; color: #111827;">Mariam Abdallah</p>
+                            <small class="text-muted" style="font-size: 0.7rem;">6 consultations</small>
+                        </div>
+                    </div>
+                    <span class="badge" style="background: #F3F4F6; color: #6B7280;">Suivi</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Performance mensuelle -->
+    <div class="col-12">
+        <div style="background: white; border-radius: 20px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03);">
+            <h6 class="fw-bold mb-4" style="color: #111827;">
+                <i class="fas fa-calendar-alt me-2" style="color: var(--teal-medical);"></i>Performance mensuelle
+            </h6>
+            <div class="table-responsive">
+                <table style="width: 100%; border-collapse: separate; border-spacing: 0 8px; font-size: 0.9rem;">
+                    <thead>
+                        <tr>
+                            <th style="padding: 12px 16px; text-align: left; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6B7280; border-bottom: 2px solid #F3F4F6;">Mois</th>
+                            <th style="padding: 12px 16px; text-align: center; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6B7280; border-bottom: 2px solid #F3F4F6;">Consultations</th>
+                            <th style="padding: 12px 16px; text-align: center; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6B7280; border-bottom: 2px solid #F3F4F6;">Téléconsultations</th>
+                            <th style="padding: 12px 16px; text-align: center; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6B7280; border-bottom: 2px solid #F3F4F6;">Total</th>
+                            <th style="padding: 12px 16px; text-align: center; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6B7280; border-bottom: 2px solid #F3F4F6;">Évolution</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
+                            <td style="padding: 14px 16px; border: none;">
+                                <span class="fw-semibold" style="color: #111827;">Juillet 2026</span>
+                            </td>
+                            <td style="padding: 14px 16px; text-align: center; border: none; color: #111827;">32</td>
+                            <td style="padding: 14px 16px; text-align: center; border: none; color: #111827;">18</td>
+                            <td style="padding: 14px 16px; text-align: center; border: none; font-weight: 600; color: #111827;">50</td>
+                            <td style="padding: 14px 16px; text-align: center; border: none;">
+                                <span style="color: #10B981;"><i class="fas fa-arrow-up me-1"></i> +15%</span>
+                            </td>
+                        </tr>
+                        <tr style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
+                            <td style="padding: 14px 16px; border: none;">
+                                <span class="fw-semibold" style="color: #111827;">Juin 2026</span>
+                            </td>
+                            <td style="padding: 14px 16px; text-align: center; border: none; color: #111827;">28</td>
+                            <td style="padding: 14px 16px; text-align: center; border: none; color: #111827;">15</td>
+                            <td style="padding: 14px 16px; text-align: center; border: none; font-weight: 600; color: #111827;">43</td>
+                            <td style="padding: 14px 16px; text-align: center; border: none;">
+                                <span style="color: #10B981;"><i class="fas fa-arrow-up me-1"></i> +8%</span>
+                            </td>
+                        </tr>
+                        <tr style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
+                            <td style="padding: 14px 16px; border: none;">
+                                <span class="fw-semibold" style="color: #111827;">Mai 2026</span>
+                            </td>
+                            <td style="padding: 14px 16px; text-align: center; border: none; color: #111827;">26</td>
+                            <td style="padding: 14px 16px; text-align: center; border: none; color: #111827;">10</td>
+                            <td style="padding: 14px 16px; text-align: center; border: none; font-weight: 600; color: #111827;">36</td>
+                            <td style="padding: 14px 16px; text-align: center; border: none;">
+                                <span style="color: #EF4444;"><i class="fas fa-arrow-down me-1"></i> -2%</span>
+                            </td>
+                        </tr>
+                        <tr style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
+                            <td style="padding: 14px 16px; border: none;">
+                                <span class="fw-semibold" style="color: #111827;">Avril 2026</span>
+                            </td>
+                            <td style="padding: 14px 16px; text-align: center; border: none; color: #111827;">30</td>
+                            <td style="padding: 14px 16px; text-align: center; border: none; color: #111827;">8</td>
+                            <td style="padding: 14px 16px; text-align: center; border: none; font-weight: 600; color: #111827;">38</td>
+                            <td style="padding: 14px 16px; text-align: center; border: none;">
+                                <span style="color: #10B981;"><i class="fas fa-arrow-up me-1"></i> +12%</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ====== TOAST ====== -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 9999;">
+    <div id="statsToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true" style="background: #1a1a2e; border: 1px solid rgba(255,255,255,0.05); border-radius: 16px; box-shadow: 0 25px 60px rgba(0,0,0,0.3);">
+        <div class="toast-header" style="background: transparent; border-bottom: 1px solid rgba(255,255,255,0.05); color: white;">
+            <i class="fas fa-info-circle me-2" style="color: #0F766E;"></i>
+            <strong class="me-auto" style="color: white;">Statistiques</strong>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+        </div>
+        <div class="toast-body" id="statsToastMessage" style="color: #D1D5DB;">
+            Statistiques mises à jour !
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// ====== DONNÉES ======
+let statsData = {
+    totalPatients: 156,
+    consultations: 89,
+    teleconsultations: 42,
+    satisfaction: 92,
+    
+    consultationsParJour: {
+        labels: ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'],
+        presentiel: [8, 12, 10, 15, 14, 6, 4],
+        tele: [4, 6, 5, 8, 7, 3, 2]
+    }
+};
+
+// ====== INITIALISATION ======
+document.addEventListener('DOMContentLoaded', function() {
+    updateStatsDisplay();
+    initCharts();
+    initPeriodButtons();
+    
+    // Dates par défaut
+    const today = new Date();
+    const weekAgo = new Date();
+    weekAgo.setDate(today.getDate() - 30);
+    document.getElementById('dateDebut').value = weekAgo.toISOString().split('T')[0];
+    document.getElementById('dateFin').value = today.toISOString().split('T')[0];
+});
+
+// ====== STATS ======
+function updateStatsDisplay() {
+    document.getElementById('statTotalPatients').textContent = statsData.totalPatients;
+    document.getElementById('statConsultations').textContent = statsData.consultations;
+    document.getElementById('statTeleconsultations').textContent = statsData.teleconsultations;
+    document.getElementById('statSatisfaction').textContent = statsData.satisfaction + '%';
+    
+    const total = statsData.consultations + statsData.teleconsultations;
+    const presentielPct = total > 0 ? Math.round((statsData.consultations / total) * 100) : 0;
+    const telePct = total > 0 ? Math.round((statsData.teleconsultations / total) * 100) : 0;
+    const hospPct = total > 0 ? Math.round((15 / total) * 100) : 0;
+    
+    document.getElementById('repartitionPresentiel').textContent = presentielPct + '%';
+    document.getElementById('repartitionTele').textContent = telePct + '%';
+    document.getElementById('repartitionHospitalisation').textContent = hospPct + '%';
+}
+
+// ====== GRAPHIQUES ======
+let consultationsChart = null;
+let repartitionChart = null;
+
+function initCharts() {
+    // Graphique des consultations
+    const ctx = document.getElementById('consultationsChart').getContext('2d');
+    consultationsChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: statsData.consultationsParJour.labels,
+            datasets: [
+                {
+                    label: 'Présentiel',
+                    data: statsData.consultationsParJour.presentiel,
+                    backgroundColor: 'rgba(15, 118, 110, 0.7)',
+                    borderColor: '#0F766E',
+                    borderWidth: 2,
+                    borderRadius: 6,
+                    barPercentage: 0.6
+                },
+                {
+                    label: 'Téléconsultation',
+                    data: statsData.consultationsParJour.tele,
+                    backgroundColor: 'rgba(59, 130, 246, 0.7)',
+                    borderColor: '#3B82F6',
+                    borderWidth: 2,
+                    borderRadius: 6,
+                    barPercentage: 0.6
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(0,0,0,0.05)'
+                    },
+                    ticks: {
+                        stepSize: 5
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+
+    // Graphique de répartition
+    const ctxPie = document.getElementById('repartitionChart').getContext('2d');
+    const total = statsData.consultations + statsData.teleconsultations + 15; // +15 hospitalisations
+    const presentielPct = total > 0 ? Math.round((statsData.consultations / total) * 100) : 33;
+    const telePct = total > 0 ? Math.round((statsData.teleconsultations / total) * 100) : 33;
+    const hospPct = total > 0 ? Math.round((15 / total) * 100) : 34;
+    
+    repartitionChart = new Chart(ctxPie, {
+        type: 'doughnut',
+        data: {
+            labels: ['Présentiel', 'Téléconsultation', 'Hospitalisation'],
+            datasets: [{
+                data: [presentielPct, telePct, hospPct],
+                backgroundColor: ['#0F766E', '#3B82F6', '#8B5CF6'],
+                borderColor: ['#0F766E', '#3B82F6', '#8B5CF6'],
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            cutout: '70%'
+        }
+    });
+}
+
+// ====== PÉRIODES ======
+function initPeriodButtons() {
+    document.querySelectorAll('#periodeGroup .btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('#periodeGroup .btn').forEach(b => {
+                b.classList.remove('btn-afya-primary', 'active');
+                b.style.background = 'transparent';
+                b.style.color = '#6B7280';
+            });
+            this.classList.add('btn-afya-primary', 'active');
+            this.style.background = 'var(--teal-medical)';
+            this.style.color = 'white';
+            
+            const periode = parseInt(this.dataset.periode);
+            const today = new Date();
+            const debut = new Date();
+            debut.setDate(today.getDate() - periode);
+            
+            document.getElementById('dateDebut').value = debut.toISOString().split('T')[0];
+            document.getElementById('dateFin').value = today.toISOString().split('T')[0];
+            
+            updateStats();
+        });
+    });
+}
+
+// ====== METTRE À JOUR ======
+function updateStats() {
+    const dateDebut = document.getElementById('dateDebut').value;
+    const dateFin = document.getElementById('dateFin').value;
+    
+    if (!dateDebut || !dateFin) {
+        showToast('⚠️ Veuillez sélectionner une période valide.', 'warning');
+        return;
+    }
+    
+    showToast('📊 Mise à jour des statistiques en cours...', 'info');
+    
+    // Simuler un chargement
+    setTimeout(() => {
+        // Mettre à jour les données (simulé)
+        const variation = Math.floor(Math.random() * 20) - 5;
+        statsData.consultations += variation;
+        if (statsData.consultations < 0) statsData.consultations = 0;
+        
+        const variationTele = Math.floor(Math.random() * 15) - 3;
+        statsData.teleconsultations += variationTele;
+        if (statsData.teleconsultations < 0) statsData.teleconsultations = 0;
+        
+        statsData.satisfaction = 85 + Math.floor(Math.random() * 15);
+        
+        // Mettre à jour l'affichage
+        updateStatsDisplay();
+        
+        // Mettre à jour les graphiques
+        updateCharts();
+        
+        showToast('✅ Statistiques mises à jour avec succès !', 'success');
+    }, 800);
+}
+
+function updateCharts() {
+    // Mettre à jour les barres
+    if (consultationsChart) {
+        const newData = statsData.consultationsParJour.presentiel.map(v => v + Math.floor(Math.random() * 4) - 2);
+        const newDataTele = statsData.consultationsParJour.tele.map(v => v + Math.floor(Math.random() * 3) - 1);
+        
+        consultationsChart.data.datasets[0].data = newData;
+        consultationsChart.data.datasets[1].data = newDataTele;
+        consultationsChart.update();
+    }
+    
+    // Mettre à jour le pie
+    if (repartitionChart) {
+        const total = statsData.consultations + statsData.teleconsultations + 15;
+        const p1 = total > 0 ? Math.round((statsData.consultations / total) * 100) : 33;
+        const p2 = total > 0 ? Math.round((statsData.teleconsultations / total) * 100) : 33;
+        const p3 = total > 0 ? Math.round((15 / total) * 100) : 34;
+        
+        repartitionChart.data.datasets[0].data = [p1, p2, p3];
+        repartitionChart.update();
+    }
+}
+
+// ====== TOAST ======
+function showToast(message, type = 'success') {
+    const toast = document.getElementById('statsToast');
+    const body = document.getElementById('statsToastMessage');
+    const headerIcon = toast.querySelector('.toast-header i');
+    
+    body.textContent = message;
+    
+    const colors = {
+        success: '#10B981',
+        warning: '#F59E0B',
+        danger: '#EF4444',
+        info: '#3B82F6'
+    };
+    headerIcon.style.color = colors[type] || colors.success;
+    
+    const bsToast = new bootstrap.Toast(toast, { delay: 3000 });
+    bsToast.show();
+}
+
+// ====== RESPONSIVE ======
+function resizeCharts() {
+    if (consultationsChart) consultationsChart.resize();
+    if (repartitionChart) repartitionChart.resize();
+}
+
+window.addEventListener('resize', resizeCharts);
+</script>
+
+<style>
+    .stat-mini {
+        transition: all 0.3s ease;
+    }
+    .stat-mini:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.06) !important;
+    }
+    
+    .btn-afya-primary {
+        background: linear-gradient(135deg, #0F766E, #1A8C8C);
+        color: white;
+        border: none;
+        transition: all 0.3s;
+    }
+    .btn-afya-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(26,140,140,0.3);
+        color: white;
+    }
+    
+    .btn-page {
+        transition: all 0.2s;
+        cursor: pointer;
+        border: none;
+        padding: 6px 14px;
+        border-radius: 10px;
+        font-size: 0.8rem;
+        background: transparent;
+        color: #6B7280;
+    }
+    .btn-page:hover {
+        background: var(--teal-light) !important;
+        color: var(--teal-medical) !important;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #1A8C8C;
+        box-shadow: 0 0 0 4px rgba(26,140,140,0.08);
+    }
+    
+    #topPatientsList .d-flex {
+        transition: all 0.2s ease;
+        border-radius: 8px;
+    }
+    #topPatientsList .d-flex:hover {
+        background: #F9FAFB;
+    }
+    
+    @media (max-width: 768px) {
+        .stat-mini { padding: 12px 16px !important; }
+        .stat-mini h4 { font-size: 1.2rem !important; }
+        #periodeGroup .btn { font-size: 0.7rem !important; padding: 4px 10px !important; }
+        #dateDebut, #dateFin { width: 120px !important; }
+    }
+    @media (max-width: 576px) {
+        .stat-mini h4 { font-size: 1rem !important; }
+        .stat-mini small { font-size: 0.6rem !important; }
+        #dateDebut, #dateFin { width: 100% !important; }
+        .modal-content { border-radius: 16px !important; }
+        .btn { font-size: 0.8rem !important; }
+    }
+</style>
+{% endblock %}

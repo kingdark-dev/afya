@@ -1,0 +1,878 @@
+{% extends 'link/sidebar_clinical.html.twig' %}
+
+{% block title %}Facturation - Clinique{% endblock %}
+
+{% block page_title %}Facturation{% endblock %}
+{% block page_subtitle %}Gérez les paiements et factures de votre clinique{% endblock %}
+
+{% block body %}
+<!-- ====== STATS RAPIDES ====== -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: 16px; padding: 16px 20px; border-left: 4px solid var(--teal-medical); box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">Total</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem;">342</h4>
+            <small class="text-muted" style="font-size: 0.7rem;">Factures totales</small>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: 16px; padding: 16px 20px; border-left: 4px solid #10B981; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">Payées</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem; color: #10B981;">286</h4>
+            <small class="text-muted" style="font-size: 0.7rem;">Factures réglées</small>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: 16px; padding: 16px 20px; border-left: 4px solid #F59E0B; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">En attente</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem; color: #F59E0B;">56</h4>
+            <small class="text-muted" style="font-size: 0.7rem;">En attente de paiement</small>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: 16px; padding: 16px 20px; border-left: 4px solid #8B5CF6; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">Chiffre d'affaires</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem; color: #8B5CF6;">12 845 000 KMF</h4>
+            <small class="text-muted" style="font-size: 0.7rem;">Ce mois-ci</small>
+        </div>
+    </div>
+</div>
+
+<!-- ====== RÉPARTITION DES PAIEMENTS ====== -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div style="background: white; border-radius: 20px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03);">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h6 class="fw-bold mb-0" style="color: #111827;"><i class="fas fa-chart-line me-2" style="color: var(--teal-medical);"></i>Évolution des revenus</h6>
+                    <small class="text-muted" style="font-size: 0.75rem;">Évolution mensuelle du chiffre d'affaires</small>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-sm btn-afya-primary" style="padding: 4px 14px; font-size: 0.7rem; border-radius: 10px;">6 mois</button>
+                    <button class="btn btn-sm btn-outline-secondary" style="padding: 4px 14px; font-size: 0.7rem; border-radius: 10px;">1 an</button>
+                </div>
+            </div>
+            <div style="position: relative; height: 250px;">
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div style="background: white; border-radius: 20px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03);">
+            <h6 class="fw-bold mb-4" style="color: #111827;"><i class="fas fa-pie-chart me-2" style="color: var(--teal-medical);"></i>Mode de paiement</h6>
+            <div style="position: relative; height: 200px;">
+                <canvas id="paymentChart"></canvas>
+            </div>
+            <div class="mt-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span style="font-size: 0.85rem; color: #6B7280;"><span style="display: inline-block; width: 12px; height: 12px; background: #1A8C8C; border-radius: 4px; margin-right: 8px;"></span>En ligne</span>
+                    <span class="fw-semibold" style="font-size: 0.9rem; color: #111827;">65%</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-1">
+                    <span style="font-size: 0.85rem; color: #6B7280;"><span style="display: inline-block; width: 12px; height: 12px; background: #3B82F6; border-radius: 4px; margin-right: 8px;"></span>Espèces</span>
+                    <span class="fw-semibold" style="font-size: 0.9rem; color: #111827;">35%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ====== TABLEAU PRINCIPAL ====== -->
+<div style="background: white; border-radius: 20px; padding: 28px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03);">
+    <!-- En-tête -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h6 class="fw-bold mb-0" style="font-size: 1.1rem; color: #111827;">
+                <i class="fas fa-file-invoice me-2" style="color: var(--teal-medical);"></i>
+                Liste des factures
+                <span style="background: #F3F4F6; color: #6B7280; font-weight: 600; padding: 2px 14px; border-radius: 50px; font-size: 0.75rem; margin-left: 8px;">342</span>
+            </h6>
+        </div>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <!-- Filtres -->
+            <div class="btn-group" role="group" style="border-radius: 12px; overflow: hidden; border: 1px solid #E5E7EB;">
+                <button type="button" class="btn btn-sm btn-afya-primary active" data-filter="all" style="padding: 6px 16px; font-size: 0.8rem; border: none; font-weight: 500;">Toutes</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-filter="paid" style="padding: 6px 16px; font-size: 0.8rem; border: none; background: transparent; color: #6B7280;">Payées</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-filter="pending" style="padding: 6px 16px; font-size: 0.8rem; border: none; background: transparent; color: #6B7280;">En attente</button>
+            </div>
+            
+            <!-- Filtre mode paiement -->
+            <div class="btn-group" role="group" style="border-radius: 12px; overflow: hidden; border: 1px solid #E5E7EB;">
+                <button type="button" class="btn btn-sm btn-afya-primary active" data-payment="all" style="padding: 6px 16px; font-size: 0.8rem; border: none; font-weight: 500;">Tous</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-payment="online" style="padding: 6px 16px; font-size: 0.8rem; border: none; background: transparent; color: #6B7280;">En ligne</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-payment="cash" style="padding: 6px 16px; font-size: 0.8rem; border: none; background: transparent; color: #6B7280;">Espèces</button>
+            </div>
+            
+            <!-- Recherche -->
+            <div style="position: relative;">
+                <i class="fas fa-search" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #9CA3AF; font-size: 0.85rem;"></i>
+                <input type="text" id="searchInput" placeholder="Rechercher..." style="padding: 8px 16px 8px 40px; border: 1px solid #E5E7EB; border-radius: 12px; font-size: 0.85rem; width: 180px; transition: all 0.3s; background: #F9FAFB; outline: none;">
+            </div>
+            
+            <!-- Bouton Nouvelle facture -->
+            <button class="btn btn-afya-primary" data-bs-toggle="modal" data-bs-target="#addInvoiceModal" style="border-radius: 12px; padding: 8px 20px; font-size: 0.85rem; font-weight: 600;">
+                <i class="fas fa-plus me-2"></i> Nouvelle facture
+            </button>
+        </div>
+    </div>
+
+    <!-- ====== TABLEAU ====== -->
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: separate; border-spacing: 0 8px; font-size: 0.9rem;">
+            <thead>
+                <tr>
+                    <th style="padding: 12px 16px; text-align: left; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6B7280; border-bottom: 2px solid #F3F4F6;">Facture</th>
+                    <th style="padding: 12px 16px; text-align: left; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6B7280; border-bottom: 2px solid #F3F4F6;">Patient</th>
+                    <th style="padding: 12px 16px; text-align: left; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6B7280; border-bottom: 2px solid #F3F4F6;">Montant</th>
+                    <th style="padding: 12px 16px; text-align: left; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6B7280; border-bottom: 2px solid #F3F4F6;">Paiement</th>
+                    <th style="padding: 12px 16px; text-align: left; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6B7280; border-bottom: 2px solid #F3F4F6;">Statut</th>
+                    <th style="padding: 12px 16px; text-align: left; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6B7280; border-bottom: 2px solid #F3F4F6;">Date</th>
+                    <th style="padding: 12px 16px; text-align: right; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6B7280; border-bottom: 2px solid #F3F4F6;">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="billingTableBody">
+                <!-- Facture 1 - Payée en ligne -->
+                <tr data-status="paid" data-payment="online" style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); transition: all 0.2s; cursor: default;">
+                    <td style="padding: 14px 16px; border-radius: 12px 0 0 12px; border: none;">
+                        <div>
+                            <p class="fw-semibold mb-0" style="font-size: 0.9rem; color: #111827;">#FAC-001</p>
+                            <small style="color: #9CA3AF; font-size: 0.7rem;">Consultation cardiologie</small>
+                        </div>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <div class="d-flex align-items-center gap-3">
+                            <div style="width: 36px; height: 36px; background: linear-gradient(135deg, #E8F5F5, #D4EDED); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <span class="fw-bold" style="color: var(--teal-medical); font-size: 0.75rem;">AM</span>
+                            </div>
+                            <div>
+                                <p class="fw-semibold mb-0" style="font-size: 0.85rem; color: #111827;">Ali Mohamed</p>
+                                <small style="color: #9CA3AF; font-size: 0.65rem;">ID: PAT-001</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <span class="fw-bold" style="font-size: 0.95rem; color: #111827;">25 000 KMF</span>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <span style="background: #EFF6FF; color: #2563EB; padding: 4px 12px; border-radius: 50px; font-size: 0.65rem; font-weight: 500;">
+                            <i class="fas fa-wifi me-1"></i> En ligne
+                        </span>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <span style="background: #D1FAE5; color: #065F46; padding: 4px 14px; border-radius: 50px; font-size: 0.7rem; font-weight: 600;">
+                            <span style="display: inline-block; width: 6px; height: 6px; background: #10B981; border-radius: 50%; margin-right: 6px;"></span> Payée
+                        </span>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <small style="color: #9CA3AF; font-size: 0.75rem;">15/07/2026</small>
+                    </td>
+                    <td style="padding: 14px 16px; text-align: right; border-radius: 0 12px 12px 0; border: none;">
+                        <div style="display: flex; gap: 4px; justify-content: flex-end;">
+                            <button class="btn-action" onclick="viewInvoice(1)" title="Voir" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #6B7280; transition: all 0.2s; cursor: pointer;">
+                                <i class="fas fa-eye" style="font-size: 0.85rem;"></i>
+                            </button>
+                            <button class="btn-action" onclick="downloadInvoice(1)" title="Télécharger PDF" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #6B7280; transition: all 0.2s; cursor: pointer;">
+                                <i class="fas fa-file-pdf" style="font-size: 0.85rem;"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+
+                <!-- Facture 2 - En attente (espèces) -->
+                <tr data-status="pending" data-payment="cash" style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); transition: all 0.2s; cursor: default;">
+                    <td style="padding: 14px 16px; border-radius: 12px 0 0 12px; border: none;">
+                        <div>
+                            <p class="fw-semibold mb-0" style="font-size: 0.9rem; color: #111827;">#FAC-002</p>
+                            <small style="color: #9CA3AF; font-size: 0.7rem;">Consultation pédiatrie</small>
+                        </div>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <div class="d-flex align-items-center gap-3">
+                            <div style="width: 36px; height: 36px; background: linear-gradient(135deg, #FCE7F3, #F9A8D4); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <span class="fw-bold" style="color: #BE185D; font-size: 0.75rem;">SA</span>
+                            </div>
+                            <div>
+                                <p class="fw-semibold mb-0" style="font-size: 0.85rem; color: #111827;">Sofia Ahmed</p>
+                                <small style="color: #9CA3AF; font-size: 0.65rem;">ID: PAT-002</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <span class="fw-bold" style="font-size: 0.95rem; color: #111827;">30 000 KMF</span>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <span style="background: #FEF3C7; color: #D97706; padding: 4px 12px; border-radius: 50px; font-size: 0.65rem; font-weight: 500;">
+                            <i class="fas fa-money-bill me-1"></i> Espèces
+                        </span>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <span style="background: #FEF3C7; color: #92400E; padding: 4px 14px; border-radius: 50px; font-size: 0.7rem; font-weight: 600;">
+                            <span style="display: inline-block; width: 6px; height: 6px; background: #F59E0B; border-radius: 50%; margin-right: 6px;"></span> En attente
+                        </span>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <small style="color: #9CA3AF; font-size: 0.75rem;">14/07/2026</small>
+                    </td>
+                    <td style="padding: 14px 16px; text-align: right; border-radius: 0 12px 12px 0; border: none;">
+                        <div style="display: flex; gap: 4px; justify-content: flex-end;">
+                            <button class="btn-action" onclick="viewInvoice(2)" title="Voir" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #6B7280; transition: all 0.2s; cursor: pointer;">
+                                <i class="fas fa-eye" style="font-size: 0.85rem;"></i>
+                            </button>
+                            <button class="btn-action btn-success" onclick="markAsPaid(2)" title="Marquer comme payée" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #10B981; transition: all 0.2s; cursor: pointer;">
+                                <i class="fas fa-check-double" style="font-size: 0.85rem;"></i>
+                            </button>
+                            <button class="btn-action" onclick="downloadInvoice(2)" title="Télécharger PDF" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #6B7280; transition: all 0.2s; cursor: pointer;">
+                                <i class="fas fa-file-pdf" style="font-size: 0.85rem;"></i>
+                            </button>
+                            <button class="btn-action" onclick="deleteInvoice(2)" title="Supprimer" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #EF4444; transition: all 0.2s; cursor: pointer;">
+                                <i class="fas fa-trash" style="font-size: 0.85rem;"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+
+                <!-- Facture 3 - Payée espèces -->
+                <tr data-status="paid" data-payment="cash" style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); transition: all 0.2s; cursor: default;">
+                    <td style="padding: 14px 16px; border-radius: 12px 0 0 12px; border: none;">
+                        <div>
+                            <p class="fw-semibold mb-0" style="font-size: 0.9rem; color: #111827;">#FAC-003</p>
+                            <small style="color: #9CA3AF; font-size: 0.7rem;">Consultation gynécologie</small>
+                        </div>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <div class="d-flex align-items-center gap-3">
+                            <div style="width: 36px; height: 36px; background: linear-gradient(135deg, #E0F2FE, #7DD3FC); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <span class="fw-bold" style="color: #0369A1; font-size: 0.75rem;">HC</span>
+                            </div>
+                            <div>
+                                <p class="fw-semibold mb-0" style="font-size: 0.85rem; color: #111827;">Hassan Combo</p>
+                                <small style="color: #9CA3AF; font-size: 0.65rem;">ID: PAT-005</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <span class="fw-bold" style="font-size: 0.95rem; color: #111827;">40 000 KMF</span>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <span style="background: #FEF3C7; color: #D97706; padding: 4px 12px; border-radius: 50px; font-size: 0.65rem; font-weight: 500;">
+                            <i class="fas fa-money-bill me-1"></i> Espèces
+                        </span>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <span style="background: #D1FAE5; color: #065F46; padding: 4px 14px; border-radius: 50px; font-size: 0.7rem; font-weight: 600;">
+                            <span style="display: inline-block; width: 6px; height: 6px; background: #10B981; border-radius: 50%; margin-right: 6px;"></span> Payée
+                        </span>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <small style="color: #9CA3AF; font-size: 0.75rem;">13/07/2026</small>
+                    </td>
+                    <td style="padding: 14px 16px; text-align: right; border-radius: 0 12px 12px 0; border: none;">
+                        <div style="display: flex; gap: 4px; justify-content: flex-end;">
+                            <button class="btn-action" onclick="viewInvoice(3)" title="Voir" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #6B7280; transition: all 0.2s; cursor: pointer;">
+                                <i class="fas fa-eye" style="font-size: 0.85rem;"></i>
+                            </button>
+                            <button class="btn-action" onclick="downloadInvoice(3)" title="Télécharger PDF" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #6B7280; transition: all 0.2s; cursor: pointer;">
+                                <i class="fas fa-file-pdf" style="font-size: 0.85rem;"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+
+                <!-- Facture 4 - En attente (en ligne) -->
+                <tr data-status="pending" data-payment="online" style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); transition: all 0.2s; cursor: default;">
+                    <td style="padding: 14px 16px; border-radius: 12px 0 0 12px; border: none;">
+                        <div>
+                            <p class="fw-semibold mb-0" style="font-size: 0.9rem; color: #111827;">#FAC-004</p>
+                            <small style="color: #9CA3AF; font-size: 0.7rem;">Consultation dermatologie</small>
+                        </div>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <div class="d-flex align-items-center gap-3">
+                            <div style="width: 36px; height: 36px; background: linear-gradient(135deg, #D1FAE5, #A7F3D0); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <span class="fw-bold" style="color: #059669; font-size: 0.75rem;">MA</span>
+                            </div>
+                            <div>
+                                <p class="fw-semibold mb-0" style="font-size: 0.85rem; color: #111827;">Mariam Abdallah</p>
+                                <small style="color: #9CA3AF; font-size: 0.65rem;">ID: PAT-004</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <span class="fw-bold" style="font-size: 0.95rem; color: #111827;">35 000 KMF</span>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <span style="background: #EFF6FF; color: #2563EB; padding: 4px 12px; border-radius: 50px; font-size: 0.65rem; font-weight: 500;">
+                            <i class="fas fa-wifi me-1"></i> En ligne
+                        </span>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <span style="background: #FEF3C7; color: #92400E; padding: 4px 14px; border-radius: 50px; font-size: 0.7rem; font-weight: 600;">
+                            <span style="display: inline-block; width: 6px; height: 6px; background: #F59E0B; border-radius: 50%; margin-right: 6px;"></span> En attente
+                        </span>
+                    </td>
+                    <td style="padding: 14px 16px; border: none;">
+                        <small style="color: #9CA3AF; font-size: 0.75rem;">12/07/2026</small>
+                    </td>
+                    <td style="padding: 14px 16px; text-align: right; border-radius: 0 12px 12px 0; border: none;">
+                        <div style="display: flex; gap: 4px; justify-content: flex-end;">
+                            <button class="btn-action" onclick="viewInvoice(4)" title="Voir" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #6B7280; transition: all 0.2s; cursor: pointer;">
+                                <i class="fas fa-eye" style="font-size: 0.85rem;"></i>
+                            </button>
+                            <button class="btn-action btn-success" onclick="markAsPaid(4)" title="Marquer comme payée" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #10B981; transition: all 0.2s; cursor: pointer;">
+                                <i class="fas fa-check-double" style="font-size: 0.85rem;"></i>
+                            </button>
+                            <button class="btn-action" onclick="downloadInvoice(4)" title="Télécharger PDF" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #6B7280; transition: all 0.2s; cursor: pointer;">
+                                <i class="fas fa-file-pdf" style="font-size: 0.85rem;"></i>
+                            </button>
+                            <button class="btn-action" onclick="deleteInvoice(4)" title="Supprimer" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #EF4444; transition: all 0.2s; cursor: pointer;">
+                                <i class="fas fa-trash" style="font-size: 0.85rem;"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ====== FOOTER ====== -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mt-4 pt-3" style="border-top: 1px solid #F3F4F6;">
+        <span style="font-size: 0.85rem; color: #6B7280;">
+            <span class="fw-semibold" id="displayCount" style="color: #111827;">4</span> factures affichées sur <span class="fw-semibold" style="color: #111827;">342</span>
+        </span>
+        <div style="display: flex; gap: 6px;">
+            <button class="btn-page" style="background: var(--teal-medical); color: white; border: none; padding: 6px 14px; border-radius: 10px; font-size: 0.8rem; font-weight: 600;">1</button>
+            <button class="btn-page" style="background: transparent; color: #6B7280; border: none; padding: 6px 14px; border-radius: 10px; font-size: 0.8rem;">2</button>
+            <button class="btn-page" style="background: transparent; color: #6B7280; border: none; padding: 6px 14px; border-radius: 10px; font-size: 0.8rem;">3</button>
+            <button class="btn-page" style="background: transparent; color: #6B7280; border: none; padding: 6px 14px; border-radius: 10px; font-size: 0.8rem;">
+                <i class="fas fa-chevron-right" style="font-size: 0.7rem;"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ====== ACTIONS RAPIDES ====== -->
+<div class="row g-3 mt-2">
+    <div class="col-md-4">
+        <div style="background: white; border-radius: 16px; padding: 16px 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <h6 class="fw-bold mb-2" style="font-size: 0.85rem;">
+                <i class="fas fa-file-export text-teal-medical me-2"></i>Exporter
+            </h6>
+            <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-outline-secondary" onclick="exportData('pdf')" style="font-size: 0.75rem; border-color: #E5E7EB; border-radius: 10px;">PDF</button>
+                <button class="btn btn-sm btn-outline-secondary" onclick="exportData('excel')" style="font-size: 0.75rem; border-color: #E5E7EB; border-radius: 10px;">Excel</button>
+                <button class="btn btn-sm btn-outline-secondary" onclick="exportData('csv')" style="font-size: 0.75rem; border-color: #E5E7EB; border-radius: 10px;">CSV</button>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div style="background: white; border-radius: 16px; padding: 16px 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <h6 class="fw-bold mb-2" style="font-size: 0.85rem;">
+                <i class="fas fa-bell text-teal-medical me-2"></i>Notifications
+            </h6>
+            <p class="text-muted mb-0" style="font-size: 0.8rem;">
+                <span class="fw-semibold" style="color: #F59E0B;">56</span> factures en attente de paiement
+            </p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div style="background: white; border-radius: 16px; padding: 16px 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <h6 class="fw-bold mb-2" style="font-size: 0.85rem;">
+                <i class="fas fa-file-invoice text-teal-medical me-2"></i>Total encaissé
+            </h6>
+            <p class="text-muted mb-0" style="font-size: 0.8rem;">
+                <span class="fw-semibold" style="color: #10B981;">8 349 000 KMF</span> ce mois
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- ====== MODAL : AJOUTER FACTURE ====== -->
+<div class="modal fade" id="addInvoiceModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 24px; border: none; box-shadow: 0 25px 60px rgba(0,0,0,0.15); overflow: hidden;">
+            <div style="background: linear-gradient(135deg, #1A8C8C, #105959); padding: 24px 30px; position: relative;">
+                <div style="position: absolute; top: -30px; right: -30px; width: 150px; height: 150px; background: rgba(255,255,255,0.05); border-radius: 50%;"></div>
+                <div class="d-flex justify-content-between align-items-center position-relative" style="z-index: 1;">
+                    <div>
+                        <h5 class="modal-title fw-bold text-white" id="invoiceModalTitle">
+                            <i class="fas fa-file-invoice me-2"></i>Nouvelle facture
+                        </h5>
+                        <small class="text-white-50" id="invoiceModalSubtitle" style="font-size: 0.85rem;">Générez une facture pour un patient</small>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+            </div>
+            <form id="invoiceForm" onsubmit="saveInvoice(event)" style="padding: 28px 30px 24px;">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Patient <span style="color: #EF4444;">*</span></label>
+                        <select id="formPatient" class="form-select" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;">
+                            <option value="">Sélectionnez</option>
+                            <option>Ali Mohamed</option>
+                            <option>Sofia Ahmed</option>
+                            <option>Ahmed Saïd</option>
+                            <option>Mariam Abdallah</option>
+                            <option>Hassan Combo</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Montant (KMF) <span style="color: #EF4444;">*</span></label>
+                        <input type="number" id="formAmount" class="form-control" placeholder="Ex: 25000" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;">
+                    </div>
+                    <div class="col-md-6">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Service <span style="color: #EF4444;">*</span></label>
+                        <select id="formService" class="form-select" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;">
+                            <option value="">Sélectionnez</option>
+                            <option>Consultation</option>
+                            <option>Examen médical</option>
+                            <option>Analyse</option>
+                            <option>Radiologie</option>
+                            <option>Hospitalisation</option>
+                            <option>Urgences</option>
+                            <option>Autre</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Mode de paiement <span style="color: #EF4444;">*</span></label>
+                        <select id="formPayment" class="form-select" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;">
+                            <option value="">Sélectionnez</option>
+                            <option value="online">En ligne (Mobile Money)</option>
+                            <option value="cash">Espèces</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Statut</label>
+                        <select id="formStatus" class="form-select" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;">
+                            <option value="pending">En attente</option>
+                            <option value="paid">Payée</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Date</label>
+                        <input type="date" id="formDate" class="form-control" style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;">
+                    </div>
+                    <div class="col-12">
+                        <label style="font-weight: 600; font-size: 0.85rem; color: #374151; margin-bottom: 4px;">Description</label>
+                        <textarea id="formDescription" class="form-control" rows="2" placeholder="Ex: Consultation cardiologie de suivi..." style="border-radius: 12px; padding: 10px 14px; border: 2px solid #E5E7EB; font-size: 0.9rem; transition: all 0.3s;"></textarea>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px; padding-top: 20px; border-top: 1px solid #F3F4F6;">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 12px; padding: 10px 28px; font-weight: 600;">Annuler</button>
+                    <button type="submit" class="btn btn-afya-primary" style="border-radius: 12px; padding: 10px 28px; font-weight: 600; border: none;">
+                        <i class="fas fa-save me-2"></i> <span id="invoiceSubmitText">Générer</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ====== MODAL : VOIR FACTURE ====== -->
+<div class="modal fade" id="viewInvoiceModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 24px; border: none; box-shadow: 0 25px 60px rgba(0,0,0,0.15); overflow: hidden;">
+            <div style="background: linear-gradient(135deg, #1A8C8C, #105959); padding: 24px 30px; position: relative;">
+                <div style="position: absolute; top: -30px; right: -30px; width: 150px; height: 150px; background: rgba(255,255,255,0.05); border-radius: 50%;"></div>
+                <div class="d-flex align-items-center gap-3 position-relative" style="z-index: 1;">
+                    <div style="width: 50px; height: 50px; background: rgba(255,255,255,0.15); border-radius: 16px; display: flex; align-items: center; justify-content: center; border: 2px solid rgba(255,255,255,0.2);">
+                        <i class="fas fa-file-invoice" style="color: white; font-size: 1.3rem;"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold text-white mb-0" id="viewInvoiceNumber">#FAC-001</h5>
+                        <small class="text-white-50" id="viewInvoicePatient">Ali Mohamed</small>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal"></button>
+                </div>
+            </div>
+            <div style="padding: 24px 30px;">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 2px;">Patient</p>
+                        <p class="fw-semibold mb-0" id="viewPatientName" style="font-size: 0.95rem; color: #111827;">Ali Mohamed</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 2px;">Service</p>
+                        <p class="fw-semibold mb-0" id="viewService" style="font-size: 0.95rem; color: #111827;">Consultation</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 2px;">Montant</p>
+                        <p class="fw-bold mb-0" id="viewAmount" style="font-size: 1.1rem; color: #111827;">25 000 KMF</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 2px;">Mode de paiement</p>
+                        <span class="badge" id="viewPayment" style="background: #EFF6FF; color: #2563EB; padding: 4px 12px; border-radius: 50px; font-weight: 500;">En ligne</span>
+                    </div>
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 2px;">Statut</p>
+                        <span class="badge" id="viewStatus" style="background: #D1FAE5; color: #065F46; padding: 6px 16px; border-radius: 50px; font-weight: 600;">Payée</span>
+                    </div>
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 2px;">Date</p>
+                        <p class="fw-semibold mb-0" id="viewDate" style="font-size: 0.95rem; color: #111827;">15/07/2026</p>
+                    </div>
+                    <div class="col-12">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 2px;">Description</p>
+                        <p class="fw-semibold mb-0" id="viewDescription" style="font-size: 0.95rem; color: #111827; line-height: 1.6;">Consultation cardiologie de suivi</p>
+                    </div>
+                </div>
+            </div>
+            <div style="padding: 16px 30px 24px; border-top: 1px solid #F3F4F6; display: flex; gap: 12px; justify-content: flex-end;">
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 12px; padding: 8px 24px; font-weight: 600;">Fermer</button>
+                <button class="btn btn-afya-primary" onclick="downloadInvoiceFromView()" style="border-radius: 12px; padding: 8px 24px; font-weight: 600; border: none;">
+                    <i class="fas fa-file-pdf me-2"></i> Télécharger PDF
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ====== MODAL : CONFIRMATION ====== -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content" style="border-radius: 24px; border: none; box-shadow: 0 25px 60px rgba(0,0,0,0.15); padding: 24px; text-align: center;">
+            <div style="width: 56px; height: 56px; background: #FEF3C7; border-radius: 16px; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
+                <i class="fas fa-exclamation-triangle" style="font-size: 1.5rem; color: #D97706;"></i>
+            </div>
+            <h5 class="fw-bold" id="confirmTitle" style="color: #111827;">Confirmer l'action</h5>
+            <p class="text-muted" id="confirmMessage" style="font-size: 0.9rem;">Êtes-vous sûr de vouloir effectuer cette action ?</p>
+            <div style="display: flex; gap: 12px; justify-content: center; margin-top: 16px;">
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 12px; padding: 8px 24px; font-weight: 600;">Annuler</button>
+                <button class="btn btn-danger" id="confirmActionBtn" style="border-radius: 12px; padding: 8px 24px; font-weight: 600; border: none;">
+                    <i class="fas fa-check me-2"></i> Confirmer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// ====== DONNÉES FACTURES ======
+const invoiceData = {
+    1: { number: '#FAC-001', patient: 'Ali Mohamed', patientId: 'PAT-001', amount: '25 000', service: 'Consultation', payment: 'En ligne', paymentType: 'online', status: 'paid', statusText: 'Payée', date: '15/07/2026', description: 'Consultation cardiologie de suivi' },
+    2: { number: '#FAC-002', patient: 'Sofia Ahmed', patientId: 'PAT-002', amount: '30 000', service: 'Consultation', payment: 'Espèces', paymentType: 'cash', status: 'pending', statusText: 'En attente', date: '14/07/2026', description: 'Consultation pédiatrie' },
+    3: { number: '#FAC-003', patient: 'Hassan Combo', patientId: 'PAT-005', amount: '40 000', service: 'Consultation', payment: 'Espèces', paymentType: 'cash', status: 'paid', statusText: 'Payée', date: '13/07/2026', description: 'Consultation gynécologie' },
+    4: { number: '#FAC-004', patient: 'Mariam Abdallah', patientId: 'PAT-004', amount: '35 000', service: 'Consultation', payment: 'En ligne', paymentType: 'online', status: 'pending', statusText: 'En attente', date: '12/07/2026', description: 'Consultation dermatologie' }
+};
+
+let currentViewId = null;
+let editId = null;
+
+// ====== GRAPHIQUES ======
+document.addEventListener('DOMContentLoaded', function() {
+    // Graphique revenus
+    const ctx1 = document.getElementById('revenueChart');
+    if (ctx1) {
+        new Chart(ctx1, {
+            type: 'bar',
+            data: {
+                labels: ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin'],
+                datasets: [{
+                    label: 'Revenus (KMF)',
+                    data: [1800000, 2100000, 2500000, 2300000, 2800000, 3200000],
+                    backgroundColor: 'rgba(26, 140, 140, 0.7)',
+                    borderColor: '#1A8C8C',
+                    borderWidth: 2,
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.parsed.y.toLocaleString() + ' KMF';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return (value / 1000) + 'k';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Graphique modes de paiement
+    const ctx2 = document.getElementById('paymentChart');
+    if (ctx2) {
+        new Chart(ctx2, {
+            type: 'doughnut',
+            data: {
+                labels: ['En ligne', 'Espèces'],
+                datasets: [{
+                    data: [65, 35],
+                    backgroundColor: ['#1A8C8C', '#3B82F6'],
+                    borderWidth: 3,
+                    borderColor: 'white'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                cutout: '70%'
+            }
+        });
+    }
+});
+
+// ====== VOIR FACTURE ======
+function viewInvoice(id) {
+    currentViewId = id;
+    const data = invoiceData[id];
+    if (!data) return;
+    document.getElementById('viewInvoiceNumber').textContent = data.number;
+    document.getElementById('viewInvoicePatient').textContent = data.patient;
+    document.getElementById('viewPatientName').textContent = data.patient;
+    document.getElementById('viewService').textContent = data.service;
+    document.getElementById('viewAmount').textContent = data.amount + ' KMF';
+    document.getElementById('viewDate').textContent = data.date;
+    document.getElementById('viewDescription').textContent = data.description;
+    
+    const paymentColors = { 'online': { bg: '#EFF6FF', color: '#2563EB', text: 'En ligne' }, 'cash': { bg: '#FEF3C7', color: '#D97706', text: 'Espèces' } };
+    const payment = paymentColors[data.paymentType];
+    const paymentBadge = document.getElementById('viewPayment');
+    paymentBadge.textContent = payment.text;
+    paymentBadge.style.background = payment.bg;
+    paymentBadge.style.color = payment.color;
+    
+    const statusColors = { 'paid': { bg: '#D1FAE5', color: '#065F46', text: 'Payée' }, 'pending': { bg: '#FEF3C7', color: '#92400E', text: 'En attente' } };
+    const status = statusColors[data.status];
+    const statusBadge = document.getElementById('viewStatus');
+    statusBadge.textContent = status.text;
+    statusBadge.style.background = status.bg;
+    statusBadge.style.color = status.color;
+    
+    new bootstrap.Modal(document.getElementById('viewInvoiceModal')).show();
+}
+
+// ====== MARQUER COMME PAYÉE ======
+function markAsPaid(id) {
+    document.getElementById('confirmTitle').textContent = 'Marquer comme payée';
+    document.getElementById('confirmMessage').textContent = 'Voulez-vous marquer cette facture comme payée ?';
+    document.getElementById('confirmActionBtn').className = 'btn btn-success';
+    document.getElementById('confirmActionBtn').innerHTML = '<i class="fas fa-check-double me-2"></i> Confirmer';
+    document.getElementById('confirmActionBtn').onclick = function() {
+        alert('Facture marquée comme payée avec succès !');
+        document.getElementById('confirmModal').querySelector('.btn-close').click();
+        location.reload();
+    };
+    new bootstrap.Modal(document.getElementById('confirmModal')).show();
+}
+
+// ====== TÉLÉCHARGER PDF ======
+function downloadInvoice(id) {
+    const data = invoiceData[id];
+    alert(`Téléchargement de la facture ${data.number} au format PDF...`);
+}
+
+function downloadInvoiceFromView() {
+    const number = document.getElementById('viewInvoiceNumber').textContent;
+    alert(`Téléchargement de la facture ${number} au format PDF...`);
+}
+
+// ====== SUPPRIMER FACTURE ======
+function deleteInvoice(id) {
+    const data = invoiceData[id];
+    document.getElementById('confirmTitle').textContent = 'Supprimer la facture';
+    document.getElementById('confirmMessage').textContent = `Voulez-vous supprimer la facture ${data.number} ? Cette action est irréversible.`;
+    document.getElementById('confirmActionBtn').className = 'btn btn-danger';
+    document.getElementById('confirmActionBtn').innerHTML = '<i class="fas fa-trash me-2"></i> Supprimer';
+    document.getElementById('confirmActionBtn').onclick = function() {
+        alert('Facture supprimée avec succès !');
+        document.getElementById('confirmModal').querySelector('.btn-close').click();
+        location.reload();
+    };
+    new bootstrap.Modal(document.getElementById('confirmModal')).show();
+}
+
+// ====== AJOUTER FACTURE ======
+document.querySelector('[data-bs-target="#addInvoiceModal"]').addEventListener('click', function() {
+    editId = null;
+    document.getElementById('invoiceModalTitle').innerHTML = '<i class="fas fa-file-invoice me-2"></i>Nouvelle facture';
+    document.getElementById('invoiceModalSubtitle').textContent = 'Générez une facture pour un patient';
+    document.getElementById('invoiceSubmitText').textContent = 'Générer';
+    document.getElementById('invoiceForm').reset();
+});
+
+function saveInvoice(e) {
+    e.preventDefault();
+    alert('Facture générée avec succès !');
+    const modal = bootstrap.Modal.getInstance(document.getElementById('addInvoiceModal'));
+    modal.hide();
+    location.reload();
+}
+
+// ====== FILTRES STATUT ======
+document.querySelectorAll('#filterGroup .btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('#filterGroup .btn').forEach(b => {
+            b.classList.remove('btn-afya-primary', 'active');
+            b.style.background = 'transparent';
+            b.style.color = '#6B7280';
+        });
+        this.classList.add('btn-afya-primary', 'active');
+        this.style.background = 'var(--teal-medical)';
+        this.style.color = 'white';
+        applyFilters();
+    });
+});
+
+// ====== FILTRES PAIEMENT ======
+document.querySelectorAll('[data-payment]').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('[data-payment]').forEach(b => {
+            b.classList.remove('btn-afya-primary', 'active');
+            b.style.background = 'transparent';
+            b.style.color = '#6B7280';
+        });
+        this.classList.add('btn-afya-primary', 'active');
+        this.style.background = 'var(--teal-medical)';
+        this.style.color = 'white';
+        applyFilters();
+    });
+});
+
+function applyFilters() {
+    const statusFilter = document.querySelector('#filterGroup .active')?.dataset.filter || 'all';
+    const paymentFilter = document.querySelector('[data-payment].active')?.dataset.payment || 'all';
+    const searchQuery = document.getElementById('searchInput').value.toLowerCase();
+    
+    const rows = document.querySelectorAll('#billingTableBody tr');
+    let visible = 0;
+    
+    rows.forEach(row => {
+        const status = row.dataset.status;
+        const payment = row.dataset.payment;
+        const text = row.textContent.toLowerCase();
+        
+        const statusMatch = statusFilter === 'all' || status === statusFilter;
+        const paymentMatch = paymentFilter === 'all' || payment === paymentFilter;
+        const searchMatch = !searchQuery || text.includes(searchQuery);
+        
+        if (statusMatch && paymentMatch && searchMatch) {
+            row.style.display = '';
+            visible++;
+        } else {
+            row.style.display = 'none';
+        }
+    });
+    
+    document.getElementById('displayCount').textContent = visible;
+}
+
+// ====== RECHERCHE ======
+document.getElementById('searchInput').addEventListener('input', applyFilters);
+
+// ====== EXPORT ======
+function exportData(format) {
+    const formats = { 'pdf': 'PDF', 'excel': 'Excel', 'csv': 'CSV' };
+    alert(`Export des données au format ${formats[format]} démarré...`);
+}
+
+// ====== STYLES ======
+document.querySelectorAll('.btn-action').forEach(btn => {
+    btn.addEventListener('mouseenter', function() {
+        this.style.background = '#F3F4F6';
+        this.style.transform = 'scale(1.05)';
+    });
+    btn.addEventListener('mouseleave', function() {
+        this.style.background = 'none';
+        this.style.transform = 'scale(1)';
+    });
+});
+
+document.querySelectorAll('#billingTableBody tr').forEach(row => {
+    row.addEventListener('mouseenter', function() {
+        this.style.boxShadow = '0 4px 12px rgba(0,0,0,0.06)';
+        this.style.transform = 'scale(1.01)';
+    });
+    row.addEventListener('mouseleave', function() {
+        this.style.boxShadow = '0 1px 3px rgba(0,0,0,0.04)';
+        this.style.transform = 'scale(1)';
+    });
+});
+
+document.querySelectorAll('.btn-success').forEach(btn => {
+    btn.addEventListener('mouseenter', function() {
+        this.style.background = '#D1FAE5';
+        this.style.color = '#059669';
+    });
+    btn.addEventListener('mouseleave', function() {
+        this.style.background = 'none';
+        this.style.color = '#10B981';
+    });
+});
+</script>
+
+<style>
+    .stat-mini {
+        transition: all 0.3s ease;
+    }
+    .stat-mini:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.06) !important;
+    }
+    
+    .btn-afya-primary {
+        background: linear-gradient(135deg, #1A8C8C, #105959);
+        color: white;
+        border: none;
+        transition: all 0.3s;
+    }
+    .btn-afya-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(26,140,140,0.3);
+        color: white;
+    }
+    
+    .btn-action {
+        transition: all 0.2s;
+    }
+    
+    .btn-page {
+        transition: all 0.2s;
+        cursor: pointer;
+    }
+    .btn-page:hover {
+        background: var(--teal-light) !important;
+        color: var(--teal-medical) !important;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #1A8C8C;
+        box-shadow: 0 0 0 4px rgba(26,140,140,0.08);
+    }
+    
+    .btn-success:hover {
+        color: #059669 !important;
+        background: #D1FAE5 !important;
+    }
+    
+    @media (max-width: 768px) {
+        .stat-mini { padding: 12px 16px !important; }
+        .stat-mini h4 { font-size: 1.2rem !important; }
+        #searchInput { width: 140px !important; }
+    }
+    @media (max-width: 576px) {
+        .stat-mini h4 { font-size: 1rem !important; }
+        .stat-mini p { font-size: 0.6rem !important; }
+        #searchInput { width: 100% !important; }
+        .modal-content { border-radius: 16px !important; }
+        .modal-body { padding: 16px !important; }
+        .table td, .table th { padding: 8px !important; }
+    }
+</style>
+{% endblock %}

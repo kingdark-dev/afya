@@ -1,0 +1,1033 @@
+{% extends 'link/sidebar_medecin.html.twig' %}
+
+{% block title %}Mes Rendez-vous - Médecin{% endblock %}
+
+{% block page_title %}Mes rendez-vous{% endblock %}
+{% block page_subtitle %}Gérez vos consultations{% endblock %}
+
+{% block body %}
+<!-- ====== STATS RAPIDES ====== -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: 16px; padding: 16px 20px; border-left: 4px solid var(--teal-medical); box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">Total</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem;" id="statsTotal">0</h4>
+            <small class="text-muted" style="font-size: 0.7rem;">Aujourd'hui</small>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: 16px; padding: 16px 20px; border-left: 4px solid #10B981; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">Confirmés</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem; color: #10B981;" id="statsConfirmed">0</h4>
+            <small class="text-muted" style="font-size: 0.7rem;">Payés - Prêts</small>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: 16px; padding: 16px 20px; border-left: 4px solid #F59E0B; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">En attente</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem; color: #F59E0B;" id="statsPending">0</h4>
+            <small class="text-muted" style="font-size: 0.7rem;">Non payés</small>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-mini" style="background: white; border-radius: 16px; padding: 16px 20px; border-left: 4px solid #8B5CF6; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+            <p class="text-muted mb-0" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px;">Ordonnances</p>
+            <h4 class="fw-bold mb-0" style="font-size: 1.5rem; color: #8B5CF6;" id="statsOrdonnances">0</h4>
+            <small class="text-muted" style="font-size: 0.7rem;">Générées</small>
+        </div>
+    </div>
+</div>
+
+<!-- ====== FILTRES ====== -->
+<div style="background: white; border-radius: 20px; padding: 16px 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03); margin-bottom: 24px;">
+    <div class="d-flex flex-wrap align-items-center gap-3">
+        <div class="btn-group" role="group" id="filterGroup" style="border-radius: 12px; overflow: hidden; border: 1px solid #E5E7EB;">
+            <button type="button" class="btn btn-sm btn-afya-primary active" data-filter="all" style="padding: 6px 16px; font-size: 0.8rem; border: none; font-weight: 500;">Tous</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-filter="confirmed" style="padding: 6px 16px; font-size: 0.8rem; border: none; background: transparent; color: #6B7280;">Confirmés</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-filter="pending" style="padding: 6px 16px; font-size: 0.8rem; border: none; background: transparent; color: #6B7280;">En attente</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-filter="completed" style="padding: 6px 16px; font-size: 0.8rem; border: none; background: transparent; color: #6B7280;">Terminés</button>
+        </div>
+        
+        <div style="position: relative;">
+            <i class="fas fa-calendar-alt" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #9CA3AF; font-size: 0.85rem;"></i>
+            <input type="date" id="dateFilter" style="padding: 8px 16px 8px 40px; border: 1px solid #E5E7EB; border-radius: 12px; font-size: 0.85rem; width: 160px; transition: all 0.3s; background: #F9FAFB; outline: none;">
+        </div>
+        
+        <div style="position: relative;">
+            <i class="fas fa-search" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #9CA3AF; font-size: 0.85rem;"></i>
+            <input type="text" id="searchInput" placeholder="Rechercher..." style="padding: 8px 16px 8px 40px; border: 1px solid #E5E7EB; border-radius: 12px; font-size: 0.85rem; width: 180px; transition: all 0.3s; background: #F9FAFB; outline: none;">
+        </div>
+    </div>
+</div>
+
+<!-- ====== TABLEAU DES RENDEZ-VOUS ====== -->
+<div style="background: white; border-radius: 20px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.03);">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h6 class="fw-bold mb-0" style="color: #111827;">
+                <i class="fas fa-calendar-check me-2" style="color: var(--teal-medical);"></i>
+                Liste des rendez-vous
+                <span style="background: #F3F4F6; color: #6B7280; font-weight: 600; padding: 2px 14px; border-radius: 50px; font-size: 0.75rem; margin-left: 8px;" id="totalCount">0</span>
+            </h6>
+        </div>
+    </div>
+
+    <!-- TABLEAU -->
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: separate; border-spacing: 0 8px; font-size: 0.9rem;">
+            <thead>
+                <tr>
+                    <th style="padding: 12px 16px; text-align: left; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6B7280; border-bottom: 2px solid #F3F4F6;">Patient</th>
+                    <th style="padding: 12px 16px; text-align: left; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6B7280; border-bottom: 2px solid #F3F4F6;">Date & Heure</th>
+                    <th style="padding: 12px 16px; text-align: left; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6B7280; border-bottom: 2px solid #F3F4F6;">Motif</th>
+                    <th style="padding: 12px 16px; text-align: center; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6B7280; border-bottom: 2px solid #F3F4F6;">Statut</th>
+                    <th style="padding: 12px 16px; text-align: center; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6B7280; border-bottom: 2px solid #F3F4F6;">Ordonnance</th>
+                    <th style="padding: 12px 16px; text-align: right; font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: #6B7280; border-bottom: 2px solid #F3F4F6;">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="appointmentsTableBody">
+                <!-- Les lignes seront générées dynamiquement par JavaScript -->
+            </tbody>
+        </table>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mt-4 pt-3" style="border-top: 1px solid #F3F4F6;">
+        <span style="font-size: 0.85rem; color: #6B7280;">
+            <span class="fw-semibold" id="displayCount" style="color: #111827;">0</span> rendez-vous affichés sur <span class="fw-semibold" style="color: #111827;" id="totalDisplayCount">0</span>
+        </span>
+        <div style="display: flex; gap: 6px;" id="paginationControls">
+            <!-- Pagination générée dynamiquement -->
+        </div>
+    </div>
+</div>
+
+<!-- ====== MODAL : VOIR RENDEZ-VOUS ====== -->
+<div class="modal fade" id="viewAppointmentModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 24px; border: none; box-shadow: 0 25px 60px rgba(0,0,0,0.15); overflow: hidden;">
+            <div style="background: linear-gradient(135deg, #0F766E, #1A8C8C); padding: 24px 30px; position: relative;">
+                <div style="position: absolute; top: -30px; right: -30px; width: 150px; height: 150px; background: rgba(255,255,255,0.05); border-radius: 50%;"></div>
+                <div class="d-flex align-items-center gap-3 position-relative" style="z-index: 1;">
+                    <div style="width: 50px; height: 50px; background: rgba(255,255,255,0.15); border-radius: 16px; display: flex; align-items: center; justify-content: center; border: 2px solid rgba(255,255,255,0.2);">
+                        <i class="fas fa-calendar-check" style="color: white; font-size: 1.3rem;"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold text-white mb-0" id="viewAppointmentPatient">-</h5>
+                        <small class="text-white-50" id="viewAppointmentId">-</small>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal"></button>
+                </div>
+            </div>
+            <div style="padding: 24px 30px;">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 2px;">Patient</p>
+                        <p class="fw-semibold mb-0" id="viewPatientName" style="font-size: 0.95rem; color: #111827;">-</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 2px;">Statut</p>
+                        <span class="badge" id="viewAppointmentStatus" style="padding: 6px 16px; border-radius: 50px; font-weight: 600;">-</span>
+                    </div>
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 2px;">Date</p>
+                        <p class="fw-semibold mb-0" id="viewAppointmentDate" style="font-size: 0.95rem; color: #111827;">-</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 2px;">Heure</p>
+                        <p class="fw-semibold mb-0" id="viewAppointmentTime" style="font-size: 0.95rem; color: #111827;">-</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 2px;">Paiement</p>
+                        <span class="badge" id="viewAppointmentPayment" style="padding: 4px 12px; border-radius: 50px; font-weight: 500;">-</span>
+                    </div>
+                    <div class="col-md-6">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 2px;">Ordonnance</p>
+                        <span class="badge" id="viewAppointmentOrdonnance" style="padding: 4px 12px; border-radius: 50px; font-weight: 500;">-</span>
+                    </div>
+                    <div class="col-12">
+                        <p style="color: #9CA3AF; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 2px;">Motif</p>
+                        <p class="fw-semibold mb-0" id="viewAppointmentReason" style="font-size: 0.95rem; color: #111827; line-height: 1.6;">-</p>
+                    </div>
+                </div>
+            </div>
+            <div style="padding: 16px 30px 24px; border-top: 1px solid #F3F4F6; display: flex; gap: 12px; justify-content: flex-end;">
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 12px; padding: 8px 24px; font-weight: 600;">Fermer</button>
+                <button class="btn btn-afya-primary" id="viewStartConsultBtn" style="border-radius: 12px; padding: 8px 24px; font-weight: 600; border: none;">
+                    <i class="fas fa-play me-2"></i> Commencer la consultation
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ====== MODAL : CONSULTATION AVEC GÉNÉRATION D'ORDONNANCE ====== -->
+<div class="modal fade" id="consultationModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 24px; border: none; box-shadow: 0 25px 60px rgba(0,0,0,0.15); overflow: hidden;">
+            <!-- En-tête -->
+            <div style="background: linear-gradient(135deg, #0F766E, #1A8C8C); padding: 20px 30px; position: relative;">
+                <div style="position: absolute; top: -30px; right: -30px; width: 150px; height: 150px; background: rgba(255,255,255,0.05); border-radius: 50%;"></div>
+                <div class="d-flex justify-content-between align-items-center position-relative" style="z-index: 1;">
+                    <div class="d-flex align-items-center gap-3">
+                        <div style="width: 48px; height: 48px; background: rgba(255,255,255,0.15); border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid rgba(255,255,255,0.2);">
+                            <i class="fas fa-stethoscope" style="color: white; font-size: 1.2rem;"></i>
+                        </div>
+                        <div>
+                            <h5 class="modal-title fw-bold text-white mb-0" id="consultationPatientName">-</h5>
+                            <small class="text-white-50" id="consultationPatientId">-</small>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="badge" style="background: rgba(255,255,255,0.2); color: white; padding: 4px 16px; border-radius: 50px; font-weight: 500;">
+                            <i class="fas fa-clock me-1"></i> En cours
+                        </span>
+                        <span class="badge" id="consultationPaymentBadge" style="padding: 4px 16px; border-radius: 50px; font-weight: 500; margin-left: 8px;">
+                            <i class="fas fa-check-circle me-1"></i> Payé
+                        </span>
+                        <button type="button" class="btn-close btn-close-white ms-2" data-bs-dismiss="modal"></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Corps -->
+            <div style="padding: 24px 30px;">
+                <div class="row g-4">
+                    <!-- Colonne gauche - Dossier patient + Examen -->
+                    <div class="col-lg-7">
+                        <div style="background: #F9FAFB; border-radius: 16px; padding: 20px;">
+                            <h6 class="fw-bold mb-3" style="color: #111827;">
+                                <i class="fas fa-folder-medical me-2" style="color: var(--teal-medical);"></i>Dossier patient
+                            </h6>
+                            <div class="row g-2">
+                                <div class="col-md-6">
+                                    <label style="font-size: 0.7rem; color: #9CA3AF; text-transform: uppercase; font-weight: 600;">Groupe sanguin</label>
+                                    <p class="fw-semibold mb-0" style="font-size: 0.9rem; color: #111827;" id="consultationBloodGroup">O+</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <label style="font-size: 0.7rem; color: #9CA3AF; text-transform: uppercase; font-weight: 600;">Allergies</label>
+                                    <p class="fw-semibold mb-0" style="font-size: 0.9rem; color: #111827;" id="consultationAllergies">Aucune allergie connue</p>
+                                </div>
+                                <div class="col-12">
+                                    <label style="font-size: 0.7rem; color: #9CA3AF; text-transform: uppercase; font-weight: 600;">Antécédents</label>
+                                    <p class="fw-semibold mb-0" style="font-size: 0.9rem; color: #111827;" id="consultationAntecedents">-</p>
+                                </div>
+                                <div class="col-12">
+                                    <label style="font-size: 0.7rem; color: #9CA3AF; text-transform: uppercase; font-weight: 600;">Traitements en cours</label>
+                                    <p class="fw-semibold mb-0" style="font-size: 0.9rem; color: #111827;" id="consultationTraitements">-</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Examen clinique -->
+                        <div style="background: #F9FAFB; border-radius: 16px; padding: 20px; margin-top: 16px;">
+                            <h6 class="fw-bold mb-3" style="color: #111827;">
+                                <i class="fas fa-notes-medical me-2" style="color: var(--teal-medical);"></i>Examen clinique
+                            </h6>
+                            <div class="row g-2">
+                                <div class="col-md-4">
+                                    <label style="font-size: 0.7rem; color: #9CA3AF; text-transform: uppercase; font-weight: 600;">TA (mmHg)</label>
+                                    <input type="text" class="form-control" placeholder="Ex: 120/80" style="border-radius: 12px; padding: 6px 12px; border: 2px solid #E5E7EB; font-size: 0.85rem;" id="examTA">
+                                </div>
+                                <div class="col-md-4">
+                                    <label style="font-size: 0.7rem; color: #9CA3AF; text-transform: uppercase; font-weight: 600;">FC (bpm)</label>
+                                    <input type="text" class="form-control" placeholder="Ex: 72" style="border-radius: 12px; padding: 6px 12px; border: 2px solid #E5E7EB; font-size: 0.85rem;" id="examFC">
+                                </div>
+                                <div class="col-md-4">
+                                    <label style="font-size: 0.7rem; color: #9CA3AF; text-transform: uppercase; font-weight: 600;">Température (°C)</label>
+                                    <input type="text" class="form-control" placeholder="Ex: 37.2" style="border-radius: 12px; padding: 6px 12px; border: 2px solid #E5E7EB; font-size: 0.85rem;" id="examTemp">
+                                </div>
+                                <div class="col-12">
+                                    <label style="font-size: 0.7rem; color: #9CA3AF; text-transform: uppercase; font-weight: 600;">Notes</label>
+                                    <textarea class="form-control" rows="2" placeholder="Observations cliniques..." style="border-radius: 12px; padding: 8px 12px; border: 2px solid #E5E7EB; font-size: 0.85rem;" id="examNotes"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Colonne droite - Prescription (sera l'ordonnance) -->
+                    <div class="col-lg-5">
+                        <div style="background: #F9FAFB; border-radius: 16px; padding: 20px;">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h6 class="fw-bold mb-0" style="color: #111827;">
+                                    <i class="fas fa-prescription me-2" style="color: var(--teal-medical);"></i>Prescription
+                                </h6>
+                                <span class="badge" style="background: #FEF3C7; color: #D97706; padding: 4px 12px; font-size: 0.6rem;">
+                                    <i class="fas fa-info-circle me-1"></i> Sera l'ordonnance
+                                </span>
+                            </div>
+                            <p class="text-muted" style="font-size: 0.8rem;">Les prescriptions saisies ici seront automatiquement intégrées à l'ordonnance.</p>
+                            
+                            <!-- Formulaire d'ajout de médicament -->
+                            <div class="mb-2">
+                                <label style="font-size: 0.7rem; color: #9CA3AF; text-transform: uppercase; font-weight: 600;">Médicament</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="medicamentInput" placeholder="Nom du médicament..." style="border-radius: 12px 0 0 12px; padding: 6px 12px; border: 2px solid #E5E7EB; font-size: 0.85rem; border-right: none;">
+                                    <button class="btn btn-afya-primary" id="addMedicamentBtn" style="border-radius: 0 12px 12px 0; padding: 6px 14px; border: none;">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <label style="font-size: 0.7rem; color: #9CA3AF; text-transform: uppercase; font-weight: 600;">Posologie</label>
+                                    <input type="text" class="form-control" id="medicamentPosologie" placeholder="Ex: 1 comprimé" style="border-radius: 12px; padding: 6px 12px; border: 2px solid #E5E7EB; font-size: 0.85rem;">
+                                </div>
+                                <div class="col-6">
+                                    <label style="font-size: 0.7rem; color: #9CA3AF; text-transform: uppercase; font-weight: 600;">Durée</label>
+                                    <input type="text" class="form-control" id="medicamentDuree" placeholder="Ex: 7 jours" style="border-radius: 12px; padding: 6px 12px; border: 2px solid #E5E7EB; font-size: 0.85rem;">
+                                </div>
+                                <div class="col-12">
+                                    <label style="font-size: 0.7rem; color: #9CA3AF; text-transform: uppercase; font-weight: 600;">Instructions</label>
+                                    <input type="text" class="form-control" id="medicamentInstructions" placeholder="Ex: À prendre après les repas" style="border-radius: 12px; padding: 6px 12px; border: 2px solid #E5E7EB; font-size: 0.85rem;">
+                                </div>
+                            </div>
+
+                            <!-- Liste des prescriptions (ordonnance) -->
+                            <div class="mt-3" id="prescriptionList">
+                                <p class="text-muted text-center" style="font-size: 0.8rem;" id="emptyPrescriptionMsg">Aucune prescription pour le moment</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer avec génération automatique de l'ordonnance -->
+            <div style="padding: 16px 30px 24px; border-top: 1px solid #F3F4F6; display: flex; gap: 12px; justify-content: flex-end;">
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 12px; padding: 8px 24px; font-weight: 600;">Fermer</button>
+                <button class="btn btn-warning" id="saveConsultationBtn" style="border-radius: 12px; padding: 8px 24px; font-weight: 600; border: none; background: #F59E0B; color: white;">
+                    <i class="fas fa-save me-2"></i> Enregistrer
+                </button>
+                <button class="btn btn-success" id="finishConsultationBtn" style="border-radius: 12px; padding: 8px 24px; font-weight: 600; border: none; background: #10B981; color: white;">
+                    <i class="fas fa-file-prescription me-2"></i> Terminer & Générer l'ordonnance
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ====== MODAL : CONFIRMATION ====== -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content" style="border-radius: 24px; border: none; box-shadow: 0 25px 60px rgba(0,0,0,0.15); padding: 24px; text-align: center;">
+            <div style="width: 56px; height: 56px; background: #FEF3C7; border-radius: 16px; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
+                <i class="fas fa-exclamation-triangle" style="font-size: 1.5rem; color: #D97706;"></i>
+            </div>
+            <h5 class="fw-bold" id="confirmTitle" style="color: #111827;">Confirmer l'action</h5>
+            <p class="text-muted" id="confirmMessage" style="font-size: 0.9rem;">Êtes-vous sûr de vouloir effectuer cette action ?</p>
+            <div style="display: flex; gap: 12px; justify-content: center; margin-top: 16px;">
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal" style="border-radius: 12px; padding: 8px 24px; font-weight: 600;">Annuler</button>
+                <button class="btn btn-danger" id="confirmActionBtn" style="border-radius: 12px; padding: 8px 24px; font-weight: 600; border: none;">
+                    <i class="fas fa-check me-2"></i> Confirmer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// ====== DONNÉES RENDEZ-VOUS ======
+const appointmentsData = [
+    { id: 1, patient: 'Ali Mohamed', patientId: 'PAT-001', initials: 'AM', date: 'Aujourd\'hui', time: '09:00 - 09:30', reason: 'Consultation cardiologie de suivi', status: 'confirmed', statusText: 'Confirmé', payment: 'Payé', ordonnance: false, bloodGroup: 'O+', allergies: 'Aucune allergie connue', antecedents: 'Hypertension artérielle, Diabète type 2', traitements: 'Lisinopril 10mg, Metformine 500mg' },
+    { id: 2, patient: 'Sofia Ahmed', patientId: 'PAT-002', initials: 'SA', date: 'Aujourd\'hui', time: '10:00 - 10:30', reason: 'Consultation pédiatrie', status: 'confirmed', statusText: 'Confirmé', payment: 'Payé', ordonnance: false, bloodGroup: 'A+', allergies: 'Pénicilline', antecedents: 'Asthme infantile', traitements: 'Ventoline en cas de besoin' },
+    { id: 3, patient: 'Hassan Combo', patientId: 'PAT-005', initials: 'HC', date: 'Aujourd\'hui', time: '11:00 - 11:30', reason: 'Suivi post-opératoire', status: 'pending', statusText: 'En attente', payment: 'Non payé', ordonnance: false, bloodGroup: 'B+', allergies: 'Aucune allergie connue', antecedents: 'Chirurgie abdominale 15/07/2026', traitements: 'Antibiotiques en cours' },
+    { id: 4, patient: 'Mariam Abdallah', patientId: 'PAT-004', initials: 'MA', date: 'Hier', time: '14:00 - 14:30', reason: 'Consultation dermatologie', status: 'completed', statusText: 'Terminé', payment: 'Payé', ordonnance: true, bloodGroup: 'A-', allergies: 'Pollen', antecedents: 'Eczéma chronique', traitements: 'Corticoïdes locaux' },
+    { id: 5, patient: 'Ahmed Soilihi', patientId: 'PAT-006', initials: 'AS', date: 'Aujourd\'hui', time: '15:00 - 15:30', reason: 'Consultation générale', status: 'confirmed', statusText: 'Confirmé', payment: 'Payé', ordonnance: false, bloodGroup: 'O-', allergies: 'Aucune allergie connue', antecedents: 'Rien à signaler', traitements: 'Aucun' },
+    { id: 6, patient: 'Nadia Youssouf', patientId: 'PAT-007', initials: 'NY', date: 'Demain', time: '09:00 - 09:30', reason: 'Suivi grossesse', status: 'pending', statusText: 'En attente', payment: 'Non payé', ordonnance: false, bloodGroup: 'AB+', allergies: 'Aucune allergie connue', antecedents: 'Grossesse G2P1', traitements: 'Vitamines prénatales' },
+    { id: 7, patient: 'Karim Abdou', patientId: 'PAT-008', initials: 'KA', date: 'Demain', time: '10:30 - 11:00', reason: 'Consultation cardiologie', status: 'confirmed', statusText: 'Confirmé', payment: 'Payé', ordonnance: false, bloodGroup: 'A+', allergies: 'Aucune allergie connue', antecedents: 'Antécédents familiaux d\'AVC', traitements: 'Aspirine 75mg' },
+    { id: 8, patient: 'Fatima Mze', patientId: 'PAT-009', initials: 'FM', date: 'Hier', time: '16:00 - 16:30', reason: 'Consultation ORL', status: 'completed', statusText: 'Terminé', payment: 'Payé', ordonnance: true, bloodGroup: 'B-', allergies: 'Pénicilline, Ibuprofène', antecedents: 'Otites à répétition', traitements: 'Antihistaminiques' }
+];
+
+// ====== ÉTAT GLOBAL ======
+let currentFilter = 'all';
+let currentSearch = '';
+let currentViewId = null;
+let currentConsultationId = null;
+let prescriptions = [];
+
+// ====== FONCTIONS DE RENDU ======
+
+// Rendu des statistiques
+function renderStats() {
+    const total = appointmentsData.length;
+    const confirmed = appointmentsData.filter(a => a.status === 'confirmed').length;
+    const pending = appointmentsData.filter(a => a.status === 'pending').length;
+    const ordonnances = appointmentsData.filter(a => a.ordonnance === true).length;
+    
+    document.getElementById('statsTotal').textContent = total;
+    document.getElementById('statsConfirmed').textContent = confirmed;
+    document.getElementById('statsPending').textContent = pending;
+    document.getElementById('statsOrdonnances').textContent = ordonnances;
+}
+
+// Rendu du tableau
+function renderTable() {
+    const tbody = document.getElementById('appointmentsTableBody');
+    const filtered = getFilteredData();
+    
+    if (filtered.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="6" style="text-align: center; padding: 40px 20px; color: #9CA3AF;">
+                    <i class="fas fa-calendar-times" style="font-size: 2rem; display: block; margin-bottom: 12px; color: #D1D5DB;"></i>
+                    Aucun rendez-vous trouvé
+                </td>
+            </tr>
+        `;
+        document.getElementById('displayCount').textContent = 0;
+        document.getElementById('totalDisplayCount').textContent = appointmentsData.length;
+        document.getElementById('totalCount').textContent = appointmentsData.length;
+        return;
+    }
+    
+    let html = '';
+    filtered.forEach((app, index) => {
+        const statusColors = {
+            'confirmed': { bg: '#D1FAE5', color: '#065F46' },
+            'pending': { bg: '#FEF3C7', color: '#92400E' },
+            'completed': { bg: '#F3F4F6', color: '#6B7280' }
+        };
+        const statusColor = statusColors[app.status] || statusColors['pending'];
+        
+        const paymentColors = {
+            'Payé': { bg: '#D1FAE5', color: '#065F46' },
+            'Non payé': { bg: '#FEF3C7', color: '#92400E' }
+        };
+        const paymentColor = paymentColors[app.payment] || paymentColors['Non payé'];
+        
+        const ordonnanceDisplay = app.ordonnance 
+            ? `<span style="background: #D1FAE5; color: #065F46; padding: 2px 10px; border-radius: 50px; font-size: 0.6rem; font-weight: 600;"><i class="fas fa-file-pdf me-1"></i> PDF</span>`
+            : `<span style="color: #9CA3AF; font-size: 0.7rem;">Non générée</span>`;
+        
+        // Couleurs d'arrière-plan des initiales
+        const bgColors = [
+            'linear-gradient(135deg, #E8F5F5, #D4EDED)',
+            'linear-gradient(135deg, #FCE7F3, #F9A8D4)',
+            'linear-gradient(135deg, #E0F2FE, #7DD3FC)',
+            'linear-gradient(135deg, #D1FAE5, #A7F3D0)',
+            'linear-gradient(135deg, #FEF3C7, #FDE68A)',
+            'linear-gradient(135deg, #FCE4EC, #F8BBD0)',
+            'linear-gradient(135deg, #E8EAF6, #C5CAE9)',
+            'linear-gradient(135deg, #E0F7FA, #80DEEA)'
+        ];
+        const bgColor = bgColors[index % bgColors.length];
+        
+        // Couleur de texte pour les initiales
+        const textColors = ['#0F766E', '#BE185D', '#0369A1', '#059669', '#92400E', '#BE185D', '#283593', '#00695C'];
+        const textColor = textColors[index % textColors.length];
+        
+        html += `
+            <tr data-status="${app.status}" style="background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); transition: all 0.2s; cursor: default; ${app.status === 'pending' ? 'opacity: 0.7;' : ''}">
+                <td style="padding: 14px 16px; border-radius: 12px 0 0 12px; border: none;">
+                    <div class="d-flex align-items-center gap-3">
+                        <div style="width: 40px; height: 40px; background: ${bgColor}; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <span class="fw-bold" style="color: ${textColor}; font-size: 0.85rem;">${app.initials}</span>
+                        </div>
+                        <div>
+                            <p class="fw-semibold mb-0" style="font-size: 0.9rem; color: #111827;">${app.patient}</p>
+                            <small style="color: #9CA3AF; font-size: 0.7rem;">ID: ${app.patientId}</small>
+                        </div>
+                    </div>
+                </td>
+                <td style="padding: 14px 16px; border: none;">
+                    <div style="font-size: 0.85rem; color: #374151; font-weight: 500;">${app.date}</div>
+                    <small style="color: #9CA3AF; font-size: 0.7rem;">${app.time}</small>
+                </td>
+                <td style="padding: 14px 16px; border: none;">
+                    <span style="font-size: 0.85rem; color: #374151;">${app.reason}</span>
+                </td>
+                <td style="padding: 14px 16px; text-align: center; border: none;">
+                    <span style="background: ${statusColor.bg}; color: ${statusColor.color}; padding: 4px 14px; border-radius: 50px; font-size: 0.7rem; font-weight: 600;">
+                        <span style="display: inline-block; width: 6px; height: 6px; background: ${statusColor.color}; border-radius: 50%; margin-right: 6px;"></span> ${app.statusText}
+                    </span>
+                </td>
+                <td style="padding: 14px 16px; text-align: center; border: none;">
+                    ${ordonnanceDisplay}
+                </td>
+                <td style="padding: 14px 16px; text-align: right; border-radius: 0 12px 12px 0; border: none;">
+                    <div style="display: flex; gap: 4px; justify-content: flex-end;">
+                        <button class="btn-action" onclick="viewAppointment(${app.id})" title="Voir" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #6B7280; transition: all 0.2s; cursor: pointer;">
+                            <i class="fas fa-eye" style="font-size: 0.85rem;"></i>
+                        </button>
+                        ${app.status === 'confirmed' ? `
+                            <button class="btn-action btn-success" onclick="startConsultation(${app.id})" title="Commencer la consultation" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #10B981; transition: all 0.2s; cursor: pointer;">
+                                <i class="fas fa-play" style="font-size: 0.85rem;"></i>
+                            </button>
+                        ` : ''}
+                        ${app.status === 'pending' ? `
+                            <span class="badge" style="background: #FEF3C7; color: #92400E; padding: 4px 12px; border-radius: 50px; font-size: 0.6rem;">
+                                <i class="fas fa-clock me-1"></i> En attente paiement
+                            </span>
+                        ` : ''}
+                        ${app.status === 'completed' ? `
+                            <button class="btn-action" onclick="downloadOrdonnance(${app.id})" title="Télécharger l'ordonnance" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #10B981; transition: all 0.2s; cursor: pointer;">
+                                <i class="fas fa-file-pdf" style="font-size: 0.85rem;"></i>
+                            </button>
+                        ` : ''}
+                        <button class="btn-action" onclick="deleteAppointment(${app.id})" title="Supprimer" style="background: none; border: none; width: 32px; height: 32px; border-radius: 10px; color: #EF4444; transition: all 0.2s; cursor: pointer;">
+                            <i class="fas fa-trash" style="font-size: 0.85rem;"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `;
+    });
+    
+    tbody.innerHTML = html;
+    document.getElementById('displayCount').textContent = filtered.length;
+    document.getElementById('totalDisplayCount').textContent = appointmentsData.length;
+    document.getElementById('totalCount').textContent = appointmentsData.length;
+    
+    renderPagination(filtered.length);
+}
+
+// Rendu de la pagination
+function renderPagination(count) {
+    const controls = document.getElementById('paginationControls');
+    if (count <= 10) {
+        controls.innerHTML = `
+            <button class="btn-page" style="background: var(--teal-medical); color: white; border: none; padding: 6px 14px; border-radius: 10px; font-size: 0.8rem; font-weight: 600;">1</button>
+        `;
+        return;
+    }
+    
+    const pages = Math.ceil(count / 10);
+    let html = '';
+    for (let i = 1; i <= Math.min(pages, 5); i++) {
+        html += `<button class="btn-page" style="background: ${i === 1 ? 'var(--teal-medical)' : 'transparent'}; color: ${i === 1 ? 'white' : '#6B7280'}; border: none; padding: 6px 14px; border-radius: 10px; font-size: 0.8rem; cursor: pointer;" onclick="changePage(${i})">${i}</button>`;
+    }
+    if (pages > 5) {
+        html += `<button class="btn-page" style="background: transparent; color: #6B7280; border: none; padding: 6px 14px; border-radius: 10px; font-size: 0.8rem; cursor: pointer;" onclick="changePage(${pages})"><i class="fas fa-chevron-right" style="font-size: 0.7rem;"></i></button>`;
+    }
+    controls.innerHTML = html;
+}
+
+// ====== FILTRAGE ======
+function getFilteredData() {
+    let filtered = appointmentsData;
+    
+    if (currentFilter !== 'all') {
+        filtered = filtered.filter(a => a.status === currentFilter);
+    }
+    
+    if (currentSearch.trim() !== '') {
+        const search = currentSearch.toLowerCase().trim();
+        filtered = filtered.filter(a => 
+            a.patient.toLowerCase().includes(search) || 
+            a.patientId.toLowerCase().includes(search) ||
+            a.reason.toLowerCase().includes(search)
+        );
+    }
+    
+    return filtered;
+}
+
+// ====== VOIR RENDEZ-VOUS ======
+function viewAppointment(id) {
+    const data = appointmentsData.find(a => a.id === id);
+    if (!data) return;
+    
+    currentViewId = id;
+    
+    document.getElementById('viewAppointmentPatient').textContent = data.patient;
+    document.getElementById('viewAppointmentId').textContent = `ID: RDV-00${data.id}`;
+    document.getElementById('viewPatientName').textContent = data.patient;
+    document.getElementById('viewAppointmentDate').textContent = data.date;
+    document.getElementById('viewAppointmentTime').textContent = data.time;
+    document.getElementById('viewAppointmentReason').textContent = data.reason;
+    
+    const statusColors = {
+        'confirmed': { bg: '#D1FAE5', color: '#065F46', text: 'Confirmé' },
+        'pending': { bg: '#FEF3C7', color: '#92400E', text: 'En attente' },
+        'completed': { bg: '#F3F4F6', color: '#6B7280', text: 'Terminé' }
+    };
+    const status = statusColors[data.status];
+    const statusBadge = document.getElementById('viewAppointmentStatus');
+    statusBadge.textContent = status.text;
+    statusBadge.style.background = status.bg;
+    statusBadge.style.color = status.color;
+    
+    const paymentColors = {
+        'Payé': { bg: '#D1FAE5', color: '#065F46', text: '<i class="fas fa-check-circle me-1"></i> Payé' },
+        'Non payé': { bg: '#FEF3C7', color: '#92400E', text: '<i class="fas fa-clock me-1"></i> Non payé' }
+    };
+    const payment = paymentColors[data.payment] || paymentColors['Non payé'];
+    const paymentBadge = document.getElementById('viewAppointmentPayment');
+    paymentBadge.innerHTML = payment.text;
+    paymentBadge.style.background = payment.bg;
+    paymentBadge.style.color = payment.color;
+    
+    const ordonnanceBadge = document.getElementById('viewAppointmentOrdonnance');
+    if (data.ordonnance) {
+        ordonnanceBadge.innerHTML = '<i class="fas fa-file-pdf me-1"></i> Générée';
+        ordonnanceBadge.style.background = '#D1FAE5';
+        ordonnanceBadge.style.color = '#065F46';
+    } else {
+        ordonnanceBadge.textContent = 'Non générée';
+        ordonnanceBadge.style.background = '#F3F4F6';
+        ordonnanceBadge.style.color = '#6B7280';
+    }
+    
+    // Bouton "Commencer la consultation"
+    const startBtn = document.getElementById('viewStartConsultBtn');
+    if (data.status === 'confirmed') {
+        startBtn.style.display = 'inline-flex';
+        startBtn.onclick = function() {
+            document.getElementById('viewAppointmentModal').querySelector('.btn-close').click();
+            setTimeout(() => startConsultation(id), 300);
+        };
+    } else {
+        startBtn.style.display = 'none';
+    }
+    
+    new bootstrap.Modal(document.getElementById('viewAppointmentModal')).show();
+}
+
+// ====== COMMENCER LA CONSULTATION ======
+function startConsultation(id) {
+    const data = appointmentsData.find(a => a.id === id);
+    if (!data) return;
+    
+    if (data.status === 'pending') {
+        alert('❌ Ce patient n\'a pas encore payé sa consultation. Veuillez le rediriger vers le paiement.');
+        return;
+    }
+    
+    currentConsultationId = id;
+    prescriptions = [];
+    renderPrescriptions();
+    
+    document.getElementById('consultationPatientName').textContent = data.patient;
+    document.getElementById('consultationPatientId').textContent = `ID: ${data.patientId}`;
+    document.getElementById('consultationBloodGroup').textContent = data.bloodGroup || 'O+';
+    document.getElementById('consultationAllergies').textContent = data.allergies || 'Aucune allergie connue';
+    document.getElementById('consultationAntecedents').textContent = data.antecedents || 'Rien à signaler';
+    document.getElementById('consultationTraitements').textContent = data.traitements || 'Aucun';
+    
+    // Badge de paiement
+    const paymentBadge = document.getElementById('consultationPaymentBadge');
+    if (data.payment === 'Payé') {
+        paymentBadge.innerHTML = '<i class="fas fa-check-circle me-1"></i> Payé';
+        paymentBadge.style.background = '#D1FAE5';
+        paymentBadge.style.color = '#065F46';
+    } else {
+        paymentBadge.innerHTML = '<i class="fas fa-clock me-1"></i> Non payé';
+        paymentBadge.style.background = '#FEF3C7';
+        paymentBadge.style.color = '#92400E';
+    }
+    
+    // Réinitialiser les champs d'examen
+    document.getElementById('examTA').value = '';
+    document.getElementById('examFC').value = '';
+    document.getElementById('examTemp').value = '';
+    document.getElementById('examNotes').value = '';
+    
+    // Réinitialiser les champs de médicament
+    document.getElementById('medicamentInput').value = '';
+    document.getElementById('medicamentPosologie').value = '';
+    document.getElementById('medicamentDuree').value = '';
+    document.getElementById('medicamentInstructions').value = '';
+    
+    new bootstrap.Modal(document.getElementById('consultationModal')).show();
+}
+
+// ====== GESTION DES PRESCRIPTIONS ======
+
+// Ajouter un médicament
+function addMedicament() {
+    const nom = document.getElementById('medicamentInput').value.trim();
+    const posologie = document.getElementById('medicamentPosologie').value.trim();
+    const duree = document.getElementById('medicamentDuree').value.trim();
+    const instructions = document.getElementById('medicamentInstructions').value.trim();
+    
+    if (!nom) {
+        alert('Veuillez saisir le nom du médicament.');
+        return;
+    }
+    
+    prescriptions.push({ nom, posologie, duree, instructions });
+    renderPrescriptions();
+    
+    // Réinitialiser les champs
+    document.getElementById('medicamentInput').value = '';
+    document.getElementById('medicamentPosologie').value = '';
+    document.getElementById('medicamentDuree').value = '';
+    document.getElementById('medicamentInstructions').value = '';
+    document.getElementById('medicamentInput').focus();
+}
+
+// Supprimer un médicament
+function removeMedicament(index) {
+    prescriptions.splice(index, 1);
+    renderPrescriptions();
+}
+
+// Rendre la liste des prescriptions
+function renderPrescriptions() {
+    const container = document.getElementById('prescriptionList');
+    const emptyMsg = document.getElementById('emptyPrescriptionMsg');
+    
+    if (prescriptions.length === 0) {
+        container.innerHTML = `
+            <p class="text-muted text-center" style="font-size: 0.8rem;" id="emptyPrescriptionMsg">Aucune prescription pour le moment</p>
+        `;
+        return;
+    }
+    
+    let html = '';
+    prescriptions.forEach((pres, index) => {
+        const colors = ['#1A8C8C', '#3B82F6', '#10B981', '#8B5CF6', '#F59E0B', '#EF4444'];
+        const color = colors[index % colors.length];
+        html += `
+            <div class="d-flex align-items-center justify-content-between p-2" style="background: white; border-radius: 10px; border-left: 3px solid ${color}; margin-bottom: 6px;">
+                <div>
+                    <p class="fw-semibold mb-0" style="font-size: 0.85rem;">${pres.nom}</p>
+                    <small style="color: #9CA3AF; font-size: 0.7rem;">${pres.posologie || ''}${pres.posologie && pres.duree ? ' - ' : ''}${pres.duree || ''}${(pres.posologie || pres.duree) && pres.instructions ? ' - ' : ''}${pres.instructions || ''}</small>
+                </div>
+                <button class="btn btn-sm btn-danger" onclick="removeMedicament(${index})" style="border-radius: 50%; width: 24px; height: 24px; padding: 0; font-size: 0.6rem; border: none;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        `;
+    });
+    
+    container.innerHTML = html;
+}
+
+// ====== SAUVEGARDER LA CONSULTATION ======
+function saveConsultation() {
+    const notes = document.getElementById('examNotes').value.trim();
+    const ta = document.getElementById('examTA').value.trim();
+    const fc = document.getElementById('examFC').value.trim();
+    const temp = document.getElementById('examTemp').value.trim();
+    
+    let message = '💾 Consultation enregistrée avec succès !\n\n';
+    message += '📋 Examen clinique :\n';
+    if (ta) message += `   TA: ${ta}\n`;
+    if (fc) message += `   FC: ${fc}\n`;
+    if (temp) message += `   Température: ${temp}\n`;
+    if (notes) message += `   Notes: ${notes}\n`;
+    message += `\n📝 Prescriptions: ${prescriptions.length} médicament(s)`;
+    
+    alert(message);
+}
+
+// ====== TERMINER LA CONSULTATION & GÉNÉRER L'ORDONNANCE ======
+function finishConsultation() {
+    if (prescriptions.length === 0) {
+        alert('⚠️ Veuillez ajouter au moins un médicament à la prescription avant de générer l\'ordonnance.');
+        return;
+    }
+    
+    if (confirm('✅ Voulez-vous terminer cette consultation et générer l\'ordonnance ?')) {
+        // Simulation de génération de l'ordonnance
+        const loading = document.createElement('div');
+        loading.style.cssText = 'position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 9999;';
+        loading.innerHTML = `
+            <div style="background: white; padding: 40px; border-radius: 24px; text-align: center; max-width: 400px;">
+                <div style="width: 64px; height: 64px; border: 4px solid #E5E7EB; border-top-color: #1A8C8C; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 16px;"></div>
+                <h6 style="color: #111827;">Génération de l'ordonnance...</h6>
+                <p style="color: #6B7280; font-size: 0.9rem;">Veuillez patienter</p>
+            </div>
+            <style>
+                @keyframes spin {
+                    to { transform: rotate(360deg); }
+                }
+            </style>
+        `;
+        document.body.appendChild(loading);
+        
+        setTimeout(() => {
+            loading.remove();
+            
+            // Mettre à jour les données
+            if (currentConsultationId !== null) {
+                const data = appointmentsData.find(a => a.id === currentConsultationId);
+                if (data) {
+                    data.ordonnance = true;
+                    data.status = 'completed';
+                    data.statusText = 'Terminé';
+                }
+            }
+            
+            // Récupérer les notes pour le message
+            const notes = document.getElementById('examNotes').value.trim() || 'Aucune observation';
+            
+            let ordonnanceText = '📄 ORDONNANCE MÉDICALE\n';
+            ordonnanceText += '='.repeat(40) + '\n\n';
+            ordonnanceText += `👤 Patient: ${document.getElementById('consultationPatientName').textContent}\n`;
+            ordonnanceText += `📅 Date: ${new Date().toLocaleDateString('fr-FR')}\n\n`;
+            ordonnanceText += '💊 PRESCRIPTIONS:\n';
+            ordonnanceText += '-'.repeat(30) + '\n';
+            prescriptions.forEach((pres, i) => {
+                ordonnanceText += `${i+1}. ${pres.nom}\n`;
+                if (pres.posologie) ordonnanceText += `   Posologie: ${pres.posologie}\n`;
+                if (pres.duree) ordonnanceText += `   Durée: ${pres.duree}\n`;
+                if (pres.instructions) ordonnanceText += `   Instructions: ${pres.instructions}\n`;
+                ordonnanceText += '\n';
+            });
+            ordonnanceText += '-'.repeat(30) + '\n';
+            ordonnanceText += `📋 Observations: ${notes}\n\n`;
+            ordonnanceText += `👨‍⚕️ Médecin: Dr. ${document.getElementById('consultationPatientName').textContent.split(' ')[0]}\n`;
+            ordonnanceText += `📎 Signature: ___________________\n`;
+            
+            alert(`✅ Consultation terminée avec succès !\n\n📄 Ordonnance générée :\n\n${ordonnanceText}`);
+            
+            // Fermer le modal et rafraîchir
+            const modal = bootstrap.Modal.getInstance(document.getElementById('consultationModal'));
+            modal.hide();
+            
+            renderStats();
+            renderTable();
+        }, 2000);
+    }
+}
+
+// ====== TÉLÉCHARGER ORDONNANCE ======
+function downloadOrdonnance(id) {
+    const data = appointmentsData.find(a => a.id === id);
+    if (!data) return;
+    
+    alert(`📄 Téléchargement de l'ordonnance pour ${data.patient} en cours...`);
+}
+
+// ====== ANNULER RENDEZ-VOUS ======
+function cancelAppointment(id) {
+    const data = appointmentsData.find(a => a.id === id);
+    if (!data) return;
+    
+    document.getElementById('confirmTitle').textContent = 'Annuler le rendez-vous';
+    document.getElementById('confirmMessage').textContent = `Voulez-vous annuler le rendez-vous de "${data.patient}" ?`;
+    document.getElementById('confirmActionBtn').className = 'btn btn-danger';
+    document.getElementById('confirmActionBtn').innerHTML = '<i class="fas fa-times me-2"></i> Annuler';
+    document.getElementById('confirmActionBtn').onclick = function() {
+        alert('❌ Rendez-vous annulé.');
+        document.getElementById('confirmModal').querySelector('.btn-close').click();
+        renderTable();
+    };
+    new bootstrap.Modal(document.getElementById('confirmModal')).show();
+}
+
+// ====== SUPPRIMER RENDEZ-VOUS ======
+function deleteAppointment(id) {
+    const data = appointmentsData.find(a => a.id === id);
+    if (!data) return;
+    
+    document.getElementById('confirmTitle').textContent = 'Supprimer le rendez-vous';
+    document.getElementById('confirmMessage').textContent = `Voulez-vous supprimer le rendez-vous de "${data.patient}" ? Cette action est irréversible.`;
+    document.getElementById('confirmActionBtn').className = 'btn btn-danger';
+    document.getElementById('confirmActionBtn').innerHTML = '<i class="fas fa-trash me-2"></i> Supprimer';
+    document.getElementById('confirmActionBtn').onclick = function() {
+        const index = appointmentsData.findIndex(a => a.id === id);
+        if (index !== -1) {
+            appointmentsData.splice(index, 1);
+        }
+        alert('🗑️ Rendez-vous supprimé avec succès !');
+        document.getElementById('confirmModal').querySelector('.btn-close').click();
+        renderStats();
+        renderTable();
+    };
+    new bootstrap.Modal(document.getElementById('confirmModal')).show();
+}
+
+// ====== CHANGER DE PAGE ======
+function changePage(page) {
+    // Simple pagination pour l'affichage
+    const buttons = document.querySelectorAll('#paginationControls .btn-page');
+    buttons.forEach((btn, index) => {
+        if (index === page - 1 || (page > 5 && index === buttons.length - 1)) {
+            btn.style.background = 'var(--teal-medical)';
+            btn.style.color = 'white';
+        } else {
+            btn.style.background = 'transparent';
+            btn.style.color = '#6B7280';
+        }
+    });
+}
+
+// ====== ÉVÉNEMENTS ======
+
+// Filtres
+document.querySelectorAll('#filterGroup .btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.querySelectorAll('#filterGroup .btn').forEach(b => {
+            b.classList.remove('btn-afya-primary', 'active');
+            b.style.background = 'transparent';
+            b.style.color = '#6B7280';
+        });
+        this.classList.add('btn-afya-primary', 'active');
+        this.style.background = 'var(--teal-medical)';
+        this.style.color = 'white';
+        currentFilter = this.dataset.filter;
+        renderTable();
+    });
+});
+
+// Recherche
+document.getElementById('searchInput').addEventListener('input', function() {
+    currentSearch = this.value;
+    renderTable();
+});
+
+// Filtre date
+document.getElementById('dateFilter').addEventListener('change', function() {
+    const date = this.value;
+    if (date) {
+        // Simple filtre de date
+        const today = new Date().toLocaleDateString('fr-FR');
+        const selected = new Date(date).toLocaleDateString('fr-FR');
+        // Pour simplifier, on affiche juste un message
+        alert(`📅 Filtrage par date : ${date}\n(La fonctionnalité complète sera disponible avec le back-end)`);
+    }
+});
+
+// Bouton ajouter médicament
+document.getElementById('addMedicamentBtn').addEventListener('click', addMedicament);
+
+// Touche Entrée sur le champ médicament
+document.getElementById('medicamentInput').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        addMedicament();
+    }
+});
+
+// Bouton Enregistrer
+document.getElementById('saveConsultationBtn').addEventListener('click', saveConsultation);
+
+// Bouton Terminer
+document.getElementById('finishConsultationBtn').addEventListener('click', finishConsultation);
+
+// ====== STYLES DES BOUTONS D'ACTION ======
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.btn-action').forEach(btn => {
+        btn.addEventListener('mouseenter', function() {
+            this.style.background = '#F3F4F6';
+            this.style.transform = 'scale(1.05)';
+        });
+        btn.addEventListener('mouseleave', function() {
+            this.style.background = 'none';
+            this.style.transform = 'scale(1)';
+        });
+    });
+    
+    // Effet de survol sur les lignes du tableau
+    document.querySelectorAll('#appointmentsTableBody tr').forEach(row => {
+        row.addEventListener('mouseenter', function() {
+            this.style.boxShadow = '0 4px 12px rgba(0,0,0,0.06)';
+            this.style.transform = 'scale(1.01)';
+        });
+        row.addEventListener('mouseleave', function() {
+            this.style.boxShadow = '0 1px 3px rgba(0,0,0,0.04)';
+            this.style.transform = 'scale(1)';
+        });
+    });
+    
+    // Chargement initial
+    renderStats();
+    renderTable();
+});
+</script>
+
+<style>
+    .stat-mini {
+        transition: all 0.3s ease;
+    }
+    .stat-mini:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.06) !important;
+    }
+    
+    .btn-afya-primary {
+        background: linear-gradient(135deg, #0F766E, #1A8C8C);
+        color: white;
+        border: none;
+        transition: all 0.3s;
+    }
+    .btn-afya-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(26,140,140,0.3);
+        color: white;
+    }
+    
+    .btn-action {
+        transition: all 0.2s;
+        background: none;
+        border: none;
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        color: #6B7280;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .btn-action:hover {
+        background: #F3F4F6 !important;
+        transform: scale(1.05);
+    }
+    
+    .btn-page {
+        transition: all 0.2s;
+        cursor: pointer;
+        border: none;
+        padding: 6px 14px;
+        border-radius: 10px;
+        font-size: 0.8rem;
+        background: transparent;
+        color: #6B7280;
+    }
+    .btn-page:hover {
+        background: var(--teal-light) !important;
+        color: var(--teal-medical) !important;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        border-color: #1A8C8C;
+        box-shadow: 0 0 0 4px rgba(26,140,140,0.08);
+    }
+    
+    #appointmentsTableBody tr {
+        transition: all 0.2s ease;
+        cursor: default;
+    }
+    
+    #prescriptionList {
+        max-height: 200px;
+        overflow-y: auto;
+    }
+    
+    #prescriptionList::-webkit-scrollbar {
+        width: 4px;
+    }
+    
+    #prescriptionList::-webkit-scrollbar-track {
+        background: #F3F4F6;
+        border-radius: 4px;
+    }
+    
+    #prescriptionList::-webkit-scrollbar-thumb {
+        background: #1A8C8C;
+        border-radius: 4px;
+    }
+    
+    @media (max-width: 768px) {
+        .stat-mini { padding: 12px 16px !important; }
+        .stat-mini h4 { font-size: 1.2rem !important; }
+        #searchInput { width: 140px !important; }
+        #dateFilter { width: 140px !important; }
+        .btn-group { flex-wrap: wrap; }
+        .btn-group .btn { font-size: 0.7rem !important; padding: 4px 10px !important; }
+    }
+    @media (max-width: 576px) {
+        .stat-mini h4 { font-size: 1rem !important; }
+        .stat-mini p { font-size: 0.6rem !important; }
+        #searchInput { width: 100% !important; }
+        #dateFilter { width: 100% !important; }
+        .modal-content { border-radius: 16px !important; }
+        .modal-body { padding: 16px !important; }
+        .btn-action { width: 28px !important; height: 28px !important; font-size: 0.75rem !important; }
+    }
+</style>
+{% endblock %}
